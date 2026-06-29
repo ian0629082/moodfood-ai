@@ -5,7 +5,7 @@ from .models import Restaurant
 
 @admin.register(Restaurant)
 class RestaurantAdmin(admin.ModelAdmin):
-    list_display = ('name', 'cuisine', 'rating', 'distance_minutes', 'average_price', 'has_map_url', 'is_spicy', 'is_active')
+    list_display = ('name', 'cuisine', 'rating', 'average_price', 'has_map_url', 'is_spicy', 'is_active')
     list_filter = ('cuisine', 'is_spicy', 'is_active')
     search_fields = ('name', 'mood_tags', 'purpose_tags', 'address')
 

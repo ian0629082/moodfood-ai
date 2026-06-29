@@ -18,7 +18,6 @@ class HomeViewTests(TestCase):
             name='暖胃牛肉麵',
             cuisine=Restaurant.Cuisine.TAIWANESE,
             rating=4.5,
-            distance_minutes=8,
             average_price=160,
             latitude=24.1248,
             longitude=120.6738,
@@ -29,8 +28,9 @@ class HomeViewTests(TestCase):
             name='高價慶祝餐廳',
             cuisine=Restaurant.Cuisine.WESTERN,
             rating=4.7,
-            distance_minutes=12,
             average_price=900,
+            latitude=24.1248,
+            longitude=120.6738,
             mood_tags='疲累,壓力大',
             purpose_tags='約會',
         )

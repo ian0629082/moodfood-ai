@@ -30,7 +30,6 @@ class Command(BaseCommand):
                     'latitude': data['latitude'],
                     'longitude': data['longitude'],
                     'rating': data['rating'],
-                    'distance_minutes': data['distance_minutes'],
                     'average_price': data['average_price'],
                     'mood_tags': data['mood_tags'],
                     'purpose_tags': data['purpose_tags'],
