@@ -277,3 +277,21 @@ python manage.py makemigrations
 python manage.py migrate
 python manage.py check
 ```
+
+## 正式部署注意事項 (Production Deployment)
+
+> [!IMPORTANT]
+> 專案在推上正式/公開環境 (Production) 之前，**務必**執行以下安全與環境變數設定：
+
+1. **抽離敏感金鑰 (SECRET_KEY)**
+   - 預設在 `config/settings.py` 中的 `SECRET_KEY` 僅供本機開發使用。
+   - 上線前，請在伺服器環境變數中設定真正的 `SECRET_KEY`，或使用 `.env` 檔案載入（並確認 `.env` 已加入 `.gitignore`）。
+   - 絕不可將正式環境的金鑰提交至 GitHub 歷史紀錄中。
+
+2. **關閉除錯模式 (DEBUG)**
+   - 確保生產環境中的 `DEBUG` 被設為 `False`。
+   - 調整 `ALLOWED_HOSTS`，僅允許正式環境的網域名稱（Domain Name）。
+
+3. **靜態檔案收集**
+   - 設定 `STATIC_ROOT` 並執行 `python manage.py collectstatic` 以整理網頁靜態檔案。
+
