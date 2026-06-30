@@ -233,7 +233,7 @@ git push origin feature/your-feature-name
 - 不可無原因改別人的檔案或做大型重構。
 - UI 先維持目前的單頁工作台風格，不新增 landing page。
 - 新增 URL 時必須同步更新 README 的 "目前擁有的路由" 清單，讓組員知道新的頁面或 API 路徑。
-- 新 model 要有 migration，並在通知整合者時說明。
+- 新 model 要有 migration，且需要有seed，並在通知整合者時說明。
 - 新增、修改或刪除 migration 後，必須通知所有組員，讓大家 pull 後執行 `python manage.py migrate`。
 - 新套件要更新 `requirements.txt`，並說明為什麼需要。
 - 修改行為後至少跑 `python manage.py check`。
