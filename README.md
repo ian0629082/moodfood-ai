@@ -166,7 +166,9 @@ http://127.0.0.1:8000/
    - `feature/功能名稱`：新功能，例如 `feature/mood-filter`
    - `fix/問題名稱`：修 bug，例如 `fix/budget-validation`
    - `docs/文件名稱`：文件，例如 `docs/readme-flow`
-3. 開始新功能：
+
+     
+3.1 開始新功能：
 
 ```bash
 git switch main
@@ -174,12 +176,31 @@ git pull origin main
 git switch -c feature/your-feature-name
 ```
 
-4. 開發時小步提交：
+3.2 正在開發中的分支，就要把最新 main 合進來：
+
+```bash
+git switch main
+git pull origin main
+
+git switch feature/自己的分支
+git merge main
+```
+
+4. 每次提交前，先更新 main，並把最新 main 合併到自己的功能分支：
+
+```bash
+git switch main
+git pull origin main
+
+git switch feature/自己的分支
+git merge main
+```
+如果有衝突，先解決衝突，再提交：
 
 ```bash
 git status
 git add .
-git commit -m "feat: describe your change"
+git commit -m "feat: describe your change
 ```
 
 5. 完成功能後推上遠端：
