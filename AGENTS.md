@@ -1,0 +1,302 @@
+# Food Recommendation — Agent Guide
+
+Django + SQLite 專案，目前只做「心情選餐廳」主線。流程圖右側的「拍照記錄食物」本階段暫不實作，也不要先建立相關路由、資料表、模板或 API。
+
+## 專案範圍
+
+已開放開發：
+- 心情選餐廳
+- 依心情、預算、人數、吃飯目的、菜系、辛香料條件篩選
+- 顯示推薦餐廳清單：餐廳名稱、評分、價位、菜系/特色、地圖連結
+- 預算規劃、菜單推薦、酒水推薦、心情小語與營養建議可在後續功能分支逐步補上
+
+暫時不做：
+- 拍照、上傳食物照片
+- 食物記錄庫
+- 食物照片、口味標籤、心情標籤、備註等右側流程功能
+- 任何和食物照片辨識、圖片上傳、食物日記有關的 model/view/url/template
+- 本階段不串 Google Maps API 或其他付費地圖 API，不自動抓地址、距離、評分、營業時間或照片
+
+地圖規則：
+- 餐廳資料只允許手動填寫 `latitude` (緯度) 與 `longitude` (經度)
+- 頁面提供卡片內 Google Maps 嵌入地圖展示，並提供「開啟地圖」外部連結
+- 不在後端或前端呼叫 Google Maps API
+- 不把 Google Maps API Key 或任何付費地圖服務金鑰放進專案
+
+## 技術規格
+
+- Python 3.14
+- Django 6.0
+- SQLite（本機開發使用 `db.sqlite3`，不進 git）
+- 主要 app：`recommendations`
+- 專案設定：`config`
+- 文字檔統一使用 UTF-8
+
+## SQLite 本機資料庫說明
+
+`db.sqlite3` 是每位組員自己電腦上的本機資料庫，不會推上 git，也不會從 git pull 取得。
+
+因此組員第一次 clone / pull 專案後，需要自己建立本機資料庫：
+
+```bash
+python manage.py migrate
+python manage.py seed_restaurants
+```
+
+之後如果 pull 下來發現有人新增或修改 migration，也要再跑：
+
+```bash
+python manage.py migrate
+```
+
+如果組員有新增、修改或刪除 migration 檔案，必須立即通知所有組員。通知內容至少包含：
+- 哪些 migration 檔案有變
+- 影響哪些 model 或資料表
+- pull 後是否需要執行 `python manage.py migrate`
+- 是否需要重新執行 seed 指令或清掉本機測試資料
+
+如果想補回本機測試用的餐廳範例資料，再跑：
+
+```bash
+python manage.py seed_restaurants
+```
+
+注意：
+- 不要把 `db.sqlite3` 加進 git。
+- 不要把自己的本機測試資料當成正式資料推給別人。
+- 如果資料表結構有變，請用 migration 管理，不要手動改 SQLite 檔案。
+
+## 第一次把專案拉下來後
+
+Windows PowerShell：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_restaurants
+python manage.py runserver
+```
+
+如果 PowerShell 擋下啟動虛擬環境，先執行：
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+macOS / Linux：
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_restaurants
+python manage.py runserver
+```
+
+啟動後開啟：
+
+```text
+http://127.0.0.1:8000/
+```
+
+## 第二次之後更新專案
+
+每次開始工作前先同步主分支：
+
+```bash
+git switch main
+git pull origin main
+```
+
+如果 `requirements.txt` 有更新：
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+如果有人新增或修改 migrations：
+
+```bash
+python manage.py migrate
+```
+
+如果本機需要重新補範例餐廳：
+
+```bash
+python manage.py seed_restaurants
+```
+
+最後再跑：
+
+```bash
+python manage.py runserver
+```
+
+如果只是 server 停掉，要重新開頁面，Windows PowerShell 請執行：
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python manage.py runserver
+```
+
+如果你已經在專案資料夾，而且終端機前面有看到 `(.venv)`，代表虛擬環境已啟動，只需要執行：
+
+```powershell
+python manage.py runserver
+```
+
+啟動後開啟：`http://127.0.0.1:8000/`
+
+## Git Flow
+
+1. 每個新功能都從 `main` 開新分支，不直接在 `main` 開發。
+2. 分支命名：
+   - `feature/功能名稱`：新功能，例如 `feature/mood-filter`
+   - `fix/問題名稱`：修 bug，例如 `fix/budget-validation`
+   - `docs/文件名稱`：文件，例如 `docs/readme-flow`
+
+3.1 開始新功能：
+
+```bash
+git switch main
+git pull origin main
+git switch -c feature/your-feature-name
+```
+
+3.2 正在開發中的分支，就要把最新 main 合進來：
+
+```bash
+git switch main
+git pull origin main
+
+git switch feature/自己的分支
+git merge main
+```
+
+4. 每次提交前，先更新 main，並把最新 main 合併到自己的功能分支：
+
+```bash
+git switch main
+git pull origin main
+
+git switch feature/自己的分支
+git merge main
+```
+如果有衝突，先解決衝突，再提交：
+
+```bash
+git status
+git add .
+git commit -m "feat: describe your change"
+```
+
+5. 完成功能後推上遠端：
+
+```bash
+git push origin feature/your-feature-name
+```
+
+6. 推上去後立即通知整合者 merge，訊息要包含：
+   - 分支名稱
+   - 做了什麼
+   - 有沒有 migration
+   - 有沒有新增套件
+   - 如何測試
+   - 如果有 migration，必須同步通知所有組員 pull 後執行 `python manage.py migrate`
+
+7. 整合者 merge 完成後，下一個功能要重新從最新 `main` 開新分支。
+
+## Vibe Coding 規範
+
+給 AI 或組員的 prompt 必須遵守：
+
+- 先讀 README，再讀相關檔案，不可直接大改架構。
+- 不可改專案根路由規則：首頁 `/` 由 `recommendations.urls` 管理。
+- 不可新增「拍照記錄食物」相關功能，除非 issue 或整合者明確解除限制。
+- 不可新增 Google Maps API、Places API、Routes API、Geocoding API 或其他付費地圖 API；本階段只使用手動地圖連結。
+- 不可提交 `.venv/`、`db.sqlite3`、`.env`、log、快取檔。
+- 不可把 Secret Key、API Key、帳號密碼寫進 repo。
+- 不可把 UTF-8 中文檔案另存成 Big5、ANSI 或其他編碼。
+- 不可直接改 `main`，每個功能都要開新分支。
+- 不可無原因改別人的檔案或做大型重構。
+- UI 先維持目前的單頁工作台風格，不新增 landing page。
+- 新增 URL 時必須同步更新 README 的 "目前擁有的路由" 清單，讓組員知道新的頁面或 API 路徑。
+- 新 model 要有 migration，且需要有seed，並在通知整合者時說明。
+- 新增、修改或刪除 migration 後，必須通知所有組員，讓大家 pull 後執行 `python manage.py migrate`。
+- 新套件要更新 `requirements.txt`，並說明為什麼需要。
+- 修改行為後至少跑 `python manage.py check`。
+
+## 路由規則
+
+固定規則：
+- 首頁 `/` 由 `recommendations.urls` 管理，不要移到其他 app。
+- `/admin/` 保留給 Django Admin，不放一般使用者功能。
+
+目前擁有的路由：
+- `/`：心情選餐廳首頁與推薦結果
+- `/admin/`：Django Admin 後台
+
+新增路由前要先確認：
+- URL 名稱是否和功能一致
+- 是否屬於目前允許的「心情選餐廳」範圍
+- 是否需要登入或權限
+- 是否需要更新 README
+
+新增 URL 時，請在「目前擁有的路由」同步記錄，例如：
+
+```text
+/restaurants/<id>/：餐廳推薦詳細頁，顯示單一餐廳的評分、價位、菜系與推薦理由。
+
+不新增：
+/food-records/：屬於拍照記錄食物功能，本階段暫不實作。
+```
+
+如果功能分支新增了路由，完成後通知整合者時也要說明新增了哪些 URL。
+
+## 資料規則
+
+目前只允許餐廳資料：
+- `Restaurant`
+- 餐廳名稱、菜系、地址、地圖連結、評分、手動步行時間、人均預算、心情標籤、吃飯目的標籤、是否辛辣
+
+暫不建立：
+- `FoodRecord`
+- `FoodPhoto`
+- `MealLog`
+- 任何圖片上傳或食物日記資料表
+
+## 開發檢查
+
+提交前至少跑：
+
+```bash
+python manage.py check
+```
+
+有 model 變更時：
+
+```bash
+python manage.py makemigrations
+python manage.py migrate
+python manage.py check
+```
+
+## 正式部署注意事項 (Production Deployment)
+
+> [!IMPORTANT]
+> 專案在推上正式/公開環境 (Production) 之前，**務必**執行以下安全與環境變數設定：
+
+1. **抽離敏感金鑰 (SECRET_KEY)**
+   - 預設在 `config/settings.py` 中的 `SECRET_KEY` 僅供本機開發使用。
+   - 上線前，請在伺服器環境變數中設定真正的 `SECRET_KEY`，或使用 `.env` 檔案載入（並確認 `.env` 已加入 `.gitignore`）。
+   - 絕不可將正式環境的金鑰提交至 GitHub 歷史紀錄中。
+
+2. **關閉除錯模式 (DEBUG)**
+   - 確保生產環境中的 `DEBUG` 被設為 `False`。
+   - 調整 `ALLOWED_HOSTS`，僅允許正式環境的網域名稱（Domain Name）。
+
+3. **靜態檔案收集**
+   - 設定 `STATIC_ROOT` 並執行 `python manage.py collectstatic` 以整理網頁靜態檔案。
