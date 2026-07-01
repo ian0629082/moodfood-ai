@@ -1,4 +1,33 @@
+from django.conf import settings
 from django.db import models
+
+
+class FoodCategory(models.Model):
+    name = models.CharField('食物分類名稱', max_length=60, unique=True)
+    is_active = models.BooleanField('啟用', default=True)
+    created_at = models.DateTimeField('建立時間', auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+        verbose_name = '食物分類'
+        verbose_name_plural = '食物分類'
+
+    def __str__(self):
+        return self.name
+
+
+class Mood(models.Model):
+    name = models.CharField('心情名稱', max_length=40, unique=True)
+    is_active = models.BooleanField('啟用', default=True)
+    created_at = models.DateTimeField('建立時間', auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+        verbose_name = '心情類型'
+        verbose_name_plural = '心情類型'
+
+    def __str__(self):
+        return self.name
 
 
 class Restaurant(models.Model):
@@ -11,16 +40,25 @@ class Restaurant(models.Model):
         DESSERT = 'dessert', '甜點'
         OTHER = 'other', '其他'
 
-    name = models.CharField('餐廳名稱', max_length=80)
+    name = models.CharField('餐廳名稱', max_length=100)
     cuisine = models.CharField('菜系', max_length=20, choices=Cuisine.choices)
-    address = models.CharField('地址', max_length=160, blank=True)
+    food_categories = models.ManyToManyField(
+        FoodCategory,
+        related_name='restaurants',
+        blank=True,
+        verbose_name='食物分類',
+    )
+    address = models.CharField('地址', max_length=200, blank=True)
     latitude = models.DecimalField('緯度', max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField('經度', max_digits=9, decimal_places=6, null=True, blank=True)
     rating = models.DecimalField('評分', max_digits=2, decimal_places=1, default=4.0)
+    price_min = models.PositiveIntegerField('最低價格', null=True, blank=True)
+    price_max = models.PositiveIntegerField('最高價格', null=True, blank=True)
     average_price = models.PositiveIntegerField('人均預算', default=150)
-    mood_tags = models.CharField('心情標籤', max_length=160, help_text='用逗號分隔，例如：開心,壓力大')
-    purpose_tags = models.CharField('吃飯目的標籤', max_length=160, blank=True, help_text='用逗號分隔，例如：約會,聚餐')
+    min_people = models.PositiveIntegerField('最少人數', default=1)
+    max_people = models.PositiveIntegerField('最多人數', default=8)
     is_spicy = models.BooleanField('辛香料/辣味', default=False)
+    image_url = models.URLField('餐廳圖片網址', max_length=500, blank=True)
     is_active = models.BooleanField('啟用', default=True)
     created_at = models.DateTimeField('建立時間', auto_now_add=True)
 
@@ -35,5 +73,50 @@ class Restaurant(models.Model):
     @property
     def map_url(self):
         if self.latitude and self.longitude:
-            return f"https://www.google.com/maps/search/?api=1&query={self.latitude},{self.longitude}"
-        return ""
+            return f'https://www.google.com/maps/search/?api=1&query={self.latitude},{self.longitude}'
+        return ''
+
+    @property
+    def price_display(self):
+        if self.price_min and self.price_max:
+            if self.price_min == self.price_max:
+                return f'${self.price_min}'
+            return f'${self.price_min} - ${self.price_max}'
+        return f'約 ${self.average_price}/人'
+
+    @property
+    def category_names(self):
+        return '、'.join(self.food_categories.values_list('name', flat=True))
+
+
+class UserMoodFoodPreference(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='mood_food_preferences',
+        verbose_name='使用者',
+    )
+    mood = models.ForeignKey(
+        Mood,
+        on_delete=models.CASCADE,
+        related_name='user_food_preferences',
+        verbose_name='心情',
+    )
+    food_categories = models.ManyToManyField(
+        FoodCategory,
+        related_name='user_mood_preferences',
+        verbose_name='偏好食物分類',
+    )
+    created_at = models.DateTimeField('建立時間', auto_now_add=True)
+    updated_at = models.DateTimeField('更新時間', auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'mood'], name='unique_user_mood_preference'),
+        ]
+        ordering = ['user_id', 'mood__name']
+        verbose_name = '使用者心情食物偏好'
+        verbose_name_plural = '使用者心情食物偏好'
+
+    def __str__(self):
+        return f'{self.user} - {self.mood}'

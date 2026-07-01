@@ -7,7 +7,7 @@ Django + SQLite 專案，目前只做「心情選餐廳」主線。流程圖右�
 已開放開發：
 
 - 心情選餐廳
-- 依心情、預算、人數、吃飯目的、菜系、辛香料條件篩選
+- 依心情、預算、人數條件篩選
 - 顯示推薦餐廳清單：餐廳名稱、評分、價位、菜系/特色、地圖連結
 - 預算規劃、菜單推薦、酒水推薦、心情小語與營養建議可在後續功能分支逐步補上
 
@@ -247,7 +247,11 @@ git push origin feature/your-feature-name
 
 目前擁有的路由：
 
-- `/`：心情選餐廳首頁與推薦結果
+- `/`：心情選餐廳首頁與推薦結果（需登入）
+- `/register/`：使用者註冊，並設定各心情對應的偏好食物分類
+- `/preferences/`：使用者編輯心情對應的偏好食物分類（需登入）
+- `/login/`：使用者登入
+- `/logout/`：使用者登出（POST）
 - `/admin/`：Django Admin 後台
 
 新增路由前要先確認：
@@ -270,10 +274,14 @@ git push origin feature/your-feature-name
 
 ## 資料規則
 
-目前只允許餐廳資料：
+目前只允許餐廳推薦主線資料：
 
 - `Restaurant`
-- 餐廳名稱、菜系、地址、地圖連結、評分、手動步行時間、人均預算、心情標籤、吃飯目的標籤、是否辛辣
+- `FoodCategory`
+- `Mood`
+- `UserMoodFoodPreference`
+- 餐廳資料包含餐廳名稱、菜系、食物分類、地址、經緯度、評分、價格區間、人均預算、適合人數、是否辛辣
+- 心情只存於 `Mood` 與 `UserMoodFoodPreference`，餐廳資料表不建立心情欄位
 
 暫不建立：
 
@@ -314,4 +322,3 @@ python manage.py check
 
 3. **靜態檔案收集**
    - 設定 `STATIC_ROOT` 並執行 `python manage.py collectstatic` 以整理網頁靜態檔案。
-

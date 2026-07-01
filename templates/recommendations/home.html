@@ -9,11 +9,28 @@
 </head>
 <body>
     <main class="page-shell">
+        <nav class="top-nav" aria-label="使用者選單">
+            <a href="{% url 'recommendations:preferences' %}">心情選食物</a>
+            <span>{{ request.user.username }}</span>
+            <form method="post" action="{% url 'recommendations:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="link-button">登出</button>
+            </form>
+        </nav>
+
         <section class="workspace{% if not has_filters %} workspace-initial{% endif %}">
             <div class="panel">
                 <p class="eyebrow">Mood Dining</p>
                 <h1>心情選餐廳</h1>
-                <p class="summary">依心情、預算、人數與用餐目的篩選餐廳。拍照記錄食物功能目前不在本階段範圍。</p>
+                <p class="summary">依你的心情食物偏好、預算與人數篩選餐廳。拍照記錄食物功能目前不在本階段範圍。</p>
+
+                {% if messages %}
+                    <div class="message-list">
+                        {% for message in messages %}
+                            <p>{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
 
                 <form class="filter-form" method="get">
                     <label>
@@ -21,18 +38,14 @@
                         <select name="mood" required>
                             <option value="">請選擇</option>
                             {% for mood in mood_options %}
-                                {% if filters.mood == mood %}
-                                    <option value="{{ mood }}" selected>{{ mood }}</option>
-                                {% else %}
-                                    <option value="{{ mood }}">{{ mood }}</option>
-                                {% endif %}
+                                <option value="{{ mood }}"{% if filters.mood == mood %} selected{% endif %}>{{ mood }}</option>
                             {% endfor %}
                         </select>
                     </label>
 
                     <label>
                         預算
-                        <input type="number" name="budget" min="0" step="10" placeholder="例如 200" value="{{ filters.budget }}" required>
+                        <input type="number" name="budget" min="0" step="10" placeholder="例如 300" value="{{ filters.budget }}" required>
                     </label>
 
                     <label>
@@ -40,90 +53,64 @@
                         <input type="number" name="people" min="1" step="1" placeholder="例如 2" value="{{ filters.people }}" required>
                     </label>
 
-                    <label>
-                        吃飯目的
-                        <select name="purpose">
-                            <option value="">不限</option>
-                            {% for purpose in purpose_options %}
-                                {% if filters.purpose == purpose %}
-                                    <option value="{{ purpose }}" selected>{{ purpose }}</option>
-                                {% else %}
-                                    <option value="{{ purpose }}">{{ purpose }}</option>
-                                {% endif %}
-                            {% endfor %}
-                        </select>
-                    </label>
-
-                    <label>
-                        菜系
-                        <select name="cuisine">
-                            <option value="">不限</option>
-                            {% for value, label in cuisine_options %}
-                                {% if filters.cuisine == value %}
-                                    <option value="{{ value }}" selected>{{ label }}</option>
-                                {% else %}
-                                    <option value="{{ value }}">{{ label }}</option>
-                                {% endif %}
-                            {% endfor %}
-                        </select>
-                    </label>
-
-                    <label>
-                        辛香料
-                        <select name="spicy">
-                            <option value="">不限</option>
-                            {% if filters.spicy == 'no' %}
-                                <option value="no" selected>不要辣</option>
-                            {% else %}
-                                <option value="no">不要辣</option>
-                            {% endif %}
-                            {% if filters.spicy == 'yes' %}
-                                <option value="yes" selected>可以辣</option>
-                            {% else %}
-                                <option value="yes">可以辣</option>
-                            {% endif %}
-                        </select>
-                    </label>
-
                     <button type="submit">推薦餐廳</button>
                 </form>
             </div>
 
             {% if has_filters %}
-            <section class="results" aria-label="推薦餐廳清單">
-                <div class="results-heading">
-                    <p class="eyebrow">Recommendations</p>
-                    <h2>推薦結果</h2>
-                </div>
-
-                {% if restaurants %}
-                    <div class="restaurant-list">
-                        {% for restaurant in restaurants %}
-                            <article class="restaurant-card">
-                                <div>
-                                    <h3>{{ restaurant.name }}</h3>
-                                    <p>{{ restaurant.get_cuisine_display }} · 約 ${{ restaurant.average_price }}/人</p>
-                                </div>
-                                <strong>{{ restaurant.rating }}</strong>
-                                <p class="tags">{{ restaurant.mood_tags }}</p>
-                                
-                                <div class="card-map" style="grid-column: 1 / -1; margin-top: 10px; height: 160px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); z-index: 1;">
-                                    <iframe src="https://maps.google.com/maps?q={{ restaurant.latitude }},{{ restaurant.longitude }}&z=18&output=embed" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
-                                </div>
-
-                                {% if restaurant.map_url %}
-                                    <a class="map-link" href="{{ restaurant.map_url }}" target="_blank" rel="noopener noreferrer">開啟地圖</a>
-                                {% endif %}
-                            </article>
-                        {% endfor %}
+                <section class="results" aria-label="推薦餐廳清單">
+                    <div class="results-heading">
+                        <p class="eyebrow">Recommendations</p>
+                        <h2>推薦結果</h2>
                     </div>
-                {% else %}
-                    <div class="empty-state">
-                        <h3>目前沒有符合條件的餐廳</h3>
-                        <p>請放寬預算、菜系或辛香料條件，再重新搜尋。</p>
-                    </div>
-                {% endif %}
-            </section>
+
+                    {% if restaurants %}
+                        <div class="restaurant-list">
+                            {% for restaurant in restaurants %}
+                                <article class="restaurant-card">
+                                    <div class="restaurant-image">
+                                        {% if restaurant.image_url %}
+                                            <img src="{{ restaurant.image_url }}" alt="{{ restaurant.name }}">
+                                        {% else %}
+                                            <span>{{ restaurant.get_cuisine_display }}</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="restaurant-content">
+                                        <div class="restaurant-topline">
+                                            <div>
+                                                <h3>{{ restaurant.name }}</h3>
+                                                <p>{{ restaurant.get_cuisine_display }} · {{ restaurant.price_display }} · {{ restaurant.min_people }}-{{ restaurant.max_people }} 人</p>
+                                            </div>
+                                            <strong>{{ restaurant.rating }}</strong>
+                                        </div>
+
+                                        <div class="chip-row" aria-label="食物分類">
+                                            {% for category in restaurant.food_categories.all %}
+                                                <span>{{ category.name }}</span>
+                                            {% endfor %}
+                                        </div>
+
+                                        {% if restaurant.latitude and restaurant.longitude %}
+                                            <div class="card-map">
+                                                <iframe src="https://maps.google.com/maps?q={{ restaurant.latitude }},{{ restaurant.longitude }}&z=18&output=embed" title="{{ restaurant.name }} 地圖" width="100%" height="100%" loading="lazy"></iframe>
+                                            </div>
+                                        {% endif %}
+
+                                        {% if restaurant.map_url %}
+                                            <a class="map-link" href="{{ restaurant.map_url }}" target="_blank" rel="noopener noreferrer">開啟地圖</a>
+                                        {% endif %}
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <h3>目前沒有符合條件的餐廳</h3>
+                            <p>請調整預算或人數，再重新搜尋。</p>
+                        </div>
+                    {% endif %}
+                </section>
             {% endif %}
         </section>
     </main>
