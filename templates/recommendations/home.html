@@ -69,8 +69,8 @@
                             {% for restaurant in restaurants %}
                                 <article class="restaurant-card">
                                     <div class="restaurant-image">
-                                        {% if restaurant.image_url %}
-                                            <img src="{{ restaurant.image_url }}" alt="{{ restaurant.name }}">
+                                        {% if restaurant.photo_uri %}
+                                            <img src="{{ restaurant.photo_uri }}" alt="{{ restaurant.name }}">
                                         {% else %}
                                             <span>{{ restaurant.get_cuisine_display }}</span>
                                         {% endif %}
@@ -85,11 +85,31 @@
                                             <strong>{{ restaurant.rating }}</strong>
                                         </div>
 
+                                        <div class="restaurant-meta">
+                                            {% if restaurant.address %}
+                                                <p>{{ restaurant.address }}</p>
+                                            {% endif %}
+                                            {% if restaurant.phone %}
+                                                <p>{{ restaurant.phone }}</p>
+                                            {% endif %}
+                                        </div>
+
                                         <div class="chip-row" aria-label="食物分類">
                                             {% for category in restaurant.food_categories.all %}
                                                 <span>{{ category.name }}</span>
                                             {% endfor %}
                                         </div>
+
+                                        {% if restaurant.weekday_descriptions %}
+                                            <details class="hours-list">
+                                                <summary>營業時間</summary>
+                                                <ul>
+                                                    {% for description in restaurant.weekday_descriptions %}
+                                                        <li>{{ description }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </details>
+                                        {% endif %}
 
                                         {% if restaurant.latitude and restaurant.longitude %}
                                             <div class="card-map">

@@ -1,0 +1,1041 @@
+{
+  "source": "google_places_api_text_search_demo_dataset_enriched",
+  "demo_mode": true,
+  "cached_at": "2026-07-01T16:40:27.987237+08:00",
+  "target_total": 20,
+  "actual_total": 20,
+  "sort_order": [
+    "keyword",
+    "district",
+    "rating_desc",
+    "user_rating_count_desc"
+  ],
+  "districts": [
+    "台中市南區",
+    "台中市西區",
+    "台中市西屯區"
+  ],
+  "keywords": [
+    "冰",
+    "台式",
+    "咖哩",
+    "壽司",
+    "定食",
+    "拉麵",
+    "日式",
+    "炸物",
+    "燒肉",
+    "蛋糕"
+  ],
+  "keyword_counts": {
+    "冰": 1,
+    "台式": 1,
+    "咖哩": 10,
+    "壽司": 1,
+    "定食": 1,
+    "拉麵": 2,
+    "日式": 1,
+    "炸物": 1,
+    "燒肉": 1,
+    "蛋糕": 1
+  },
+  "district_counts": {
+    "南區": 15,
+    "西區": 4,
+    "西屯區": 1
+  },
+  "api_usage_estimate": {
+    "text_search_calls": 0,
+    "place_details_calls": 20,
+    "place_photos_calls": 20
+  },
+  "skipped_results_count": 1,
+  "skipped_results_reason": {
+    "outside_target_district_or_missing_place_id": 1,
+    "duplicate_place_id": 0,
+    "api_error_results_not_added": 0
+  },
+  "restaurants": [
+    {
+      "record_no": 1,
+      "place_id": "ChIJzZU9Pf48aTQRZY3-Fc1cfyo",
+      "name": "50種冰",
+      "address": "402, Taiwan, Taichung City, South District, Pinghe Village, Wuquan S Rd, 322號1樓",
+      "district": "南區",
+      "keyword": "冰",
+      "matched_tags": [
+        "冰"
+      ],
+      "rating": 4.8,
+      "user_rating_count": 334,
+      "lat": 24.1219833,
+      "lng": 120.670198,
+      "google_maps_url": "https://maps.google.com/?cid=3062268307542281573&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=402%2C+Taiwan%2C+Taichung+City%2C+South+District%2C+Pinghe+Village%2C+Wuquan+S+Rd%2C+322%E8%99%9F1%E6%A8%93&destination_place_id=ChIJzZU9Pf48aTQRZY3-Fc1cfyo",
+      "photo_name": "places/ChIJzZU9Pf48aTQRZY3-Fc1cfyo/photos/AaVGc3ngxi-n57xn1IrW9Xv-uSfSCWs4zWftmdnRLsZKzTw_ExoWB-Mm6E-3FAVWb_JB1WwtUDFcf18X1LOXg5doAZnmOhki8CTaLuoal-URGOzel4-n3qc2NQg0BPQ8YEL7cHybjp5Pj8x18ujxxi2DAnJpRksYA1XDWRj-JON2j-Ye7FJe6uvXdNotYF9GhAxJcw0S8LAd9XnsuPFD5LchwStA2ygRO9hmKsWEM4a3C_czlWkwpNgdvqcpgbGl-3iCGT5zAYgrvZngdOT0Ry7wHUYPj-dG-7CQBipYSEk4by0vSEUA-Qt3ngdAAe3cjdvxPoykUu5ny3SbLA01BlrfKWFAvBOIUB2IEgAVHNZUnc9_tFoWjFtPFit-N9SYqn2lWSBbSceTCIZlJ_av4RNMVeKn8alSepcWEzI1OVDtg3HUyP5fFXl57b6BMVxzxHl4",
+      "types": [
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 冰 餐廳",
+      "note": "",
+      "phone": "+886 4 2262 7233",
+      "national_phone": "04 2262 7233",
+      "website": null,
+      "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 12:00 – 10:00 PM",
+          "Tuesday: 12:00 – 10:00 PM",
+          "Wednesday: 12:00 – 10:00 PM",
+          "Thursday: 12:00 – 10:00 PM",
+          "Friday: 12:00 – 10:00 PM",
+          "Saturday: 12:00 – 10:00 PM",
+          "Sunday: 12:00 – 10:00 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOULKiuG1abZOkBbpGcA3FfSXehGYpbRiMOCUdde0o0fxbCQpdjyjBaPzrc52F-pVWlL6tsmhNgqeI_d7u-R3IWGfLspvLS9m-oVMkX9-KgyHlLi9xDYJAM_AN3JxPTkuPSOagspRqoByjFtXCGgc1ZuA=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 2,
+      "place_id": "ChIJ5XBhggg9aTQRw_Ywe0gD8ac",
+      "name": "Shin Yuan (West) – Taichung",
+      "address": "No. 106號, Minsheng N Rd, Houlong Village, West District, Taichung City, Taiwan 403",
+      "district": "西區",
+      "keyword": "台式",
+      "matched_tags": [
+        "台式"
+      ],
+      "rating": 4.8,
+      "user_rating_count": 6921,
+      "lat": 24.1481891,
+      "lng": 120.6683889,
+      "google_maps_url": "https://maps.google.com/?cid=12101457283560568515&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+106%E8%99%9F%2C+Minsheng+N+Rd%2C+Houlong+Village%2C+West+District%2C+Taichung+City%2C+Taiwan+403&destination_place_id=ChIJ5XBhggg9aTQRw_Ywe0gD8ac",
+      "photo_name": "places/ChIJ5XBhggg9aTQRw_Ywe0gD8ac/photos/AaVGc3k2pbUtNTdkM7HvMm7POXwNlrM3PWUilNdo--So6NDTPqHzDMIb2FZiGazEr8ABw_1JVbB8qx8BT1yILckG9VpVcb5Bgk3UzChtIP1aQF49i5LvyLPa4qW3Hm61qSmvN6lZgLH0DBXbel7cywq8LBmWJ9xLzzheKkZ7K6PErvOtHnSfgX7akjc12CunUnhfJPJQFscNPaRDLNqud7GJZHQQakJNETZQIIwriEbuRBHZe9CqZTqu649R7AeBEtSj827FwGQIA58GMyO-UHnrgzmU8F05VE_GkwahE9xHD5q-1O3RHBA1KG2yz5KWPB3HGDsWHN_brslnnHRranZARvallLvD0jlY81lOV57UUO31F2QELhDTwTkm6FFgkmueySNRubXQRAh-WMvbqRopdns3-_HBnPE3rs8hfPFEQCrAQO-k",
+      "types": [
+        "taiwanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市西區 台式 餐廳",
+      "note": "",
+      "phone": "+886 4 2302 9989",
+      "national_phone": "04 2302 9989",
+      "website": "https://www.facebook.com/shinyuan106/",
+      "price_level": "PRICE_LEVEL_MODERATE",
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 11:30 AM – 8:30 PM",
+          "Tuesday: 11:30 AM – 8:30 PM",
+          "Wednesday: 11:30 AM – 8:30 PM",
+          "Thursday: 11:30 AM – 8:30 PM",
+          "Friday: 11:30 AM – 8:30 PM",
+          "Saturday: 11:30 AM – 8:30 PM",
+          "Sunday: 11:30 AM – 8:30 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOn30G5sP5eFFRXEi22a7UX66Mqo8DxpZ_MQJY9nzVhdrobB9LZ7lNwy3CAvf2pmsxKvDrHKv_GRSUNA7Rjw5bCE4H9kXFP2UxbGxsj7r7lbRnOluyh6KWbDYsfohBlNr5btLmikdPqF_sN-rc=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 3,
+      "place_id": "ChIJKbBfGg89aTQRL_mOXKStTlM",
+      "name": "沼澤咖哩瑞豐店",
+      "address": "402, Taiwan, Taichung City, South District, Guoguang Village, 瑞豐街19巷4弄7號",
+      "district": "南區",
+      "keyword": "咖哩",
+      "matched_tags": [
+        "咖哩"
+      ],
+      "rating": 4.9,
+      "user_rating_count": 2003,
+      "lat": 24.127564099999997,
+      "lng": 120.68349230000001,
+      "google_maps_url": "https://maps.google.com/?cid=6002926274770565423&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=402%2C+Taiwan%2C+Taichung+City%2C+South+District%2C+Guoguang+Village%2C+%E7%91%9E%E8%B1%90%E8%A1%9719%E5%B7%B74%E5%BC%847%E8%99%9F&destination_place_id=ChIJKbBfGg89aTQRL_mOXKStTlM",
+      "photo_name": "places/ChIJKbBfGg89aTQRL_mOXKStTlM/photos/AaVGc3kHQglM59elYQNtK4E4VJy1eOFF9LDcLCoQN9Rf7l_Gwr-HPVCpQaHxSBd9r9aF56A4ENKReSCH3pI4czxOzoKmtbhawazN3BBOJr1eP6qzrKd1vlv8F4dmW05GS8XBJ5CTNFgWN-XrqtNaEHaB6y4hYmCATrnCSjajox2X2p_Zilad2_4JZp7_JSRh2ZZ6hEoQM20U6NBNjvQivV3h0C9AZXAe7jaF7ACLNQMicoT-xy-QXxVCxRrZZ0eAp8yo68-qQ4U1Z0oeNcdXd93oEE0K1vNpuN6uRBt3twcp196XosRkaRsAu6a-ajYUm52BIIiyjwKvQOqh2XS1QzOLbsk8LcHLB5ZuXdmYPfM5gJ45xAZGnHDzz_FrOfitPYLZAi_XVpJoxMUFknGIEN_tcdf-B3F14qGM4vjXa0NgWPM",
+      "types": [
+        "japanese_curry_restaurant",
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 咖哩 餐廳",
+      "note": "",
+      "phone": "+886 916 225 692",
+      "national_phone": "0916 225 692",
+      "website": "https://m.facebook.com/%E6%B7%B1%E6%B2%BC%E5%92%96%E5%93%A9-113026713481545/",
+      "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 11:00 AM – 8:00 PM",
+          "Tuesday: Closed",
+          "Wednesday: 11:00 AM – 8:30 PM",
+          "Thursday: 11:00 AM – 8:30 PM",
+          "Friday: 11:00 AM – 8:30 PM",
+          "Saturday: 11:00 AM – 8:30 PM",
+          "Sunday: 11:00 AM – 8:00 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNyhXV4pnueZwyOfwanj7IxfQsTO4SrjxzG92Yd0c1UEQMOUceInuitN_rEknDR5FwqRTWbFSZXFufIh2e_nZwotly7qiG9Sijr6Jlw4D9YBTt8H4fxWEw3Dc_7t1xX-eDEI_d4-ZtncA8u=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 4,
+      "place_id": "ChIJm9ZvTrQ9aTQRdV_CWg8YeeI",
+      "name": "有一點．和洋風手作定食",
+      "address": "402, Taiwan, Taichung City, South District, Fushun Village, Nanping Rd, 53號1樓",
+      "district": "南區",
+      "keyword": "咖哩",
+      "matched_tags": [
+        "咖哩"
+      ],
+      "rating": 4.9,
+      "user_rating_count": 445,
+      "lat": 24.1216588,
+      "lng": 120.6631402,
+      "google_maps_url": "https://maps.google.com/?cid=16319101178979966837&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=402%2C+Taiwan%2C+Taichung+City%2C+South+District%2C+Fushun+Village%2C+Nanping+Rd%2C+53%E8%99%9F1%E6%A8%93&destination_place_id=ChIJm9ZvTrQ9aTQRdV_CWg8YeeI",
+      "photo_name": "places/ChIJm9ZvTrQ9aTQRdV_CWg8YeeI/photos/AaVGc3np9bY-elVGRWEenymCs1gU-MjFmbVNmBzIwX8JanLaBxV5fmircPDRM97eCLxFnWJPfp1uIBymZrBvthbV25t2CaJDsQRU5MBb-TFwYFmXw-BOCbCjjbzF5503V456bjiMNlr16vQB1wfRwEn3LjNLX1g7WszL1qcRGKqrSR-BCpsO00wuPHka-XKupDHBSqxghlaZS_6-gapvBvw2brQ5wfE6DFxl205fGWmUUNTUuKyMRJsluN_FmC0M76Ur0-yvFglUR-2aT_UV48l0L1o1-gLoE1VoZNmYhnAPysusxE10wQnnyPj_cNUrBcHZ0aLl-LXuqQLo22WCOxIHH8oJxyViQTZHqDhl97lovmZ2_r80oFNBMjxhP3i6qJ7mWGJGdzkYe-UB4uD1mHsgtJKmhIY4XuqWQ286fc8o7gksVVE",
+      "types": [
+        "tonkatsu_restaurant",
+        "japanese_curry_restaurant",
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 咖哩 餐廳",
+      "note": "",
+      "phone": "+886 955 338 889",
+      "national_phone": "0955 338 889",
+      "website": "https://www.instagram.com/a_little_bit_2022/?igshid=YmMyMTA2M2Y=&fbclid=IwAR2OdmQiLw3o0VXDtkCC4d-clXTWdPJ4e9NHdkOmst7CSEoh9EZlpwgheX0",
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: Closed",
+          "Tuesday: 11:30 AM – 2:00 PM, 5:30 – 8:00 PM",
+          "Wednesday: 11:30 AM – 2:00 PM, 5:30 – 8:00 PM",
+          "Thursday: 11:30 AM – 2:00 PM, 5:30 – 8:00 PM",
+          "Friday: 11:30 AM – 2:00 PM, 5:30 – 8:00 PM",
+          "Saturday: 11:30 AM – 2:00 PM, 5:30 – 8:00 PM",
+          "Sunday: 11:30 AM – 2:00 PM, 5:30 – 8:00 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMwgksrpIv3jjekV2bBJGrapWlhcQkToz0yWQAh5tFWSdT2V4ZaYUnGJ7ue0dKHZlfUpBAPxOLGkp0t7tPRljQXv8NaN-v-_PX8x1Qbx0XzrMPC1O_58bZQ3Z4lysSoZZKcbze-wNVFuPr8lQ=s4800-w750",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 5,
+      "place_id": "ChIJk7v-PyM9aTQRS7re3i4NiFs",
+      "name": "Smile綠洲",
+      "address": "No. 13號, Lane 2, Taizhong Rd, Changchun Village, South District, Taichung City, Taiwan 402",
+      "district": "南區",
+      "keyword": "咖哩",
+      "matched_tags": [
+        "咖哩"
+      ],
+      "rating": 4.9,
+      "user_rating_count": 251,
+      "lat": 24.134740700000002,
+      "lng": 120.6816811,
+      "google_maps_url": "https://maps.google.com/?cid=6595536149242886731&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+13%E8%99%9F%2C+Lane+2%2C+Taizhong+Rd%2C+Changchun+Village%2C+South+District%2C+Taichung+City%2C+Taiwan+402&destination_place_id=ChIJk7v-PyM9aTQRS7re3i4NiFs",
+      "photo_name": "places/ChIJk7v-PyM9aTQRS7re3i4NiFs/photos/AaVGc3mydzmah4FzIw6bLyUwOtUTv4xlBRW5lDwPmnbXjIQ2nY4NHj8UjsrHuuE9o06upKDQl-Pcs0A3cPYT0JOUGjiTJxuB5XFNTBZx8m5A3FjcdvAXGpvMS1DIA-lnyflNRtnKrbX4m3e8bMuL54pEiJ_wxULCgeS_emuYHeTb0cZjRHjaSKIvRwW0WzjO9asI63-GoJzvWHXGBYFrTpFz9UgjYBUzXm2jgv5l6nKm_Ahp4gVaPdPhRag4VIngFochc083x8x9Te99TkIpBIJwUabYSvCnJf1XbUoGfWtXByWZw8sdhax0RUBAdwvyhJp0wnfCCAS843Gl_5rZU7FjKGG4JEul0QS2l29tpEGr0VCqMDiYLW9Kx2zifY3sT-p_6YGmlwKtbd8_XxpPqrL728Peit_qAQvQiToVo7BJv8Wmjn2gH0y2J8bI93cG6A",
+      "types": [
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 咖哩 餐廳",
+      "note": "",
+      "phone": "+886 963 231 008",
+      "national_phone": "0963 231 008",
+      "website": "https://www.facebook.com/profile.php?id=61563468697900&mibextid=LQQJ4d",
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 11:00 AM – 2:00 PM, 5:00 – 8:00 PM",
+          "Tuesday: Closed",
+          "Wednesday: Closed",
+          "Thursday: 11:00 AM – 2:00 PM, 5:00 – 8:00 PM",
+          "Friday: 11:00 AM – 2:00 PM, 5:00 – 8:00 PM",
+          "Saturday: 11:00 AM – 8:00 PM",
+          "Sunday: 11:00 AM – 8:00 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMRW9dI8vGBdFKzqkCzWOB0hKQ2bMju-6qEOarxUKgOk1-qm-PYIUgvlRzoyc1Ezf1sFeyKEEdXCLR9SYEJl5p02L6A0TvzD8tcZ06MXNhueyyi7Mea5071cAO7FVvcv8BArP1c4rya_NORSt5J3xLS=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 6,
+      "place_id": "ChIJ6QR7CwA9aTQR7kK2vLDn1zk",
+      "name": "一小間食堂（無預約訂位/售完為止）",
+      "address": "No. 1800號, Jiancheng Rd, Jiangchuan Village, South District, Taichung City, Taiwan 402",
+      "district": "南區",
+      "keyword": "咖哩",
+      "matched_tags": [
+        "咖哩"
+      ],
+      "rating": 4.8,
+      "user_rating_count": 376,
+      "lat": 24.126673999999998,
+      "lng": 120.67368660000001,
+      "google_maps_url": "https://maps.google.com/?cid=4168054726421005038&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+1800%E8%99%9F%2C+Jiancheng+Rd%2C+Jiangchuan+Village%2C+South+District%2C+Taichung+City%2C+Taiwan+402&destination_place_id=ChIJ6QR7CwA9aTQR7kK2vLDn1zk",
+      "photo_name": "places/ChIJ6QR7CwA9aTQR7kK2vLDn1zk/photos/AaVGc3mtb7REgECMPoAFJulGUz2L6CMoT1ck6C2gR_QB_Z6mnbIRgEA3X-bIZgwiCbQGuqKj23ucXkrWxtZSXM1Z7aFslqcmCLjPVMnO3DhyKmnKShT0rsqW_kWBXaY41IOW5GAlKFrp6bZCEFr1coEVUE4cLaJoQ5LLxjUdhSDEcMUU3mOeEGyfIrGdYHrJmeRFbCk3AfcOK4CCo6WDJtjQCChBEhiYuCkfclTiklcxIN6XQtKpiAFPPd80-YYJrjM47qOmaPVGhSBnrYC068FqewAtvCH7HcoGs_xntNQX6rNfVINt9m3s9ipi-5upSMzeoSDDOCL1mWTg0zlwQEnReqeBsiCH_g7sfNyAYf7vKm-7DSK_7EQTREKUX7i-Fq3UW7UXy19t5wm68CzmEAS2IWUpKDbU3dQFpWSAE9kGlMQUIX0b",
+      "types": [
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 咖哩 餐廳",
+      "note": "",
+      "phone": "+886 4 2285 4956",
+      "national_phone": "04 2285 4956",
+      "website": "https://www.facebook.com/littlehouse1800",
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 11:00 AM – 2:00 PM, 5:00 – 8:30 PM",
+          "Tuesday: Closed",
+          "Wednesday: 11:00 AM – 2:00 PM, 5:00 – 8:30 PM",
+          "Thursday: 11:00 AM – 2:00 PM, 5:00 – 8:30 PM",
+          "Friday: 11:00 AM – 2:00 PM, 5:00 – 8:30 PM",
+          "Saturday: 11:00 AM – 2:00 PM, 5:00 – 8:30 PM",
+          "Sunday: 11:00 AM – 2:00 PM, 5:00 – 8:30 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZPFvuIARlFNDFPpJ_E_wdr5-jGCk_16iz74jmhwkabZihjea0N7moLyEg07KVeYCsic53seI40sSDi_ScpCqgrtR66DO1QIZa91jZ1sM8BM7UEXH0_dxmIp9BktYJIo-2jZXVUAHPGfTZSv5MQ=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 7,
+      "place_id": "ChIJmWh0uEo9aTQRvtrSAaNyHaw",
+      "name": "波浪Nami咖哩、定食｜聚餐、包場｜售完為止",
+      "address": "No. 1號, Lane 108, Meicun S Rd, Yongxing Village, South District, Taichung City, Taiwan 402",
+      "district": "南區",
+      "keyword": "咖哩",
+      "matched_tags": [
+        "咖哩"
+      ],
+      "rating": 4.8,
+      "user_rating_count": 319,
+      "lat": 24.1153487,
+      "lng": 120.66721159999997,
+      "google_maps_url": "https://maps.google.com/?cid=12402194993284045502&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+1%E8%99%9F%2C+Lane+108%2C+Meicun+S+Rd%2C+Yongxing+Village%2C+South+District%2C+Taichung+City%2C+Taiwan+402&destination_place_id=ChIJmWh0uEo9aTQRvtrSAaNyHaw",
+      "photo_name": "places/ChIJmWh0uEo9aTQRvtrSAaNyHaw/photos/AaVGc3mHAm_IT6RHZaESlCkRa3vq_duj8jWSXKwraHYYFdFYlm70rXrUgWqIuWU96miy3EUrpqdk1rIgfR-86A5caOlGKQ7jQOaEue2AgGCLnvM2qD5EvMRVJGIoPDmdZRNuqTRrnsgc9TcaqzXT3QValni5QzfWUxo2Z0ykgLJtXTLjoMtmTaIMB8soFLjAFibUNsNHtuFIP9mc90PptfQOY-R-NTCKYtikt_XMEaW4oT03pXhUCpRi6Q0J0lRSRybxX_RHkbYUTdPboKQX8uhQMVZ-WHf-r6bNP6X_RT6kJkGbGlAAQix2c2CByT9A_qnF6Oj46_hJWcOaJGaJg0fGAklZpqgXf9xv7oZxHjlk1nk8r_lV8za-Qz7HewC56O8zwbeMrS7yL2KYEJKFCD8UTpuCclkm9fWNdBudiJcD7syotc7m",
+      "types": [
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 咖哩 餐廳",
+      "note": "",
+      "phone": "+886 4 2260 6656",
+      "national_phone": "04 2260 6656",
+      "website": "https://www.instagram.com/nami2022_/",
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: Closed",
+          "Tuesday: 11:00 AM – 2:30 PM, 5:00 – 8:30 PM",
+          "Wednesday: 11:00 AM – 2:30 PM, 5:00 – 8:30 PM",
+          "Thursday: 11:00 AM – 2:30 PM, 5:00 – 8:30 PM",
+          "Friday: 11:00 AM – 2:30 PM, 5:00 – 8:30 PM",
+          "Saturday: 11:00 AM – 3:00 PM, 5:00 – 9:00 PM",
+          "Sunday: 11:00 AM – 3:00 PM, 5:00 – 8:30 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZO8js2O0T7zVsY1FobT4RNtT0IueN0Trs8wHZwU_HzPMmDgG4FTB0TDfd-_ZTRbdP-W_xa4sF-mVVeMIasaa8PiQhu3n073Cu4O62W_QKMEzF2zYxa0Xx70xvcCGJhHjeOd0nfZWB-OO6ogWJw=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 8,
+      "place_id": "ChIJtT05WRc9aTQRzalQnN44r4g",
+      "name": "小川家",
+      "address": "No. 50號, Minyi St, Chenghuang Village, South District, Taichung City, Taiwan 402",
+      "district": "南區",
+      "keyword": "咖哩",
+      "matched_tags": [
+        "咖哩"
+      ],
+      "rating": 4.6,
+      "user_rating_count": 1732,
+      "lat": 24.1297087,
+      "lng": 120.68395249999999,
+      "google_maps_url": "https://maps.google.com/?cid=9849153438838991309&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+50%E8%99%9F%2C+Minyi+St%2C+Chenghuang+Village%2C+South+District%2C+Taichung+City%2C+Taiwan+402&destination_place_id=ChIJtT05WRc9aTQRzalQnN44r4g",
+      "photo_name": "places/ChIJtT05WRc9aTQRzalQnN44r4g/photos/AaVGc3mJC50UADeWKsavygDhwk1p95HNbcr6M36u6Vzw9k9w-hZ5XYaaPMkw3DRfvl3t6DhiFkoqyduLpmiWSLL7nLtVIsPKSgTXjF-S-K5k85HJgFDydrQhadS5KOosl1NZ6Dn2kY91fsgjouwQ5lNsDrye-cw81A5Xl6OpADXCvsKREs1_L1gnT9KIAOVX5aoeJVt2rU4-QPbQL6jWQX5z9-T4UoSC5CjFhWL_opubXusQtVGjRI_SVunCNBqEfxN7I1AbeIeLFrMpqaGLNhv1G2X3RV8hQItSS75yd6_vvHIjNBoKNOvkznkBA2zZEfU19Q5u34N7cCxa9LNaBcLRHplgQk0swN4UIpqMethDORKjeOeKxO5HT-a4Oda_udwHGL3VmqZHTqDmm48zE4D8Ani78aIH4kLOJ6MDoxZr5If3sQ",
+      "types": [
+        "japanese_curry_restaurant",
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 咖哩 餐廳",
+      "note": "",
+      "phone": "+886 989 080 217",
+      "national_phone": "0989 080 217",
+      "website": null,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 5:00 – 9:30 PM",
+          "Tuesday: 5:00 – 9:30 PM",
+          "Wednesday: 5:00 – 9:30 PM",
+          "Thursday: Closed",
+          "Friday: 5:00 – 9:30 PM",
+          "Saturday: 5:00 – 9:30 PM",
+          "Sunday: 5:00 – 9:30 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZM63HN1LerVSl6KAzy3ad0iJ-8f6ShiEGgd3MDd7m3-mYBYy1wUnCY3tr-YQCAYXmpL0ImXr15-xelcemd19CLgBREsO7ZAoPq_YIglPo0qrDWiW0uZ-3YopbGTRz-djZiiYsbzyh7VGZE9hA=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 9,
+      "place_id": "ChIJv7m9oaA9aTQRqJgT5OBZO9A",
+      "name": "咖哩魂蛋Kalihundan-興大店",
+      "address": "402, Taiwan, Taichung City, South District, Jishan Village, 頂橋三巷76號",
+      "district": "南區",
+      "keyword": "咖哩",
+      "matched_tags": [
+        "咖哩"
+      ],
+      "rating": 4.6,
+      "user_rating_count": 785,
+      "lat": 24.1247562,
+      "lng": 120.6735437,
+      "google_maps_url": "https://maps.google.com/?cid=15004685405948975272&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=402%2C+Taiwan%2C+Taichung+City%2C+South+District%2C+Jishan+Village%2C+%E9%A0%82%E6%A9%8B%E4%B8%89%E5%B7%B776%E8%99%9F&destination_place_id=ChIJv7m9oaA9aTQRqJgT5OBZO9A",
+      "photo_name": "places/ChIJv7m9oaA9aTQRqJgT5OBZO9A/photos/AaVGc3m6Qx995HH1orsEkp5fUkshbkttpI-7Q5wu5D38HjUnJGrXFxyKqUTIhFtP4AQj_3U97WORXhcYppWL8ToPtSpzD_J0RF-87mwgfsq7vB3R45wXELtscrrmDROM8N4q2WeO9tFckloufJERpmOENfF5DG4rQY76GnKF7em2OOS2b-3kqF8XcRV_aS-wqo92g5sopoBCUgxrw136L4jMoiKyrhn9hZiAnVFA2yOq9AmA2ikamodwkeUPGxZ7Nym1mKKKOU5HN_W9Q3e_0ZZPZLg33lqLjTVqe58bVVoZgbnrxPUYZxZBa9zB63byNqn_XdW7E-7BU0RdWneMijDpNyeQH1Gc7zUpKmEMGjZLAX6c7Gcr6uEcTp5NowMT9QDg_u_kNEGMloiTENTreOLx1JXxtAur1_6rEhEmhY7pSlRXQQ",
+      "types": [
+        "japanese_curry_restaurant",
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 咖哩 餐廳",
+      "note": "",
+      "phone": "+886 963 780 661",
+      "national_phone": "0963 780 661",
+      "website": "https://m.facebook.com/kalihundan/",
+      "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 11:30 AM – 2:00 PM, 5:30 – 8:00 PM",
+          "Tuesday: 11:30 AM – 2:00 PM, 5:30 – 8:00 PM",
+          "Wednesday: 11:30 AM – 2:00 PM, 5:30 – 8:00 PM",
+          "Thursday: 11:30 AM – 2:00 PM, 5:30 – 8:00 PM",
+          "Friday: 11:30 AM – 2:00 PM, 5:30 – 8:00 PM",
+          "Saturday: 12:00 – 1:30 PM, 5:30 – 8:00 PM",
+          "Sunday: Closed"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOWi7u0srpqSzSd77_iVGIpkkbjaTxAlBuGXjAy-fU1KPfzsp4VmGEYgF9d55yWozGSpduH-8jSi-QkhLVQAI-PgPPdQt_JT25b8Ywgyp2P3zUvF8VIwtCIp0Giq47G_omr0dKEiFlWu_Xq5w=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 10,
+      "place_id": "ChIJPb_EKaY9aTQRhCd7ZLfpw7U",
+      "name": "愛吃男子 咖哩飯｜蓋飯｜唐揚雞",
+      "address": "No. 150號, Gaogong Rd, Yongxing Village, South District, Taichung City, Taiwan 402",
+      "district": "南區",
+      "keyword": "咖哩",
+      "matched_tags": [
+        "咖哩"
+      ],
+      "rating": 4.6,
+      "user_rating_count": 735,
+      "lat": 24.112980699999998,
+      "lng": 120.6610896,
+      "google_maps_url": "https://maps.google.com/?cid=13097569115197613956&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+150%E8%99%9F%2C+Gaogong+Rd%2C+Yongxing+Village%2C+South+District%2C+Taichung+City%2C+Taiwan+402&destination_place_id=ChIJPb_EKaY9aTQRhCd7ZLfpw7U",
+      "photo_name": "places/ChIJPb_EKaY9aTQRhCd7ZLfpw7U/photos/AaVGc3k5wSAtkosuIxTwD8gjSaesrV-EEgsUEbrYXm9iizv_IWOXXWQRUOY_6mwmiV6sTD8I-VniZWBtBY0y6o4W_t0ck2F9INb59-znXqrEiNuHTNaQAw0PhET5clCu24xYNRkcDbslNuO8gdxwM7qpF3Fposy5c8oVL4u0QG89JGnbwRAvxTD3SvDhy_4Ri2mUGUM0BQ7lnkDDdSITporpzFvHI6R1qZMptAplUEG_LjGSaT8uGGNt4mEDVuZzhRv4gSvos2lVVIlXMm4t_VU3klUJJBPEEyJNlwZKlrU_elCxenhVnlbO78X_ubswOqVwrJR6oYnT7QF2kQmMA_HCHYk36aITO-QgplIwtXAEc1WSDCEUhW987wJA3oCDuk6Xt-yoJnJJ-voan4c8cCZcaiqtcDNj3zDeja2UeuGouI0d9qyVy_PjJSAOAFL5nsvE",
+      "types": [
+        "japanese_curry_restaurant",
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 咖哩 餐廳",
+      "note": "",
+      "phone": "+886 933 292 164",
+      "national_phone": "0933 292 164",
+      "website": "https://m.facebook.com/SmanSman2020",
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 10:30 AM – 1:30 PM, 4:00 – 8:00 PM",
+          "Tuesday: 10:30 AM – 1:30 PM, 4:00 – 8:00 PM",
+          "Wednesday: 10:30 AM – 1:30 PM, 4:00 – 8:00 PM",
+          "Thursday: 10:30 AM – 1:30 PM, 4:00 – 8:00 PM",
+          "Friday: 10:30 AM – 1:30 PM, 4:00 – 8:00 PM",
+          "Saturday: 10:30 AM – 1:30 PM, 4:00 – 8:00 PM",
+          "Sunday: Closed"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMeZlotBi9AjgDiL74fNIORLS2Pz1lWzkKQGqKSSMtBqA1rNY_0RP2gLNjuy2E77H_vnxqMUOAfZfUiZ4wZjaXKXUQsCFnmC44yrX7lfgIWICgmoOhDOc9QnwVtuMSwaXAUbQDOAbQR95o_oZAGFM9uZw=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 11,
+      "place_id": "ChIJw22oxG09aTQRu3-djqx-RPw",
+      "name": "庫米咖哩",
+      "address": "No. 487號, Section 1, Fuxing Rd, 南區 South District, Taichung City, Taiwan 402",
+      "district": "南區",
+      "keyword": "咖哩",
+      "matched_tags": [
+        "咖哩"
+      ],
+      "rating": 4.3,
+      "user_rating_count": 136,
+      "lat": 24.1174712,
+      "lng": 120.65792399999998,
+      "google_maps_url": "https://maps.google.com/?cid=18177793275566325691&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+487%E8%99%9F%2C+Section+1%2C+Fuxing+Rd%2C+%E5%8D%97%E5%8D%80+South+District%2C+Taichung+City%2C+Taiwan+402&destination_place_id=ChIJw22oxG09aTQRu3-djqx-RPw",
+      "photo_name": "places/ChIJw22oxG09aTQRu3-djqx-RPw/photos/AaVGc3kUAF12xsJGQ_CSoMBYpuvy6g1BVn7aIOrrsIyMmBP6jQGyAx4gtk3FkNF8l_CeWCAKxxebpFEedOj8WChEz_3e4j4JhRb_umEMDLAVgzsQlrWdypVu0T9YUlWjiHVL4VMeIFg39T-eEzVOJXJyEKvPOkD56_whX0sAx-AL6Q4e7nWqF2qGX_3d7QNZ7eybt0zrxcejO8f_5ExzfPrifwrKwx-BKcZLgp-PaimyNGyAeVnjGT74ApDiHS5EfsKO8aluLBHyC-Mntqt83iRO7tw5x2IIkgCMHzKbJ3S0ytHJpDhlTvzb4eRHLNczDBK4FJfAgZty7GXl-6jnQjLLdA4JN9fU0YSXk80-D7J2m7DhE4RFaZqTI3hMPliHzE9KHuNitwMor6DaKBo7rRSkmDHnVY0IOvhYzrlOvIUzzmZibogXyXEelH83bvIGAhuZ",
+      "types": [
+        "japanese_curry_restaurant",
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 咖哩 餐廳",
+      "note": "",
+      "phone": "+886 4 2262 1310",
+      "national_phone": "04 2262 1310",
+      "website": "https://www.instagram.com/komecurry402?igsh=MW9naWpvOTRqd2RtMw%3D%3D&utm_source=qr",
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: Closed",
+          "Tuesday: 11:30 AM – 1:30 PM, 5:30 – 8:00 PM",
+          "Wednesday: 11:30 AM – 1:30 PM, 5:30 – 8:00 PM",
+          "Thursday: 11:30 AM – 1:30 PM, 5:30 – 8:00 PM",
+          "Friday: 11:30 AM – 1:30 PM, 5:30 – 8:00 PM",
+          "Saturday: 11:30 AM – 1:30 PM, 5:30 – 8:00 PM",
+          "Sunday: 11:30 AM – 1:30 PM, 5:30 – 8:00 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMnwX6G0Ptf7Fm9lM4DJ825X2Dqgw5kEXHZ8NIhVWYSNyx4gq49CNaRa-7D4IFu-mjOgz2fCFb_ZArqmYS6kACjKd9BnAdBXCP52DkHooi9mZESQLey42oiqt9vzYcSUa23JqybYzf8cEeHmAjw8-WlhQ=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 12,
+      "place_id": "ChIJl_o9LQA9aTQRtwTM1vPxsOo",
+      "name": "野澄咖哩 NOZUMI CURRY ｜湯咖哩｜下午不休息｜晚餐｜午餐",
+      "address": "No. 247號, Wuquan 3rd St, Jilong Village, West District, Taichung City, Taiwan 403",
+      "district": "西區",
+      "keyword": "咖哩",
+      "matched_tags": [
+        "咖哩"
+      ],
+      "rating": 4.3,
+      "user_rating_count": 65,
+      "lat": 24.1378563,
+      "lng": 120.6604439,
+      "google_maps_url": "https://maps.google.com/?cid=16911282630359254199&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+247%E8%99%9F%2C+Wuquan+3rd+St%2C+Jilong+Village%2C+West+District%2C+Taichung+City%2C+Taiwan+403&destination_place_id=ChIJl_o9LQA9aTQRtwTM1vPxsOo",
+      "photo_name": "places/ChIJl_o9LQA9aTQRtwTM1vPxsOo/photos/AaVGc3l8J9da3CfMlBBykkBET9lBaGmWxc4XUblJX2DEyoecmR0U-q0ZR9Fenx37sIMGICVzG4q14a6JvJpPBW8GNNXU7QdL2clmrf3-K6FhBPrxv7VTyksQCE3L1TjCeEBS78aSJGGEqbiuv37fevhD1E5Xatwaf3mwubc15WB_8z_1MyFow4I7Brv3UyBh67G8ugVBbtfGFyBUQWYbkH2fbp5LPWpig_kaCfBzGoNASJWuKunEt60-5qzSg2KPAp5FqWZwQK6TiLG_89XdtteH--gybzxAN6D4Jv2KZywZm7btsee-GZu_WUFIdyFPvDCI7i-DqayPVVL9eH0PdEq4QBE86gxZ45vZP24EClU3cA_c9xgJbW9ny8W3ml-Tb5A7kZ6My6Jg_gAuIPaa1zEm1psiSpC_Xs-1HoU2P4EyEp3T19m38IhMOhZZAHbr8ibc",
+      "types": [
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市西區 咖哩 餐廳",
+      "note": "",
+      "phone": "+886 4 2372 5080",
+      "national_phone": "04 2372 5080",
+      "website": "https://lin.ee/VdKmDiv",
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 11:30 AM – 8:30 PM",
+          "Tuesday: 11:30 AM – 8:30 PM",
+          "Wednesday: 11:30 AM – 8:30 PM",
+          "Thursday: 11:30 AM – 8:30 PM",
+          "Friday: 11:30 AM – 8:30 PM",
+          "Saturday: 11:30 AM – 8:30 PM",
+          "Sunday: 11:30 AM – 8:30 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMtipVLWZ0boCrE7BFdxdz1A6LGtDv85Samr9z12YLt1nL-tYTqjbBNj6dNvdbfDwZysE2_6lJ77s3sBo1Q2M6j_uVWCJqNWsb7yIRzBfvWLq0qCtIGhUTgeQDDELosA_zkjKqWSlskDnTZVHaTrHsKcA=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 13,
+      "place_id": "ChIJ7afRjK89aTQRqdV41nftXXE",
+      "name": "信兵衛南門町目三代店",
+      "address": "No. 1號, Nanmen Rd, Nanmen, South District, Taichung City, Taiwan 402",
+      "district": "南區",
+      "keyword": "壽司",
+      "matched_tags": [
+        "壽司"
+      ],
+      "rating": 4.8,
+      "user_rating_count": 11629,
+      "lat": 24.1221632,
+      "lng": 120.6839595,
+      "google_maps_url": "https://maps.google.com/?cid=8168946398075082153&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+1%E8%99%9F%2C+Nanmen+Rd%2C+Nanmen%2C+South+District%2C+Taichung+City%2C+Taiwan+402&destination_place_id=ChIJ7afRjK89aTQRqdV41nftXXE",
+      "photo_name": "places/ChIJ7afRjK89aTQRqdV41nftXXE/photos/AaVGc3nvVaimv0BXVRZD_Hf5t0KNBSVwJQKRIjA0IW2SRm7znSUbwBT2q_rvccZsctSorpbk_LMRd9hxpof2f3J5DSQZKBwQADO3hgSipAmp-dkvygWDQT7KRX9xx0EfqC3CyGLjRz_pRS7ulZsC_5tgsY9mLrMBzlq_c7qb-F4BvX5DWFcbyd_TEHD06U9wBEgpmCZ66Yxt5ToNE60pRj8vxDZf0tkISH1K2J4JuR5R0cLvxcuWuM9gBl9vGISRFazzidVVf3HUwKX1vQWD0SmPZ5Jf4ssr-ZTQTMggt493IBAG0x32k5fG4ZdYrckDQ79fBo_az2CcoxrZisY1V2ZTX-IwDwfEWxDX7K8XpvwQ-lgypaRPd0xjVuGLkErqX5BDFwPS0zkI-tF8W8EIo3r_Hntd2cjAuLbN7faX1W1f5uInVg",
+      "types": [
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 壽司 餐廳",
+      "note": "",
+      "phone": "+886 4 2285 0668",
+      "national_phone": "04 2285 0668",
+      "website": "https://instagram.com/sewwyqq?igshid=13jialyf19y3q",
+      "price_level": "PRICE_LEVEL_MODERATE",
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 11:00 AM – 10:00 PM",
+          "Tuesday: 11:00 AM – 10:00 PM",
+          "Wednesday: 11:00 AM – 10:00 PM",
+          "Thursday: 11:00 AM – 10:00 PM",
+          "Friday: 11:00 AM – 10:00 PM",
+          "Saturday: 11:00 AM – 10:00 PM",
+          "Sunday: 11:00 AM – 10:00 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNIJ-taaTmP4h63NrAeIEQPssTkbpMSZz0nSoevWJqXbhMQ6RWW3xPAQ9wsICLki3q-F6aNm5CeX-gQOjt2z9z4lTOkxfYTEobejE1mkj5V6ttfIsKDpFprwhWSE7IGCGMQQtXBBGLWk8E3TQ=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 14,
+      "place_id": "ChIJ283nfh49aTQRu3I2DWLb0JY",
+      "name": "青日本料理",
+      "address": "No. 3, Nanmen Rd, Nanmen, South District, Taichung City, Taiwan 402",
+      "district": "南區",
+      "keyword": "定食",
+      "matched_tags": [
+        "定食"
+      ],
+      "rating": 4.1,
+      "user_rating_count": 1130,
+      "lat": 24.1222462,
+      "lng": 120.6834885,
+      "google_maps_url": "https://maps.google.com/?cid=10867427115019956923&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+3%2C+Nanmen+Rd%2C+Nanmen%2C+South+District%2C+Taichung+City%2C+Taiwan+402&destination_place_id=ChIJ283nfh49aTQRu3I2DWLb0JY",
+      "photo_name": "places/ChIJ283nfh49aTQRu3I2DWLb0JY/photos/AaVGc3lNE1-bcFfOJo0xvOwh_XG8ZIFsFRwo188UDq-eDD8NlwOcvXD4oyppGp3HQXluXZkoN90F-d6G6E3ijMtJ_wfQIYPO834wJVpegzpqojsYWk05cvPvOjnEGnjObTNoYg79iYy_UFIIstq3cb5kQqwTq8ypWJ28aWZO9zJN7YKuM8Yf_6SjKyWAfTL59qyTZC3w8_ByFey51xpnj6VeakcjUBidp0TV68uY_M8NXk5vfgL_lzSMb-AfNcoPh6p0vJiXH3U5RdAI0F6Ftz6XscM5i2E7mFFdYrw-3VvOMCgiPDfUQYM9nhKn8RyE4Y8W6E2pvpqwGZWqxx5rQ3JaCpl1MOrxDuW8jIz2kDlxZbL73G3OXINZjbVqeY8Bh6otpWCNRnNZIw8_SSRcR0WYR7E2a06R1g-zcWiv9ybCt-GxbPmF",
+      "types": [
+        "japanese_restaurant",
+        "family_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 定食 餐廳",
+      "note": "",
+      "phone": "+886 4 2285 2956",
+      "national_phone": "04 2285 2956",
+      "website": "https://bov77777b.pixnet.net/blog/post/37896507",
+      "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: Closed",
+          "Tuesday: 11:00 AM – 2:00 PM, 4:30 – 9:00 PM",
+          "Wednesday: 11:00 AM – 2:00 PM, 4:30 – 9:00 PM",
+          "Thursday: 11:00 AM – 2:00 PM, 4:30 – 9:00 PM",
+          "Friday: 11:00 AM – 2:00 PM, 4:30 – 9:00 PM",
+          "Saturday: 11:00 AM – 2:00 PM, 4:30 – 9:00 PM",
+          "Sunday: 11:00 AM – 2:00 PM, 4:30 – 9:00 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZPRUwPXka2C6ltb3p7sAUXPWA0ehF0bvIuJ6p5r3sRbaGtlHNjaCVSlkCYidkDgaLc7h4V_ZV6NqrezvTZXBQC8ScwBA8hX4_3fxiTLY2f6iFX06QkNXTWTMs7ndkfg88OZuxDMLkoxqyYf2b0=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 15,
+      "place_id": "ChIJs0LrHAA9aTQRlmbsFbY_kAo",
+      "name": "泡麵研究所（台中店)",
+      "address": "No. 5號, Lane 78, Taizhong Rd, Changchun Village, South District, Taichung City, Taiwan 402",
+      "district": "南區",
+      "keyword": "拉麵",
+      "matched_tags": [
+        "拉麵"
+      ],
+      "rating": 4.9,
+      "user_rating_count": 44,
+      "lat": 24.133570600000002,
+      "lng": 120.68281729999998,
+      "google_maps_url": "https://maps.google.com/?cid=761178388310025878&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+5%E8%99%9F%2C+Lane+78%2C+Taizhong+Rd%2C+Changchun+Village%2C+South+District%2C+Taichung+City%2C+Taiwan+402&destination_place_id=ChIJs0LrHAA9aTQRlmbsFbY_kAo",
+      "photo_name": "places/ChIJs0LrHAA9aTQRlmbsFbY_kAo/photos/AaVGc3nvNV3VmG5l9cwWT89BxUeuj-1NWf81IK7JlJIMBBwhQAFOKEmsGDa_n4LnDsthkUYDcuX6PUQPwXIYv1ecPSVrYavDT3TRjKAfd3kX8wmc4D4qsgu0-No8yEw3DuUpac41EKrTUPIeUaymQeToIdZmLgYNOd-OJj0sWoX_1QuQzNO9pUsEui3TzYnn2kLdSGvFFwQX2UH2fYad0BVMrVy39lpJWGKTC5w9-ABCfYzWObj07Nq3ckkGd9XPNmSacEk3rTDvLjDQhtsLCebTCg-CzYglcDXUYz6nS_fzqQUg3R46737pvSyDpaAa-vRZVlUrkcZ_S5ounYW33GBLC7sZqidiBIUUqf2WVV8GtcXq5hFyp3pc2OtfDdErnxQyjtdbsOalMJ8mV3R4oliYuld7p1ONAABW9QC7d-3ebAG3YaSPv-FucLwOuwEIzb2t",
+      "types": [
+        "ramen_restaurant",
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 拉麵 餐廳",
+      "note": "",
+      "phone": null,
+      "national_phone": null,
+      "website": "https://taichung.ramen24.tw/",
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: Open 24 hours",
+          "Tuesday: Open 24 hours",
+          "Wednesday: Open 24 hours",
+          "Thursday: Open 24 hours",
+          "Friday: Open 24 hours",
+          "Saturday: Open 24 hours",
+          "Sunday: Open 24 hours"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNBccBezY3dGWv9FGE9r7_8f4OGFmB_W9_SSxQUMw1MV1xn95o1kV7zkceLdoLKyGeNLZ2mviVq-4dGdCcKKnWj5FCOs2iDpsgwFK4ZSi60fpHd2gJnzpVbERnHZkJm7gQeoK3mShZJ9QapZbRscy5h2Q=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 16,
+      "place_id": "ChIJ3T-2Zi49aTQRqR3E0Zbf8gs",
+      "name": "渡山樓",
+      "address": "40360, Taiwan, Taichung City, West District, Zhongxing Village, 公正路170號",
+      "district": "西區",
+      "keyword": "拉麵",
+      "matched_tags": [
+        "拉麵"
+      ],
+      "rating": 4.8,
+      "user_rating_count": 2204,
+      "lat": 24.149109199999998,
+      "lng": 120.6605789,
+      "google_maps_url": "https://maps.google.com/?cid=860996317638565289&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=40360%2C+Taiwan%2C+Taichung+City%2C+West+District%2C+Zhongxing+Village%2C+%E5%85%AC%E6%AD%A3%E8%B7%AF170%E8%99%9F&destination_place_id=ChIJ3T-2Zi49aTQRqR3E0Zbf8gs",
+      "photo_name": "places/ChIJ3T-2Zi49aTQRqR3E0Zbf8gs/photos/AaVGc3l8JN4r7NmtNn_J_dATooBFL3l2Q6pPoykw1sn56NHqbM7Za8Yy2VxDBGh_dTuwAE1tkcgv9TPd13WVpwpM_s9asiH1QqNvIvXPQJXiVIzoEPHTr6F0mjun_pGOKyb5NAyZ76VNTs3jI8V8Z7W6lfU9ZM6HRUxHW2Vcd2i7k_5A32EPa_jSlZdMWDMZVmIGi3BXFHaJV5egOTi8WqTcY4US_vzjLj18xWwRI7A1c5V9AxvpwTGIX-Oy3JQa2arLgLD9mCzYcmfMuHFyMynNS-oxe-_lsEQgbubVcj3-Ju_HI2yaZYVVW_iojlc3Fxn4Yoh3WvrEF1vs4Ma3glm6a0VvsEcoDeQAZOpXXL8LBXMJukwHGIYB0oKFZ3SeiJGBun-fOEleb9t0E8YAztRVIfz4fL_r_WgBU7zWLP8v7Ib7CAU1rUBy9w6_q_bxfKXH",
+      "types": [
+        "ramen_restaurant",
+        "noodle_shop",
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市西區 拉麵 餐廳",
+      "note": "",
+      "phone": null,
+      "national_phone": null,
+      "website": "https://www.facebook.com/%E6%B8%A1%E5%B1%B1%E6%A8%93-309241303295806/",
+      "price_level": "PRICE_LEVEL_MODERATE",
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: Closed",
+          "Tuesday: 11:30 AM – 2:30 PM, 5:00 – 9:30 PM",
+          "Wednesday: 11:30 AM – 2:30 PM, 5:00 – 9:30 PM",
+          "Thursday: 11:30 AM – 2:30 PM, 5:00 – 9:30 PM",
+          "Friday: 11:30 AM – 2:30 PM, 5:00 – 9:30 PM",
+          "Saturday: 11:30 AM – 2:00 PM, 5:00 – 9:30 PM",
+          "Sunday: Closed"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNUQwILjY20wKf3BmKwW_CBlCLQffODAn5ott9wU71efQ6rB0tz_AIGTgMAaKyfxBBCl84jc8muIzQS0idau662MnQs4Ee74SW2XdgfkThYGbtZn_16uoWl8uu1jvz_PLCL1UDbMke-Oe7H5GMb6RCM6w=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 17,
+      "place_id": "ChIJC1nyenwXaTQRJcl-4VvWsOU",
+      "name": "屋簷下 日式手作料理｜售完提早打烊",
+      "address": "No. 232-1號, Fushang Ln, Fengfu Village, Xitun District, Taichung City, Taiwan 407",
+      "district": "西屯區",
+      "keyword": "日式",
+      "matched_tags": [
+        "日式"
+      ],
+      "rating": 4.9,
+      "user_rating_count": 803,
+      "lat": 24.174971799999998,
+      "lng": 120.6473196,
+      "google_maps_url": "https://maps.google.com/?cid=16550964320700123429&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+232-1%E8%99%9F%2C+Fushang+Ln%2C+Fengfu+Village%2C+Xitun+District%2C+Taichung+City%2C+Taiwan+407&destination_place_id=ChIJC1nyenwXaTQRJcl-4VvWsOU",
+      "photo_name": "places/ChIJC1nyenwXaTQRJcl-4VvWsOU/photos/AaVGc3kHq541RpIqHZCnFljcWWRD8C-5hYTuo0Zrmc9x9jxRKo1nttxkKh4OlAel-bGM5IbDiHEmz5myy1Qiog73KJBkl-BhMRAOIVi_5T5LJxaHQOUxrK6ea2ROn6at9YQgAiB0adzhGe54J0e8WVvIiwPa0m_RmKrQn5NtLc2V7WNe6ieoYEhv59XgmwF1M01zid4KW7MST3mefGkExvEq3cPNEnro_vSe1aycFZMrpwCxV_lGPAgU_G4SA-2zF4uS1FRggzPd-cvn4vhww_zbHc7PuMA4mdS6LUvWwcP_aqGdnji9v0CsbtnpVAsKHPIjKAF0jJYO8-aY6LpOrrXoZPcbrflDkmnYLl2SjaMl4Yq7v1-sZ8x1owWf-q3j0YEJQ4HPTgdIxcW0VTos1mnwQodtKUK5mSTXsM7luTxulmuVhUtN",
+      "types": [
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市西屯區 日式 餐廳",
+      "note": "",
+      "phone": "+886 4 2452 9886",
+      "national_phone": "04 2452 9886",
+      "website": "https://m.facebook.com/%E5%B1%8B%E7%B0%B7%E4%B8%8B-%E6%97%A5%E5%BC%8F%E6%89%8B%E4%BD%9C%E6%96%99%E7%90%86-102914678799165/?__tn__=,g&ref=m.facebook.com&refsrc=deprecated",
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 11:00 AM – 1:30 PM, 5:00 – 8:30 PM",
+          "Tuesday: 11:00 AM – 1:30 PM, 5:00 – 8:30 PM",
+          "Wednesday: Closed",
+          "Thursday: 11:00 AM – 1:30 PM, 5:00 – 8:30 PM",
+          "Friday: 11:00 AM – 1:30 PM, 5:00 – 8:30 PM",
+          "Saturday: 11:00 AM – 1:30 PM, 5:00 – 8:30 PM",
+          "Sunday: 11:00 AM – 1:30 PM, 5:00 – 8:30 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOvwFuWKmnytxEEQpshGBWqZBEByK8KdaTrcwH4BPuPm_21WDesHjMcg2HmnoTuvVDQjJZ8pdZAPhKHqwKfKwd0iGixYXJ10Nskdr6Zlfjp5SBlRc-ofdcv4erncVMU5iLqv3O-IDfOHEU9VB4=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 18,
+      "place_id": "ChIJTyNQVYg9aTQRLNws9fx8-TY",
+      "name": "有翅青年 炸雞翅專賣舖｜美村店/美食/小吃/晚餐/炸物/takeout/吃的",
+      "address": "No. 577號, Section 1, Meicun Rd, Jilong Village, West District, Taichung City, Taiwan 403",
+      "district": "西區",
+      "keyword": "炸物",
+      "matched_tags": [
+        "炸物"
+      ],
+      "rating": 4.5,
+      "user_rating_count": 22,
+      "lat": 24.1382801,
+      "lng": 120.66194819999998,
+      "google_maps_url": "https://maps.google.com/?cid=3961334773136022572&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+577%E8%99%9F%2C+Section+1%2C+Meicun+Rd%2C+Jilong+Village%2C+West+District%2C+Taichung+City%2C+Taiwan+403&destination_place_id=ChIJTyNQVYg9aTQRLNws9fx8-TY",
+      "photo_name": "places/ChIJTyNQVYg9aTQRLNws9fx8-TY/photos/AaVGc3lnFbu0IN-32DDhH7GN71YXcEHby-DIj0ttgdv7XT3EP_x7azIh0iKnYAmLbBY6ESFtZQKZzo4lUomaQhrmco6f0ojZmTi8UooAlnav5HDAWNsjt6yU3caVMcwhmmceFK6AQiNobaZ7SGkqGJCOFcBMsqvdupVJBphP2I3j2_20047glL9LG7ImDWyjMnnkIGiy6u17hJDxm6AgGFek8vud47EnTUlfqkQNR2wUo3zIipkvP8ljpQKWAfgmtB7u0-S2O_NZQo3epATx-8gH7g5O3y5LjgP5Jc9P-eFLbL8s3h3ACIYITbNZbNtlhRgpE0KKPvHh40vHHH_e4slD9QmGYxSj6bFjDTjFAWA17jiJIhKigDjXTmek7qSACtq_g5WwqIrWte2xYp5iBLHVr_OpyQCQaJXP1AZ4u-hsEmPCkizGsyYZxHGBhRjzkA",
+      "types": [
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市西區 炸物 餐廳",
+      "note": "",
+      "phone": "+886 903 577 580",
+      "national_phone": "0903 577 580",
+      "website": "https://wingedyouthchicken.weebly.com/",
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 3:00 – 10:00 PM",
+          "Tuesday: 3:00 – 10:00 PM",
+          "Wednesday: Closed",
+          "Thursday: 3:00 – 10:00 PM",
+          "Friday: 3:00 – 10:00 PM",
+          "Saturday: 3:00 – 10:00 PM",
+          "Sunday: 3:00 – 10:00 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZPhx48-BWWcDhoDzIHmSbFSmxOuuqZIL962g3HkBpmY-4z7kMbW9mINw2iOd8xgSrUXTMAz7JvtlljJUVRuhas_5g84BRTyIHe6Vu7hS1tHslosC4KAtAxaXU-wB_C-9bNF10WY7azXi7QkmmXoy8_y=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 19,
+      "place_id": "ChIJG5QNt0c9aTQRy0TzGpMgB14",
+      "name": "焼肉スマイル（燒肉Smile） 台中高工店",
+      "address": "388之9號, Gaogong Rd, Yonghe Village, South District, Taichung City, Taiwan 402",
+      "district": "南區",
+      "keyword": "燒肉",
+      "matched_tags": [
+        "燒肉"
+      ],
+      "rating": 4.9,
+      "user_rating_count": 14885,
+      "lat": 24.114279,
+      "lng": 120.6680261,
+      "google_maps_url": "https://maps.google.com/?cid=6775419980586632395&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=388%E4%B9%8B9%E8%99%9F%2C+Gaogong+Rd%2C+Yonghe+Village%2C+South+District%2C+Taichung+City%2C+Taiwan+402&destination_place_id=ChIJG5QNt0c9aTQRy0TzGpMgB14",
+      "photo_name": "places/ChIJG5QNt0c9aTQRy0TzGpMgB14/photos/AaVGc3mcn_C0L3OgZ2wTkpg_DYuJMNeQCH5gboDBBWf5eBGaSONa1HP1OCoCA0W5hP9V-SN09GzAPbQ8f76jRoZJq4n_97qSfQkutpaW7ROF6GwzNA8NKPgtzkqiqbSTuI-_0kSOGBU_bsuhpZMw4J2_gnghwKl-wk90piYSr7RjhgrjCPbdF-JCSMyDdqEzNl3acAGzJ-R4X701cW-oYmtXDvi_d7NLdURbvrLAAcMRyYMba0LiZTJ94Uqbp7klJnYA9-QqFtCqg2hsMIykaLq1_h4lBPGelZwUMHcsfyr269XzEsApafU7TrsfaYsHY9v0v1ToLt-K9VOalQ4eU4Poy9p11Xm8lsxzpq0kO3JWBcRXpKMlwbY_nhmejdIGJZh0bWesbT13u4Ax705xYXYN6nqL3MqDWM66RVEtijWtMLLKVEVt",
+      "types": [
+        "yakiniku_restaurant",
+        "japanese_restaurant",
+        "restaurant",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 燒肉 餐廳",
+      "note": "",
+      "phone": "+886 4 2260 9797",
+      "national_phone": "04 2260 9797",
+      "website": "https://linktr.ee/yakinikusmile",
+      "price_level": "PRICE_LEVEL_MODERATE",
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 11:00 AM – 1:30 AM",
+          "Tuesday: 11:00 AM – 1:30 AM",
+          "Wednesday: 11:00 AM – 1:30 AM",
+          "Thursday: 11:00 AM – 1:30 AM",
+          "Friday: 11:00 AM – 1:30 AM",
+          "Saturday: 11:00 AM – 1:30 AM",
+          "Sunday: 11:00 AM – 1:30 AM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNqnijZTNydfw7Br5h_TRs5MUsLnBH_TnkVYzRBjlpyh3mqIWtg60h-KNE6niRV8JR41TVHFsBqlwZ6n4fmvcs7C4USaBzYPkXU0VatoUztas_M2-23JVgOaC41OlJ3aRZD1ZkjhfOikZipF6E=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    },
+    {
+      "record_no": 20,
+      "place_id": "ChIJyV7pU749aTQRLWGiUS6pLy4",
+      "name": "森提時光甜點工作坊（森提モリティ）",
+      "address": "No. 126號, Gongxue 6th St, Yongxing Village, South District, Taichung City, Taiwan 402",
+      "district": "南區",
+      "keyword": "蛋糕",
+      "matched_tags": [
+        "蛋糕"
+      ],
+      "rating": 5,
+      "user_rating_count": 126,
+      "lat": 24.1152764,
+      "lng": 120.66034529999999,
+      "google_maps_url": "https://maps.google.com/?cid=3328064666053271853&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
+      "navigation_url": "https://www.google.com/maps/dir/?api=1&destination=No.+126%E8%99%9F%2C+Gongxue+6th+St%2C+Yongxing+Village%2C+South+District%2C+Taichung+City%2C+Taiwan+402&destination_place_id=ChIJyV7pU749aTQRLWGiUS6pLy4",
+      "photo_name": "places/ChIJyV7pU749aTQRLWGiUS6pLy4/photos/AaVGc3mJ23dA0JxVK6W5M1PDml-vEVoxF3thmM6wiht8e1-dybgQaKnM_BifzpjAv7dmXx2MpHS_Hkxxgiu-Aq9wnWwgeT-WEJ2R8FSVxyboYTRALevOi4lOoh6KdKzhDQSiQUfZp1AFDzOkqVdMfezmQNK_WRYg__Fzf_3RcWRk-jx3yo9WDdeL7q692SSyg0p7VSo2uCy4u0cmumKKF_hpNyQDuewxyj8DJS4QNL607GHqdxiTXTYQNh18CxefJwCB1ZdjjYOuephA018NYCX1d9cuatv6wcMPQ_71T-33iBzTnqeCNdW8QxwsbnuYa73gvsB601uhaeweJ-VkX2-yN7GdbWo9Q1R1lEbds9_gbBulJjD6CbTavZw2bU3LnMFEmqdLT7l4N00YXxbbzB3NmTqFv-hIJYLNy3RV3_LyYwGHlSFh",
+      "types": [
+        "cake_shop",
+        "bakery",
+        "wholesaler",
+        "manufacturer",
+        "food_store",
+        "store",
+        "food",
+        "point_of_interest",
+        "establishment"
+      ],
+      "source_query": "台中市南區 蛋糕 餐廳",
+      "note": "",
+      "phone": "+886 972 852 971",
+      "national_phone": "0972 852 971",
+      "website": "https://linkgoods.com/moriti2023",
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": {
+        "weekday_descriptions": [
+          "Monday: 11:30 AM – 8:00 PM",
+          "Tuesday: 11:30 AM – 8:00 PM",
+          "Wednesday: 11:30 AM – 8:00 PM",
+          "Thursday: 11:30 AM – 8:00 PM",
+          "Friday: 11:30 AM – 8:00 PM",
+          "Saturday: 11:30 AM – 8:00 PM",
+          "Sunday: 11:30 AM – 8:00 PM"
+        ]
+      },
+      "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZPWmVE1bDzrzFRdJF4A6EGq4MA-RqZItfUnQtiqWth9XxAP5lUp38igVobegvO_OLZAreBv_4FsA_eGEVs8UzAWkiE8haQS8Ryc00RAwwrsC4Nr0hQoBmnNQTGXrsNmDZ6bqpCV7XIzFDpUltI=s4800-w800",
+      "details_error": null,
+      "photo_error": null,
+      "details_fetched": true,
+      "photo_fetched": true
+    }
+  ],
+  "warnings": [],
+  "notice": "此資料為課堂 Demo 開發測試快取。正式版應遵守 Google Maps Platform 政策，避免長期保存 Places API 回傳內容，並以 Place ID 作為主要長期識別資料。",
+  "input_file": "data/taichung_restaurants_20.json",
+  "enrichment_summary": {
+    "details_success_count": 20,
+    "details_failed_count": 0,
+    "photos_success_count": 20,
+    "photos_failed_count": 0,
+    "restaurants_without_photo": 0
+  }
+}

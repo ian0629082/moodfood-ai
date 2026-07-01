@@ -280,7 +280,10 @@ git push origin feature/your-feature-name
 - `FoodCategory`
 - `Mood`
 - `UserMoodFoodPreference`
-- 餐廳資料包含餐廳名稱、菜系、食物分類、地址、經緯度、評分、價格區間、人均預算、適合人數、是否辛辣
+- 餐廳 seed 來源為專案根目錄 `taichung_restaurants_20_full.json`
+- `FoodCategory.name` 由 `taichung_restaurants_20_full.json` 的 `keywords` 建立，例如「冰」、「台式」、「咖哩」
+- 餐廳資料目前從 JSON 匯入 `name`、`address`、`rating`、`google_maps_url`、`photo_uri`、`opening_hours.weekday_descriptions`、`phone`、`lat`/`lng`（存入 `latitude`/`longitude`）
+- 為維持既有首頁預算與人數篩選流程，seed 目前會保留餐廳的預設預算與人數欄位(但，目前是給死資料，之後要補真實資料)
 - 心情只存於 `Mood` 與 `UserMoodFoodPreference`，餐廳資料表不建立心情欄位
 
 暫不建立：

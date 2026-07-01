@@ -5,8 +5,7 @@ from .models import FoodCategory, Mood, Restaurant, UserMoodFoodPreference
 
 @admin.register(FoodCategory)
 class FoodCategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'is_active')
-    list_filter = ('is_active',)
+    list_display = ('name',)
     search_fields = ('name',)
 
 
@@ -27,6 +26,7 @@ class RestaurantAdmin(admin.ModelAdmin):
         'price_min',
         'price_max',
         'people_range',
+        'phone',
         'has_map_url',
         'is_spicy',
         'is_active',

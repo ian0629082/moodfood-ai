@@ -4,7 +4,6 @@ from django.db import models
 
 class FoodCategory(models.Model):
     name = models.CharField('食物分類名稱', max_length=60, unique=True)
-    is_active = models.BooleanField('啟用', default=True)
     created_at = models.DateTimeField('建立時間', auto_now_add=True)
 
     class Meta:
@@ -49,6 +48,7 @@ class Restaurant(models.Model):
         verbose_name='食物分類',
     )
     address = models.CharField('地址', max_length=200, blank=True)
+    google_maps_url = models.URLField('Google Maps 連結', max_length=1000, blank=True)
     latitude = models.DecimalField('緯度', max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField('經度', max_digits=9, decimal_places=6, null=True, blank=True)
     rating = models.DecimalField('評分', max_digits=2, decimal_places=1, default=4.0)
@@ -58,7 +58,9 @@ class Restaurant(models.Model):
     min_people = models.PositiveIntegerField('最少人數', default=1)
     max_people = models.PositiveIntegerField('最多人數', default=8)
     is_spicy = models.BooleanField('辛香料/辣味', default=False)
-    image_url = models.URLField('餐廳圖片網址', max_length=500, blank=True)
+    photo_uri = models.URLField('餐廳照片網址', max_length=1000, blank=True)
+    opening_hours = models.JSONField('營業時間', default=dict, blank=True)
+    phone = models.CharField('電話', max_length=40, blank=True)
     is_active = models.BooleanField('啟用', default=True)
     created_at = models.DateTimeField('建立時間', auto_now_add=True)
 
@@ -72,6 +74,8 @@ class Restaurant(models.Model):
 
     @property
     def map_url(self):
+        if self.google_maps_url:
+            return self.google_maps_url
         if self.latitude and self.longitude:
             return f'https://www.google.com/maps/search/?api=1&query={self.latitude},{self.longitude}'
         return ''
@@ -87,6 +91,14 @@ class Restaurant(models.Model):
     @property
     def category_names(self):
         return '、'.join(self.food_categories.values_list('name', flat=True))
+
+    @property
+    def weekday_descriptions(self):
+        if isinstance(self.opening_hours, dict):
+            descriptions = self.opening_hours.get('weekday_descriptions', [])
+            if isinstance(descriptions, list):
+                return descriptions
+        return []
 
 
 class UserMoodFoodPreference(models.Model):

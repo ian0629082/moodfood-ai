@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import redirect, render
 
@@ -92,7 +92,7 @@ def _save_preferences(user, moods, selected_category_ids_by_mood):
 
 def register(request):
     moods = list(Mood.objects.filter(is_active=True))
-    food_categories = list(FoodCategory.objects.filter(is_active=True))
+    food_categories = list(FoodCategory.objects.all())
     preference_errors = []
     selected_category_ids_by_mood = {}
 
@@ -107,12 +107,18 @@ def register(request):
             )
 
             if not preference_errors:
-                with transaction.atomic():
-                    user = form.save()
-                    _save_preferences(user, moods, selected_category_ids_by_mood)
-                login(request, user)
-                messages.success(request, '註冊完成，已建立你的心情食物偏好。')
-                return redirect('recommendations:home')
+                try:
+                    with transaction.atomic():
+                        user = form.save()
+                        _save_preferences(user, moods, selected_category_ids_by_mood)
+                except IntegrityError as error:
+                    if 'username' not in str(error):
+                        raise
+                    form.add_error('username', '這個帳號已經被使用，請換一個帳號。')
+                else:
+                    login(request, user)
+                    messages.success(request, '註冊完成，已建立你的心情食物偏好。')
+                    return redirect('recommendations:home')
     else:
         form = PreferenceRegistrationForm()
 
@@ -136,7 +142,7 @@ def register(request):
 @login_required(login_url='recommendations:login')
 def edit_preferences(request):
     moods = list(Mood.objects.filter(is_active=True))
-    food_categories = list(FoodCategory.objects.filter(is_active=True))
+    food_categories = list(FoodCategory.objects.all())
     preference_errors = []
     selected_category_ids_by_mood = _existing_category_ids_by_mood(request.user)
 

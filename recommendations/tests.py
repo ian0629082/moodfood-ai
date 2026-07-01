@@ -74,6 +74,26 @@ class HomeViewTests(TestCase):
 
 
 class RegistrationTests(TestCase):
+    def test_registration_rejects_duplicate_username_without_server_error(self):
+        User.objects.create_user(username='newuser', password='testpass123')
+        mood = Mood.objects.create(name='開心')
+        cake = FoodCategory.objects.create(name='蛋糕')
+
+        response = self.client.post(
+            reverse('recommendations:register'),
+            {
+                'username': 'newuser',
+                'email': 'newuser@example.com',
+                'password1': 'Complexpass123',
+                'password2': 'Complexpass123',
+                f'mood_{mood.id}_categories': [str(cake.id)],
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(User.objects.filter(username='newuser').count(), 1)
+        self.assertContains(response, '帳號')
+
     def test_registration_creates_user_and_mood_food_preferences(self):
         mood = Mood.objects.create(name='開心')
         cake = FoodCategory.objects.create(name='蛋糕')
