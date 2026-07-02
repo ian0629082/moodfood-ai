@@ -1,87 +1,80 @@
-{% load static %}
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>註冊｜心情選餐廳</title>
-    <link rel="stylesheet" href="{% static 'recommendations/styles.css' %}">
-</head>
-<body>
-    <main class="page-shell auth-shell">
-        <section class="panel register-panel">
-            <p class="eyebrow">Mood Dining</p>
-            <h1>建立帳號</h1>
-            <p class="summary">註冊時先設定每種心情想吃的食物類型，之後推薦會用這份偏好查餐廳。</p>
+{% extends "recommendations/base.html" %}
 
-            {% if form.errors or preference_errors %}
-                <div class="form-errors">
-                    {% for field in form %}
-                        {% for error in field.errors %}
-                            <p>{{ field.label }}：{{ error }}</p>
-                        {% endfor %}
+{% block title %}註冊｜心情選餐廳{% endblock %}
+{% block shell_class %} auth-shell{% endblock %}
+
+{% block content %}
+    <section class="panel register-panel">
+        <p class="eyebrow">Mood Dining</p>
+        <h1>建立帳號</h1>
+        <p class="summary">註冊時先設定每種心情想吃的食物類型，之後推薦會用這份偏好查餐廳。</p>
+
+        {% if form.errors or preference_errors %}
+            <div class="form-errors">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <p>{{ field.label }}：{{ error }}</p>
                     {% endfor %}
-                    {% for error in form.non_field_errors %}
-                        <p>{{ error }}</p>
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+                {% for error in preference_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form class="filter-form" method="post">
+            {% csrf_token %}
+            <div class="account-grid">
+                <label>
+                    帳號
+                    {{ form.username }}
+                </label>
+                <label>
+                    電子信箱
+                    {{ form.email }}
+                </label>
+                <label>
+                    密碼
+                    {{ form.password1 }}
+                </label>
+                <label>
+                    確認密碼
+                    {{ form.password2 }}
+                </label>
+            </div>
+
+            {% if preference_rows %}
+                <div class="preference-grid">
+                    {% for row in preference_rows %}
+                        <fieldset class="preference-group">
+                            <legend>{{ row.mood.name }}</legend>
+                            <div class="checkbox-grid">
+                                {% for item in row.categories %}
+                                    <label class="checkbox-option">
+                                        <input type="checkbox" name="mood_{{ row.mood.id }}_categories" value="{{ item.category.id }}"{% if item.checked %} checked{% endif %}>
+                                        <span>{{ item.category.name }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </fieldset>
                     {% endfor %}
-                    {% for error in preference_errors %}
-                        <p>{{ error }}</p>
-                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>尚未建立心情或食物分類</h3>
+                    <p>請先執行 seed 指令建立基本資料，再回來註冊。</p>
                 </div>
             {% endif %}
 
-            <form class="filter-form" method="post">
-                {% csrf_token %}
-                <div class="account-grid">
-                    <label>
-                        帳號
-                        {{ form.username }}
-                    </label>
-                    <label>
-                        電子信箱
-                        {{ form.email }}
-                    </label>
-                    <label>
-                        密碼
-                        {{ form.password1 }}
-                    </label>
-                    <label>
-                        確認密碼
-                        {{ form.password2 }}
-                    </label>
-                </div>
+            <button type="submit">註冊並開始推薦</button>
+        </form>
 
-                {% if preference_rows %}
-                    <div class="preference-grid">
-                        {% for row in preference_rows %}
-                            <fieldset class="preference-group">
-                                <legend>{{ row.mood.name }}</legend>
-                                <div class="checkbox-grid">
-                                    {% for item in row.categories %}
-                                        <label class="checkbox-option">
-                                            <input type="checkbox" name="mood_{{ row.mood.id }}_categories" value="{{ item.category.id }}"{% if item.checked %} checked{% endif %}>
-                                            <span>{{ item.category.name }}</span>
-                                        </label>
-                                    {% endfor %}
-                                </div>
-                            </fieldset>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <div class="empty-state">
-                        <h3>尚未建立心情或食物分類</h3>
-                        <p>請先執行 seed 指令建立基本資料，再回來註冊。</p>
-                    </div>
-                {% endif %}
-
-                <button type="submit">註冊並開始推薦</button>
-            </form>
-
-            <p class="auth-switch">
-                已經有帳號？
-                <a href="{% url 'recommendations:login' %}">前往登入</a>
-            </p>
-        </section>
-    </main>
-</body>
-</html>
+        <p class="auth-switch">
+            已經有帳號？
+            <a href="{% url 'recommendations:login' %}">前往登入</a>
+        </p>
+    </section>
+{% endblock %}

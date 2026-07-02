@@ -85,6 +85,10 @@
       "national_phone": "04 2262 7233",
       "website": null,
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 45,
+      "price_max": 160,
+      "average_price": 80,
+      "price_note": "公開文字菜單查無穩定來源，依冰品店與 inexpensive price level 保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -133,6 +137,10 @@
       "national_phone": "04 2302 9989",
       "website": "https://www.facebook.com/shinyuan106/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 220,
+      "price_max": 500,
+      "average_price": 350,
+      "price_note": "公開文字菜單查無穩定來源，依台式合菜餐廳與 moderate price level 保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -182,6 +190,10 @@
       "national_phone": "0916 225 692",
       "website": "https://m.facebook.com/%E6%B7%B1%E6%B2%BC%E5%92%96%E5%93%A9-113026713481545/",
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 130,
+      "price_max": 230,
+      "average_price": 180,
+      "price_note": "公開文字菜單查無穩定來源，依咖哩飯店與 inexpensive price level 保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -232,6 +244,10 @@
       "national_phone": "0955 338 889",
       "website": "https://www.instagram.com/a_little_bit_2022/?igshid=YmMyMTA2M2Y=&fbclid=IwAR2OdmQiLw3o0VXDtkCC4d-clXTWdPJ4e9NHdkOmst7CSEoh9EZlpwgheX0",
       "price_level": null,
+      "price_min": 220,
+      "price_max": 380,
+      "average_price": 300,
+      "price_note": "公開文字菜單查無穩定來源，依和洋定食與炸豬排定食價位保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -279,6 +295,10 @@
       "national_phone": "0963 231 008",
       "website": "https://www.facebook.com/profile.php?id=61563468697900&mibextid=LQQJ4d",
       "price_level": null,
+      "price_min": 160,
+      "price_max": 280,
+      "average_price": 220,
+      "price_note": "公開文字菜單查無穩定來源，依咖哩飯與簡餐店價位保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -326,6 +346,10 @@
       "national_phone": "04 2285 4956",
       "website": "https://www.facebook.com/littlehouse1800",
       "price_level": null,
+      "price_min": 160,
+      "price_max": 260,
+      "average_price": 210,
+      "price_note": "公開文字菜單查無穩定來源，依咖哩食堂與簡餐店價位保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -373,6 +397,10 @@
       "national_phone": "04 2260 6656",
       "website": "https://www.instagram.com/nami2022_/",
       "price_level": null,
+      "price_min": 180,
+      "price_max": 320,
+      "average_price": 250,
+      "price_note": "公開文字菜單查無穩定來源，依咖哩、定食與聚餐店型保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -422,6 +450,10 @@
       "national_phone": "0989 080 217",
       "website": null,
       "price_level": null,
+      "price_min": 140,
+      "price_max": 250,
+      "average_price": 190,
+      "price_note": "公開文字菜單查無穩定來源，依日式咖哩飯店價位保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -471,6 +503,10 @@
       "national_phone": "0963 780 661",
       "website": "https://m.facebook.com/kalihundan/",
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 120,
+      "price_max": 220,
+      "average_price": 170,
+      "price_note": "公開文字菜單查無穩定來源，依咖哩飯店與 inexpensive price level 保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -520,6 +556,10 @@
       "national_phone": "0933 292 164",
       "website": "https://m.facebook.com/SmanSman2020",
       "price_level": null,
+      "price_min": 100,
+      "price_max": 220,
+      "average_price": 160,
+      "price_note": "公開文字菜單查無穩定來源，依咖哩飯、蓋飯與唐揚雞簡餐價位保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -569,6 +609,10 @@
       "national_phone": "04 2262 1310",
       "website": "https://www.instagram.com/komecurry402?igsh=MW9naWpvOTRqd2RtMw%3D%3D&utm_source=qr",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 260,
+      "average_price": 200,
+      "price_note": "公開文字菜單查無穩定來源，依咖哩飯店價位保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -617,6 +661,10 @@
       "national_phone": "04 2372 5080",
       "website": "https://lin.ee/VdKmDiv",
       "price_level": null,
+      "price_min": 230,
+      "price_max": 380,
+      "average_price": 300,
+      "price_note": "公開文字菜單查無穩定來源，依湯咖哩與西區日式餐廳價位保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -665,6 +713,10 @@
       "national_phone": "04 2285 0668",
       "website": "https://instagram.com/sewwyqq?igshid=13jialyf19y3q",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 200,
+      "price_max": 600,
+      "average_price": 350,
+      "price_note": "公開文字菜單查無穩定來源，依壽司日料店與 moderate price level 保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -714,6 +766,10 @@
       "national_phone": "04 2285 2956",
       "website": "https://bov77777b.pixnet.net/blog/post/37896507",
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 100,
+      "price_max": 280,
+      "average_price": 180,
+      "price_note": "公開文字菜單查無穩定來源，依日式家庭料理與 inexpensive price level 保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -763,6 +819,10 @@
       "national_phone": null,
       "website": "https://taichung.ramen24.tw/",
       "price_level": null,
+      "price_min": 89,
+      "price_max": 199,
+      "average_price": 140,
+      "price_note": "公開文字菜單查無穩定來源，依泡麵自助/研究所型店家價位保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -813,6 +873,10 @@
       "national_phone": null,
       "website": "https://www.facebook.com/%E6%B8%A1%E5%B1%B1%E6%A8%93-309241303295806/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 250,
+      "price_max": 420,
+      "average_price": 330,
+      "price_note": "公開文字菜單查無穩定來源，依拉麵店與 moderate price level 保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -861,6 +925,10 @@
       "national_phone": "04 2452 9886",
       "website": "https://m.facebook.com/%E5%B1%8B%E7%B0%B7%E4%B8%8B-%E6%97%A5%E5%BC%8F%E6%89%8B%E4%BD%9C%E6%96%99%E7%90%86-102914678799165/?__tn__=,g&ref=m.facebook.com&refsrc=deprecated",
       "price_level": null,
+      "price_min": 220,
+      "price_max": 360,
+      "average_price": 280,
+      "price_note": "公開文字菜單查無穩定來源，依日式手作料理與定食價位保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -908,6 +976,10 @@
       "national_phone": "0903 577 580",
       "website": "https://wingedyouthchicken.weebly.com/",
       "price_level": null,
+      "price_min": 40,
+      "price_max": 250,
+      "average_price": 150,
+      "price_note": "公開文字菜單查無穩定來源，依炸雞翅、炸物小吃與晚餐份量價位保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -957,6 +1029,10 @@
       "national_phone": "04 2260 9797",
       "website": "https://linktr.ee/yakinikusmile",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 349,
+      "price_max": 999,
+      "average_price": 650,
+      "price_note": "官方 Linktree 連到 inline 最新菜單；此處依個人燒肉套餐常見價位與 moderate price level 保守估算。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1009,6 +1085,10 @@
       "national_phone": "0972 852 971",
       "website": "https://linkgoods.com/moriti2023",
       "price_level": null,
+      "price_min": 90,
+      "price_max": 450,
+      "average_price": 180,
+      "price_note": "官方 Linkgoods 顯示甜點、蛋糕與甜點 Menu；此處以現場甜點人均價位估算，不以整顆客製蛋糕作人均上限。",
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [

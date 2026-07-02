@@ -2,7 +2,30 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
+from recommendations.management.commands.seed_restaurants import (
+    _average_price,
+    _positive_int_or_none,
+)
+
 from .models import FoodCategory, Mood, Restaurant, UserMoodFoodPreference
+
+
+class SeedRestaurantPriceTests(TestCase):
+    def test_positive_int_or_none_accepts_positive_numbers(self):
+        self.assertEqual(_positive_int_or_none('180'), 180)
+        self.assertEqual(_positive_int_or_none(220), 220)
+
+    def test_positive_int_or_none_rejects_empty_or_invalid_values(self):
+        self.assertIsNone(_positive_int_or_none(None))
+        self.assertIsNone(_positive_int_or_none(''))
+        self.assertIsNone(_positive_int_or_none('about 200'))
+        self.assertIsNone(_positive_int_or_none(0))
+
+    def test_average_price_prefers_explicit_value_then_price_range(self):
+        self.assertEqual(_average_price({'average_price': '260', 'price_min': 100, 'price_max': 300}), 260)
+        self.assertEqual(_average_price({'price_min': '120', 'price_max': '240'}), 180)
+        self.assertEqual(_average_price({'price_min': 140}), 140)
+        self.assertEqual(_average_price({}), 150)
 
 
 class HomeViewTests(TestCase):
@@ -50,7 +73,7 @@ class HomeViewTests(TestCase):
 
         response = self.client.get(
             reverse('recommendations:home'),
-            {'mood': '壓力大', 'budget': '250', 'people': '1'},
+            {'mood': '壓力大', 'budget': '250'},
         )
 
         self.assertEqual(response.status_code, 200)
@@ -60,14 +83,14 @@ class HomeViewTests(TestCase):
         self.assertContains(response, '開啟地圖')
         self.assertNotContains(response, '森甜蛋糕')
 
-    def test_home_filter_form_only_shows_mood_budget_and_people(self):
+    def test_home_filter_form_only_shows_mood_and_budget(self):
         self.client.login(username='mooduser', password='testpass123')
 
         response = self.client.get(reverse('recommendations:home'))
 
         self.assertContains(response, '心情')
         self.assertContains(response, '預算')
-        self.assertContains(response, '人數')
+        self.assertNotContains(response, '人數')
         self.assertNotContains(response, '食物類型')
         self.assertNotContains(response, '菜系')
         self.assertNotContains(response, '辛香料')

@@ -40,6 +40,33 @@ def _coordinate_or_none(value):
         return None
 
 
+def _positive_int_or_none(value):
+    if value in (None, ''):
+        return None
+    try:
+        price = int(value)
+    except (TypeError, ValueError):
+        return None
+    if price <= 0:
+        return None
+    return price
+
+
+def _average_price(data):
+    average_price = _positive_int_or_none(data.get('average_price'))
+    if average_price:
+        return average_price
+
+    price_min = _positive_int_or_none(data.get('price_min'))
+    price_max = _positive_int_or_none(data.get('price_max'))
+    if price_min and price_max:
+        return (price_min + price_max) // 2
+    if price_min:
+        return price_min
+
+    return 150
+
+
 def _weekday_descriptions(data):
     opening_hours = data.get('opening_hours') or {}
     descriptions = opening_hours.get('weekday_descriptions') or []
@@ -132,11 +159,9 @@ class Command(BaseCommand):
                         'weekday_descriptions': _weekday_descriptions(data),
                     },
                     'phone': data.get('phone') or '',
-                    'price_min': None,
-                    'price_max': None,
-                    'average_price': 150,
-                    'min_people': 1,
-                    'max_people': 8,
+                    'price_min': _positive_int_or_none(data.get('price_min')),
+                    'price_max': _positive_int_or_none(data.get('price_max')),
+                    'average_price': _average_price(data),
                     'is_spicy': False,
                     'is_active': True,
                 },

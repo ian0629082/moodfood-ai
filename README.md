@@ -7,7 +7,7 @@ Django + SQLite 專案，目前只做「心情選餐廳」主線。流程圖右�
 已開放開發：
 
 - 心情選餐廳
-- 依心情、預算、人數條件篩選
+- 依心情、預算條件篩選
 - 顯示推薦餐廳清單：餐廳名稱、評分、價位、菜系/特色、地圖連結
 - 預算規劃、菜單推薦、酒水推薦、心情小語與營養建議可在後續功能分支逐步補上
 
@@ -283,7 +283,7 @@ git push origin feature/your-feature-name
 - 餐廳 seed 來源為專案根目錄 `taichung_restaurants_20_full.json`
 - `FoodCategory.name` 由 `taichung_restaurants_20_full.json` 的 `keywords` 建立，例如「冰」、「台式」、「咖哩」
 - 餐廳資料目前從 JSON 匯入 `name`、`address`、`rating`、`google_maps_url`、`photo_uri`、`opening_hours.weekday_descriptions`、`phone`、`lat`/`lng`（存入 `latitude`/`longitude`）
-- 為維持既有首頁預算與人數篩選流程，seed 目前會保留餐廳的預設預算與人數欄位(但，目前是給死資料，之後要補真實資料)
+- 餐廳 seed 會匯入價格欄位 `price_min`、`price_max`、`average_price`，供首頁預算篩選使用
 - 心情只存於 `Mood` 與 `UserMoodFoodPreference`，餐廳資料表不建立心情欄位
 
 暫不建立：

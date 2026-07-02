@@ -1,43 +1,36 @@
-{% load static %}
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>登入｜心情選餐廳</title>
-    <link rel="stylesheet" href="{% static 'recommendations/styles.css' %}">
-</head>
-<body>
-    <main class="page-shell auth-shell">
-        <section class="panel auth-panel">
-            <p class="eyebrow">Mood Dining</p>
-            <h1>登入</h1>
-            <p class="summary">登入後會依你註冊時設定的心情食物偏好推薦餐廳。</p>
+{% extends "recommendations/base.html" %}
 
-            {% if form.errors %}
-                <div class="form-errors">
-                    <p>帳號或密碼不正確，請再試一次。</p>
-                </div>
-            {% endif %}
+{% block title %}登入｜心情選餐廳{% endblock %}
+{% block shell_class %} auth-shell{% endblock %}
 
-            <form class="filter-form" method="post">
-                {% csrf_token %}
-                <label>
-                    帳號
-                    {{ form.username }}
-                </label>
-                <label>
-                    密碼
-                    {{ form.password }}
-                </label>
-                <button type="submit">登入</button>
-            </form>
+{% block content %}
+    <section class="panel auth-panel">
+        <p class="eyebrow">Mood Dining</p>
+        <h1>登入</h1>
+        <p class="summary">登入後會依你註冊時設定的心情食物偏好推薦餐廳。</p>
 
-            <p class="auth-switch">
-                還沒有帳號？
-                <a href="{% url 'recommendations:register' %}">前往註冊</a>
-            </p>
-        </section>
-    </main>
-</body>
-</html>
+        {% if form.errors %}
+            <div class="form-errors">
+                <p>帳號或密碼不正確，請再試一次。</p>
+            </div>
+        {% endif %}
+
+        <form class="filter-form" method="post">
+            {% csrf_token %}
+            <label>
+                帳號
+                {{ form.username }}
+            </label>
+            <label>
+                密碼
+                {{ form.password }}
+            </label>
+            <button type="submit">登入</button>
+        </form>
+
+        <p class="auth-switch">
+            還沒有帳號？
+            <a href="{% url 'recommendations:register' %}">前往註冊</a>
+        </p>
+    </section>
+{% endblock %}

@@ -55,8 +55,6 @@ class Restaurant(models.Model):
     price_min = models.PositiveIntegerField('最低價格', null=True, blank=True)
     price_max = models.PositiveIntegerField('最高價格', null=True, blank=True)
     average_price = models.PositiveIntegerField('人均預算', default=150)
-    min_people = models.PositiveIntegerField('最少人數', default=1)
-    max_people = models.PositiveIntegerField('最多人數', default=8)
     is_spicy = models.BooleanField('辛香料/辣味', default=False)
     photo_uri = models.URLField('餐廳照片網址', max_length=1000, blank=True)
     opening_hours = models.JSONField('營業時間', default=dict, blank=True)

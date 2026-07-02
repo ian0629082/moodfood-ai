@@ -25,7 +25,6 @@ class RestaurantAdmin(admin.ModelAdmin):
         'average_price',
         'price_min',
         'price_max',
-        'people_range',
         'phone',
         'has_map_url',
         'is_spicy',
@@ -34,10 +33,6 @@ class RestaurantAdmin(admin.ModelAdmin):
     list_filter = ('cuisine', 'food_categories', 'is_spicy', 'is_active')
     search_fields = ('name', 'address', 'food_categories__name')
     filter_horizontal = ('food_categories',)
-
-    @admin.display(description='適合人數')
-    def people_range(self, obj):
-        return f'{obj.min_people}-{obj.max_people}'
 
     @admin.display(boolean=True, description='有地圖連結')
     def has_map_url(self, obj):

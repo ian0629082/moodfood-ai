@@ -5,17 +5,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>心情選食物｜心情選餐廳</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'recommendations/styles.css' %}">
 </head>
 <body>
     <main class="page-shell">
         <nav class="top-nav" aria-label="使用者選單">
-            <a href="{% url 'recommendations:home' %}">回推薦</a>
-            <span>{{ request.user.username }}</span>
-            <form method="post" action="{% url 'recommendations:logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="link-button">登出</button>
-            </form>
+            <div class="nav-brand">
+                <span>Mood Dining</span>
+            </div>
+            <div class="nav-actions">
+                <a href="{% url 'recommendations:home' %}">回推薦</a>
+                <span class="account-name">{{ request.user.username }}</span>
+                <form method="post" action="{% url 'recommendations:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="link-button">登出</button>
+                </form>
+            </div>
         </nav>
 
         <section class="panel register-panel preference-page">

@@ -181,7 +181,6 @@ def home(request):
     filters = {
         'mood': request.GET.get('mood', ''),
         'budget': request.GET.get('budget', ''),
-        'people': request.GET.get('people', ''),
     }
     has_filters = any(value for value in filters.values())
 
@@ -198,10 +197,6 @@ def home(request):
             restaurants = restaurants.filter(
                 Q(price_min__lte=budget) | Q(price_min__isnull=True, average_price__lte=budget)
             )
-
-        if filters['people'].isdigit():
-            people = int(filters['people'])
-            restaurants = restaurants.filter(min_people__lte=people, max_people__gte=people)
 
     else:
         restaurants = Restaurant.objects.none()
