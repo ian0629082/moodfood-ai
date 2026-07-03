@@ -40,28 +40,16 @@ def _coordinate_or_none(value):
         return None
 
 
-def _positive_int_or_none(value):
-    if value in (None, ''):
-        return None
-    try:
-        price = int(value)
-    except (TypeError, ValueError):
-        return None
-    if price <= 0:
-        return None
-    return price
-
-
 def _average_price(data):
-    average_price = _positive_int_or_none(data.get('average_price'))
-    if average_price:
+    average_price = data.get('average_price')
+    if average_price is not None:
         return average_price
 
-    price_min = _positive_int_or_none(data.get('price_min'))
-    price_max = _positive_int_or_none(data.get('price_max'))
-    if price_min and price_max:
+    price_min = data.get('price_min')
+    price_max = data.get('price_max')
+    if price_min is not None and price_max is not None:
         return (price_min + price_max) // 2
-    if price_min:
+    if price_min is not None:
         return price_min
 
     return 150
@@ -83,7 +71,7 @@ def _restaurant_category_names(data):
 
 
 class Command(BaseCommand):
-    help = 'Create restaurants, moods, and food categories from taichung_restaurants_20_full.json.'
+    help = 'Create restaurants, moods, and food categories from taichung_restaurants_80_full.json.'
 
     def handle(self, *args, **options):
         json_path = settings.BASE_DIR / 'taichung_restaurants_80_full.json'
@@ -159,8 +147,8 @@ class Command(BaseCommand):
                         'weekday_descriptions': _weekday_descriptions(data),
                     },
                     'phone': data.get('phone') or '',
-                    'price_min': _positive_int_or_none(data.get('price_min')),
-                    'price_max': _positive_int_or_none(data.get('price_max')),
+                    'price_min': data.get('price_min'),
+                    'price_max': data.get('price_max'),
                     'average_price': _average_price(data),
                     'is_spicy': False,
                     'is_active': True,

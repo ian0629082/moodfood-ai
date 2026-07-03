@@ -4,26 +4,15 @@ from django.urls import reverse
 
 from recommendations.management.commands.seed_restaurants import (
     _average_price,
-    _positive_int_or_none,
 )
 
 from .models import FoodCategory, Mood, Restaurant, UserMoodFoodPreference
 
 
 class SeedRestaurantPriceTests(TestCase):
-    def test_positive_int_or_none_accepts_positive_numbers(self):
-        self.assertEqual(_positive_int_or_none('180'), 180)
-        self.assertEqual(_positive_int_or_none(220), 220)
-
-    def test_positive_int_or_none_rejects_empty_or_invalid_values(self):
-        self.assertIsNone(_positive_int_or_none(None))
-        self.assertIsNone(_positive_int_or_none(''))
-        self.assertIsNone(_positive_int_or_none('about 200'))
-        self.assertIsNone(_positive_int_or_none(0))
-
     def test_average_price_prefers_explicit_value_then_price_range(self):
-        self.assertEqual(_average_price({'average_price': '260', 'price_min': 100, 'price_max': 300}), 260)
-        self.assertEqual(_average_price({'price_min': '120', 'price_max': '240'}), 180)
+        self.assertEqual(_average_price({'average_price': 260, 'price_min': 100, 'price_max': 300}), 260)
+        self.assertEqual(_average_price({'price_min': 120, 'price_max': 240}), 180)
         self.assertEqual(_average_price({'price_min': 140}), 140)
         self.assertEqual(_average_price({}), 150)
 

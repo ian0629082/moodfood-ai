@@ -95,6 +95,8 @@
       "national_phone": "04 2262 7233",
       "website": null,
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -150,6 +152,8 @@
       "national_phone": "04 2202 2258",
       "website": "https://justicecream.tw/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -207,6 +211,8 @@
       "national_phone": "04 2305 0058",
       "website": "https://linktr.ee/lihaosanpo",
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -255,6 +261,8 @@
       "national_phone": "0989 008 801",
       "website": "https://www.facebook.com/twsoymilk",
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -309,6 +317,8 @@
       "national_phone": "04 2236 1737",
       "website": "https://facebook.com/106232304994139",
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -367,6 +377,8 @@
       "national_phone": "0909 009 618",
       "website": null,
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -419,6 +431,8 @@
       "national_phone": "04 2482 0091",
       "website": "https://zh-tw.facebook.com/XueHuaXuan/",
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -468,6 +482,8 @@
       "national_phone": "04 3700 7743",
       "website": "http://www.jinzhu.com.tw/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -516,6 +532,8 @@
       "national_phone": "04 2372 1650",
       "website": "https://www.shan-shin.com/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -564,6 +582,8 @@
       "national_phone": "04 2302 9989",
       "website": "https://www.facebook.com/shinyuan106/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -611,6 +631,8 @@
       "national_phone": "04 2301 0352",
       "website": null,
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -659,6 +681,8 @@
       "national_phone": "04 2249 0007",
       "website": "https://www.veggtable.com/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -707,6 +731,8 @@
       "national_phone": "04 2299 1016",
       "website": "https://linktr.ee/daozhen.taiwanesecuisine",
       "price_level": null,
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -755,6 +781,8 @@
       "national_phone": "04 2482 3907",
       "website": "https://www.choice-meal.com/zh-TW",
       "price_level": null,
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -804,6 +832,8 @@
       "national_phone": "04 2211 0607",
       "website": "https://instagram.com/gosey68?utm_medium=copy_link",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -852,6 +882,8 @@
       "national_phone": "04 2285 0668",
       "website": "https://instagram.com/sewwyqq?igshid=13jialyf19y3q",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -901,6 +933,8 @@
       "national_phone": "0981 801 832",
       "website": "https://linktr.ee/sushibendao",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -950,6 +984,8 @@
       "national_phone": "04 2326 7531",
       "website": "https://www.facebook.com/%E9%98%BF%E8%A3%95%E5%A3%BD%E5%8F%B8-245696975476907/",
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -999,6 +1035,8 @@
       "national_phone": "04 2206 9688",
       "website": "https://www.facebook.com/faysct/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1047,6 +1085,8 @@
       "national_phone": "0911 788 532",
       "website": "https://instagram.com/taisushi2021?utm_medium=copy_link",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1096,6 +1136,8 @@
       "national_phone": "04 2320 6368",
       "website": "https://zh-tw.facebook.com/YIJI.sushi/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1144,6 +1186,8 @@
       "national_phone": "0987 155 018",
       "website": "https://linktr.ee/nearby_fu",
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1193,6 +1237,8 @@
       "national_phone": "04 2285 2956",
       "website": "https://bov77777b.pixnet.net/blog/post/37896507",
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1241,6 +1287,8 @@
       "national_phone": "0928 680 620",
       "website": "https://www.facebook.com/stayfull2018/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1288,6 +1336,8 @@
       "national_phone": "04 2310 9179",
       "website": null,
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1336,6 +1386,8 @@
       "national_phone": "04 2487 5822",
       "website": "https://www.kitaro.tw/",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1393,6 +1445,8 @@
       "national_phone": "0980 575 655",
       "website": null,
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1441,6 +1495,8 @@
       "national_phone": "04 2483 0214",
       "website": "https://m.facebook.com/pages/biz/%E5%B0%8F%E6%97%A5%E5%AD%90%E5%92%8C%E9%A2%A8%E9%A3%9F%E5%A0%82-220637838747578/",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1490,6 +1546,8 @@
       "national_phone": null,
       "website": "https://taichung.ramen24.tw/",
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1540,6 +1598,8 @@
       "national_phone": null,
       "website": "https://www.facebook.com/%E6%B8%A1%E5%B1%B1%E6%A8%93-309241303295806/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1589,6 +1649,8 @@
       "national_phone": "04 2206 6588",
       "website": "http://www.zouyuanramen.com/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1638,6 +1700,8 @@
       "national_phone": "04 2225 6461",
       "website": "https://www.instagram.com/motonari_taichung/?igshid=ZGUzMzM3NWJiOQ==&fbclid=IwAR1EfFDoDp8yYXvdFlky3jqpaUuB-Eew2ptI0zURj1Ta82cn44bdBCcIhfs",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1687,6 +1751,8 @@
       "national_phone": null,
       "website": "https://www.facebook.com/Menya6ka/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1736,6 +1802,8 @@
       "national_phone": "0979 732 153",
       "website": "https://www.facebook.com/thesaltramen",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1785,6 +1853,8 @@
       "national_phone": null,
       "website": null,
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1834,6 +1904,8 @@
       "national_phone": "04 2487 5969",
       "website": "https://sinzihlan.weebly.com/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1882,6 +1954,8 @@
       "national_phone": "04 2376 8658",
       "website": "https://beacons.ai/chien.chuan",
       "price_level": null,
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1930,6 +2004,8 @@
       "national_phone": "04 2376 8980",
       "website": "https://zh-tw.facebook.com/sunpppboy12345",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -1978,6 +2054,8 @@
       "national_phone": "04 2301 3537",
       "website": "https://www.facebook.com/mochizuki18",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2027,6 +2105,8 @@
       "national_phone": "0987 292 354",
       "website": "https://m.facebook.com/%E4%BF%A1%E5%85%B5%E8%A1%9B-%E6%89%8B%E4%BD%9C%E4%B8%BC%E9%A3%AF%E5%A3%BD%E5%8F%B8-975325212521032/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2075,6 +2155,8 @@
       "national_phone": "04 2452 9886",
       "website": "https://m.facebook.com/%E5%B1%8B%E7%B0%B7%E4%B8%8B-%E6%97%A5%E5%BC%8F%E6%89%8B%E4%BD%9C%E6%96%99%E7%90%86-102914678799165/?__tn__=,g&ref=m.facebook.com&refsrc=deprecated",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2123,6 +2205,8 @@
       "national_phone": "04 2485 0457",
       "website": null,
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2171,6 +2255,8 @@
       "national_phone": "04 2483 3355",
       "website": "https://www.facebook.com/profile.php?id=61552195820996&mibextid=LQQJ4d",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2218,6 +2304,8 @@
       "national_phone": "0916 217 900",
       "website": null,
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2265,6 +2353,8 @@
       "national_phone": "0903 577 580",
       "website": "https://wingedyouthchicken.weebly.com/",
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2313,6 +2403,8 @@
       "national_phone": "0916 731 666",
       "website": "https://lin.ee/1n1lKtn",
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2360,6 +2452,8 @@
       "national_phone": "04 2203 5983",
       "website": "https://lin.ee/X9rLJb6",
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2409,6 +2503,8 @@
       "national_phone": "0934 135 121",
       "website": "https://www.facebook.com/littletong1207?mibextid=LQQJ4d",
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2456,6 +2552,8 @@
       "national_phone": "0979 310 581",
       "website": "https://a0916644822gmail.com/",
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2506,6 +2604,8 @@
       "national_phone": "04 2482 3998",
       "website": "https://www.facebook.com/pg/wfc0002/",
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2555,6 +2655,8 @@
       "national_phone": "04 2260 9797",
       "website": "https://linktr.ee/yakinikusmile",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2604,6 +2706,8 @@
       "national_phone": "04 2265 3000",
       "website": "https://www.facebook.com/@hutongri00",
       "price_level": null,
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2652,6 +2756,8 @@
       "national_phone": "04 2301 5511",
       "website": "https://www.lao-jing.com/",
       "price_level": "PRICE_LEVEL_EXPENSIVE",
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2702,6 +2808,8 @@
       "national_phone": "04 2301 6111",
       "website": "https://yujoy-yaki.com/",
       "price_level": null,
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2752,6 +2860,8 @@
       "national_phone": "04 2375 8099",
       "website": "https://inline.app/booking/-MBqowAvdRsCFOKlhFf6:inline-live-1/-MBqowF2oKyLfCnJCbxr?fbclid=PAZXh0bgNhZW0CMTEAAaY2popQgYPuMWgaffIofvPKJn3rQedY-G0R2R-g35I5dp-EV4yaNWb-2pA_aem_xjynXukrgEqpW5w8roRr5A",
       "price_level": null,
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2801,6 +2911,8 @@
       "national_phone": "04 2252 1518",
       "website": "https://www.instagram.com/yakinikuhoho/",
       "price_level": null,
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2850,6 +2962,8 @@
       "national_phone": "04 2483 3630",
       "website": "https://www.facebook.com/profile.php?id=61550241751916",
       "price_level": null,
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2906,6 +3020,8 @@
       "national_phone": "04 2225 0679",
       "website": "https://guodessert.1shop.tw/top",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -2958,6 +3074,8 @@
       "national_phone": "0972 852 971",
       "website": "https://linkgoods.com/moriti2023",
       "price_level": null,
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3012,6 +3130,8 @@
       "national_phone": "04 2375 0388",
       "website": "https://www.facebook.com/rabbithole2010/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3063,6 +3183,8 @@
       "national_phone": "04 2375 3767",
       "website": "https://www.facebook.com/originla/",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3116,6 +3238,8 @@
       "national_phone": "04 2301 9288",
       "website": "https://inline.app/booking/-O6KtGtCN23W0RAZeh38:inline-live-3/-O6KtHHwPDR0pj1K4Nyx",
       "price_level": "PRICE_LEVEL_EXPENSIVE",
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3168,6 +3292,8 @@
       "national_phone": "0909 466 246",
       "website": "https://www.facebook.com/mobucafe.tw/",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3229,6 +3355,8 @@
       "national_phone": "0907 672 602",
       "website": "https://www.facebook.com/acorncoffee.dali",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3277,6 +3405,8 @@
       "national_phone": "04 2260 8585",
       "website": "https://linktr.ee/hotpot777",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3330,6 +3460,8 @@
       "national_phone": "04 2326 0399",
       "website": "https://www.facebook.com/iroritaichung",
       "price_level": "PRICE_LEVEL_EXPENSIVE",
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3380,6 +3512,8 @@
       "national_phone": "04 2316 6886",
       "website": "https://instagram.com/senn.hankou?igshid=OGQ5ZDc2ODk2ZA==",
       "price_level": "PRICE_LEVEL_MODERATE",
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3428,6 +3562,8 @@
       "national_phone": "04 2483 8320",
       "website": "https://www.facebook.com/LunShiJian001",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3476,6 +3612,8 @@
       "national_phone": "04 2407 3451",
       "website": null,
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3524,6 +3662,8 @@
       "national_phone": "04 3601 1615",
       "website": null,
       "price_level": null,
+      "price_min": 500,
+      "price_max": 1500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3573,6 +3713,8 @@
       "national_phone": "0916 225 692",
       "website": "https://m.facebook.com/%E6%B7%B1%E6%B2%BC%E5%92%96%E5%93%A9-113026713481545/",
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3623,6 +3765,8 @@
       "national_phone": "0955 338 889",
       "website": "https://www.instagram.com/a_little_bit_2022/?igshid=YmMyMTA2M2Y=&fbclid=IwAR2OdmQiLw3o0VXDtkCC4d-clXTWdPJ4e9NHdkOmst7CSEoh9EZlpwgheX0",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3670,6 +3814,8 @@
       "national_phone": "0963 231 008",
       "website": "https://www.facebook.com/profile.php?id=61563468697900&mibextid=LQQJ4d",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3717,6 +3863,8 @@
       "national_phone": "04 2285 4956",
       "website": "https://www.facebook.com/littlehouse1800",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3764,6 +3912,8 @@
       "national_phone": "04 2260 6656",
       "website": "https://www.instagram.com/nami2022_/",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3813,6 +3963,8 @@
       "national_phone": "0989 080 217",
       "website": null,
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3862,6 +4014,8 @@
       "national_phone": "0963 780 661",
       "website": "https://m.facebook.com/kalihundan/",
       "price_level": "PRICE_LEVEL_INEXPENSIVE",
+      "price_min": 1,
+      "price_max": 150,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3911,6 +4065,8 @@
       "national_phone": "0933 292 164",
       "website": "https://m.facebook.com/SmanSman2020",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -3960,6 +4116,8 @@
       "national_phone": "04 2262 1310",
       "website": "https://www.instagram.com/komecurry402?igsh=MW9naWpvOTRqd2RtMw%3D%3D&utm_source=qr",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
@@ -4008,6 +4166,8 @@
       "national_phone": "04 2372 5080",
       "website": "https://lin.ee/VdKmDiv",
       "price_level": null,
+      "price_min": 150,
+      "price_max": 500,
       "business_status": "OPERATIONAL",
       "opening_hours": {
         "weekday_descriptions": [
