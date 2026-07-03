@@ -113,7 +113,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 2,
@@ -170,7 +171,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOEV535CahesOEysJtVuqpyxe3t0Nb_9uT08tvBaSbjcpaffoRjwoKUY72_SVOd-FCL1huL6dr3OBywC5uAboWKzrU9NWchnVHBo4SH7aJgJNa4RdCr9ZBllPt7XdVQoC4uu0sp7M_S5MouynQ=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 3,
@@ -229,7 +231,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMM9m99bh_Y1lQ4OwVrf42VnmmBVz8mqihE0GsxkvJXk-3IyeM6H1IEx-tJ6ckXzaV8v6PHX5P7XLSASflu8UReyjh_rEuRX0xDruNujBFgMoVWzAsNMphYHTcA34pe_6eiaMa4RvSX1LB3Gw=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 4,
@@ -279,7 +282,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMvGNfUoZzdKMTxqtyIAI9Hk8tWhR1CZ9ogsKEMCHZ0uMZo7oT2E16daac2zmkH83htVxiLgrSswxGyT8stHVe0R-xQwCSNaGxnahf82gs8WxAD7e8bWJ2ZLR3CjPFIYt_P4GCUv7qGPULd=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 5,
@@ -335,7 +339,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMOafsRUOm40RZS14ZFfFpRLzqctVJbe16z3ww9CXy5Umq-EWvzZbkFZq1DFpuRi8WrJizqUE7vtxhlO8pUeNLDsO67z45DQEol7fNQr47NazqeJ0imcgsxhWqt5rzOt7yrwnbjl8HNPCXMa5A=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 6,
@@ -395,7 +400,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMD6ldNe3s_hl4A179ZV5agF3KymosZJrnINpiXKR2ZLSVHnW6GJBDZSvOV3n-boZz0MzbnAGPPYowF9Vx8mZj-_7lcINvX43yaEZu1CJeX_bJU4dUP6zdlejfuF0YmpV7-xaO0bYWcE8aRkbM=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 7,
@@ -449,7 +455,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZODe_0FJqOsRtB1E53VAk0RuY2BcMO94aKdzFW3spk5si_pnXxnrzRrv4R7sTASYS7bf3aKDuSL_3N2c70srohzPH6JGHPUHPlXxdCYynV4r-I3BJ8nc2R2MeHlM-r-IphRUsQtUk2lzvrbXhE=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 8,
@@ -500,7 +507,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZM4kJZLYHhb9FoiF1u-UZrdH-kcKjsR_GfkWYg1tVC0rc0q2AdZOF8XO8LiA3EveZu03RKwtVQTqK3_h9ELZrOKdoTE26y1UBxvOtqsuXHAgLhC45gn6qV1acRJ5GVmItH2QUgMM85oxwcBJ2AlZPs2Zg=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 9,
@@ -550,7 +558,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZN6joH0gFIhjgbsqxU0LU0e7Tfkeizd9HKRDUbzm7uLx8PUbVQyQdK4o1ARAHY7PGHmOx52elDS37tMwbpACaVexu7yekAg0hNQIC8WFBUFy3R_1pFBoqUdfjksnCUh3Fhd0rKa87RKYOljLYc=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 10,
@@ -600,7 +609,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 11,
@@ -649,7 +659,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOT_UfBKR9egCu8zLVi0MFZwKG-E6H3SY7G0z3YSQKvw9y_o6ZRWoRnRV-l6iNY9vEmEmlK09P6hWDTAYlKD7TREfG18WATeaikTnqM-0UTPVXshYOBK6rik5yUSbAS2T8feL8QhxOAXDRDw4g=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 12,
@@ -699,7 +710,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOCnQaJTN9Ft4nvZfBMU66tbovFzvElqgfmZYqJxF-XID-V0eD_yMqcL9dub6iq7VtwilBnAQjK70ofWCchUvao8an88I7tasFg43rKYIsx0OdqXYfrStIc90fkiuI_Y98ZwbCkk7Le-esHM5XELCElkQ=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 13,
@@ -749,7 +761,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNqeChfWpfBYN1F9n18ngF8VUuT9AGAb6zwPGNY7kncf3iE07quILxDpucqnBTxVd8Md_Q35tCmdJ2FLujkzH892RQa6x8e4_LC-A_6mN9tPiXqUeo9OViNBsKF-xwCRSoZfCTwvlpgJsqO7fn2b0leMQ=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 14,
@@ -799,7 +812,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOeTLXyUwa6ohaIU-c1xRzUCVzOH3-sY4ZuYnTgieN6QXxL0tJVaTDCq5GgxiUGA2uJes3-HZbpZiNxzI8CN-7-kqBk4U5GeNI5-3v40iqj6fMQAsfURZdbH5kh4dPQ0YhNDd2dt-7XY30aUTCVysjy2Q=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 15,
@@ -850,7 +864,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZN62U9UMoZnDHnPcOOlqCwgp_YatqTO0o-SehyqA1f6vqzYSr_g5EkQ1U9239iADzPiXlprZBrOPJpAR5eu1_f4mZyx939jc7IS-C5Qpfpx3obE23I_T5hD3bEl1kaElwnevHB-6Jmep2IQLQ=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 16,
@@ -900,7 +915,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 17,
@@ -951,7 +967,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZN-7Uy6s7oK4co_8y_6Ae8-fd7vW5uxhEhL7qceCohbR4cdSZY3cILMofOHLhbO5Pk8gxXnNConucdwSajn1fd3AjTi-kcjGeJpxSgysS8U3XYTpYSaV9cazqlMPyyFLkm0wOy3tsQxCWbprg=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 18,
@@ -1002,7 +1019,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOi3TA_PWmSveqJZUXw3fKRFc14JH419Dy9EOIG_OpfBeybDVXxEGAuWRFuoLXRNHvsbcgyqUL9n6CYWh2TJlmrb_Hu-2svHS6F4LQo496qGPgV2PmFgwYTyPx9RYegl0RwQlpZ_pPrrzG03A=s4800-w600",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 19,
@@ -1053,7 +1071,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNu_9hBDWrhSqBwEBVdoKdhNBU4eZtUIu6MJM9Wmf8sRc48KclVmryvOj2LyR8zyXOVqIOKwfxgHsAlbHTP0lZpWDLr1LUe5mz-K2QoVheOTK6YoS0Oi43cxEBYlJ1-xnA64y4_fih0V6rOmag=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 20,
@@ -1103,7 +1122,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNRKdiI1Rjn0bf-q6OVff6daSC4dPBwX0OW0NQw8d9qVtWq7AEWggnGlToOKdj38j7y8yE0vokSPtLNgQ0y_fXgom5w3sn6x3BCWmQeaUJSn6ZmApWWgpeA-lKMVOu7KkqjhX6JQhwv8Fk0PQ=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 21,
@@ -1154,7 +1174,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOxIrl5rmYQVfyJwlRTe54FszsemBRdulsOYqp-CN3Q3Yu0FV57BaAPgdOymmhWCP2-nvUOWg0T0ML8_sv8jKCrxTWQD_rbBgv5waxkS7KUhjyHJqUXiYQHuMxe--nwsgZGRCiOUiX0Auuu8A=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 22,
@@ -1204,7 +1225,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZPmej1UwKEiMtTlVUaf4lLajYoVE5BhLarip0-fk2JdZeWFsoVtpQKGkxqwYIy7_Q44GTJOtsXgh8XOwPObO57JpB8dgloW1CivziDGeSPbIiMRD5L7d858TVvu_HKfqYsw847i4UoxXDC-Y_DSHTRDQQ=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 23,
@@ -1255,7 +1277,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 24,
@@ -1305,7 +1328,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOxVDmIJi7RLMq48gnP8yWUmeCMBtkULAv_Yy7-m9vA81sg4kxJmmKisSRkIK3VV8ILPAD1FbmQrnpdq3zLWFbyPIDuwKRE-5QiFBZ-EAmCDxgcb-8K8AdOSAUYaxSjIa7mxpxxL0dFE3W2Vg=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": true
     },
     {
       "record_no": 25,
@@ -1354,7 +1378,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNScay0om1cslDdsW6BYbFq5rEyRGVQMn321KgyQUlfNTBL6tBn-igJnqBR2UfhoU2PrwPrKb03qNINrSYFogQBE7hhXUqvnUp-VConjcNgJtV71zAxrJeZgwx5dlGz3qhHQk6ddQtJZiwKbvseOE95=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 26,
@@ -1404,7 +1429,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZPSx3WZ2iqOoFF7UnwUwRx1NCfw8AZD8gBbvQXMhldJCuX-yXKMc6NumsC0LT741jJGFsbxqGO4c5yNr6wUaxvwLbfmhK2tfEIo2ZgEutwAyjT_wKJAUQTABgULwZRlcjFeeSkGCn0AiBk5qg=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 27,
@@ -1463,7 +1489,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNiRvnSVdIGzAl7agRzteuXhA7XU6c92nUgKdO8bWteshBJopGRPGwLKr-lA4G_iVnmmqoaZxZGYo-JUB1kw-zwtVYUCmW8U2O7jkmF0TcMiLamQ-KAXsaD09-bpcz2I8tCwSWzuRjQHAozmIXeLZFM5A=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 28,
@@ -1513,7 +1540,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMxqCRQxUHBaVsNPUG4L-eoBcfBwYau23ZOMY45WftLBoHnCAGvMfVYOXQ4cGC4fleRpmXqT8vC0_EoumyEUdk5CG1MWxsUlR3HR8mwJQb_RLjGHUiOm4PKgyLGeu7y9sm6_Dy1yqGKehfwDiA=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 29,
@@ -1564,7 +1592,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 30,
@@ -1616,7 +1645,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": true
     },
     {
       "record_no": 31,
@@ -1667,7 +1697,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZP8YbJdNdhZa3WwwlbOR2pAXvsXQqWrlTYo5RVck5OmaFSvjQJ7dBev61NveXYieaVzatgE1PhIH8h-WSX8xBC3cWCvVUtlLFXCZjf61vq4LDRE4KH9NgWd0o8MwkscQ64a5F_lLOMFUt120kIcsQ-I=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": true
     },
     {
       "record_no": 32,
@@ -1718,7 +1749,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMUQBj1R8QAE4Sa4Hg0eB8If9PHNs1doCQQ6BJCPcKA5iCC3ZAVxLxpCmHmTmpPjV5hOkCYH3TJ_MkZKAbw88CVHRuy8Bmia3sq0FuPVmB1Eo4Ukv8Fkl537VHL5hjy6pQJUEWvqz5Bk7_g=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": true
     },
     {
       "record_no": 33,
@@ -1769,7 +1801,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNNei3HsFxA3YKx9CaSIG17sTakdN5bghaLTGcXxp1zWJjGzyXQqhQHJdEKKRvFrRVmECId92gzHIcBFYt0ratpd20rFUPoFHWdNbeC-rn7phkwNFrXfFfl-bzUzGih0rum4Wpf6QmMaKswqXE=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": true
     },
     {
       "record_no": 34,
@@ -1820,7 +1853,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNALUHgxzcR6XfRCLtU7PCMHHCYIvpKl4dgS4TgKqHslJ7n29y3e9lEJ693Ogc38-VVXO28Z_3BoPe2TkgDsgDUXNx6A5ghgJOjqtgF7IPZvCyEsaZSzMGmSW9XcZojb0wO7bXppffjlguGRA=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 35,
@@ -1871,7 +1905,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZP0-MYxslmM57dXmuSvayxQ5zc9wd1F73bR9Ozf3PJsA2zHzCjoHPPCXG74EWf28zMSSh_Q_nUBrb-BTSLicHYUxd6UXEG3DVVAAvQFbKfD63stwwc-iBLVHvWbxM91H31uYCzYejXD1wtATg=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": true
     },
     {
       "record_no": 36,
@@ -1922,7 +1957,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZPs_toZycg34zUwEdHePe7wrldzzTmrQakcxQW-TPyCOh70DcRIge8liMtNHlYKThy_37XymS5nsPj20xwzoeFK4KKBAv_X3N4sOzTxSNxBPHbNGXvazFmOmgJ8tMOxK9sBKhhmfAypHEvKHQ=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 37,
@@ -1972,7 +2008,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZP8buP517pugB-0C4V3HeQD4TsBlLBJLUFXkn-R7s62IYu7exR5z0wRhlmC23yAdhdrlLPQ10C0O-7NwUJWM4GGNmgo-9ay_at2zA5HeTT5y-c9ZsQQizJS4SQu2JX2qVpoSTb48zff89LFI6OrFlMNVg=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 38,
@@ -2022,7 +2059,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNPkv8JOS8lEay1Tup0NiNPHsnIjT1oLAQ-6bB9j1qEGAR7YjK--NatEJfSJSMOIaB9HwRkEAAyPN9YPWLQ2uWtUKKlyzYXha0S_W_L5K5yTKv_Nx63hiVBQj6VaL_Iv9jvnb_I16-1lKYJig=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 39,
@@ -2072,7 +2110,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOnRf6_45R4bOGHYOfq_TYe4AkX3OiUQqgV6Yu_k9kHdEHRBASZxqV2Vjpyqm_xpgNefPrHYZQTiBW6TA_v87IgstdKbh7XrrM4U9cYnhdzlxY1RdvCRmE7i3jd1aRXODp8hOLdU50DJUp_mp8=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 40,
@@ -2123,7 +2162,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMfj_tDtErxJYDtVAo_dkIQMvfco46_Xd4wzQjxZlQKtYK98fo9q-JF0KNl5aNBOov1Feyy8uwWT7sVAMoiZg8pklQqFaIIH5Psg3AXsasdxhHDr34RS_Ig6hWA5CqEzqYXJRNNg0sqowuqU2r9Jx5l=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 41,
@@ -2173,7 +2213,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 42,
@@ -2223,7 +2264,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNjpgg6x-0vtqJRVFlAiWdULzaI0K2sT3CGiwIqAwfmveS6z31UF26o-K2iUKBpLnSQHOvdwMn7o-zD78PxgrCEo_4kqskRrx-ly6RPSFPHT9Ql-5N-T9NlY4FqMazz75Yd9P2uKzM8Oflmkw=s4800-w530",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 43,
@@ -2273,7 +2315,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOGOC4SXZBb1Sr9ir8SmkFP3aSWLDMYw8oTeLzzBDdWEras-VAtGMAV7IxyOCvWW5FF01kw3OsjfaCnjJDZCA8itT1QWpi__Oz6uikibUKzsKx4H3ar-ufb7vlbwRq2i-q79QgCzXOLKIeWDfQ=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 44,
@@ -2322,7 +2365,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZPNpDYSNmoSQuxjJY7quP08UjUbqfIUlCRcds-XHGxjkTyDEW9UskgMbpJYYVNMxnTrrlnHWvuqzAC0hct_RKKGvMghI-7EAPYsUSCge8NfS1BuA60Yd0MVd8s8jNOnpHIQCLW3vnT8teI9jA=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 45,
@@ -2371,7 +2415,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 46,
@@ -2421,7 +2466,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZP3KZzz3eZSSH3PdoVWqOqWBFt6tfMwzZUd7PUEupSknGFwDNj1eC-JCMcwvDVfaLz6IWkJS-fvO86jN6Vn8xpNV-atDNfVXzMG2S7zAlhfmz-sZDhd9pKV8taoza2aHEAkXu61kjYY9e9pcBo=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 47,
@@ -2470,7 +2516,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZM2YKUbtPMHvoe2WBvwPAONUovSO7lUf_K8Ia5AqCjqnUtqXvLJzYC0UcailSn7VkdxqPcQOqpkOyBAcXPnA1_jx4_fd3abEgwitbkwgxu5OM1hMTwL8GclX3xXJa9f83EOCbXf4E0tL6L9yQ=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 48,
@@ -2521,7 +2568,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMC3r6luAh9z8xdvYNYpmfxhEtT05DEwn7FFNh29gV8j2Pwo7NhOHPfdBhSCUPvjvif7dubSIvJCXqSoL47BBVd9i73fhCF3ukzJQxl-r1qbjTZX2tKXTa8yOLWjV2zG9h3a9Q6y5-wc1MRM1s=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 49,
@@ -2570,7 +2618,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOVeunuaVO0Is6FBD4gOHSYCKGLAhPdnFHv_a1eTrxiIcphyeCLsVUdGHnJnNqTXeFp4kWY7CKdSiJjc5PYs11r5C2S-9CXq5h-kHRagy4x8cR1wiMbrRz9xVdbaRjoIZ0rmGOpqIY0ApqEihj1iMPr=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 50,
@@ -2622,7 +2671,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZP6XYnl6UuWCoeZWY-xzNLPe4WHBmDe6QefhZglBrcFGixmGeMJKwicN3BxV4FPa0BGAdlKWNiBmdHgmIWVA-snOY6WBJGTkJJdWMqsrWgNAU6ZNg7pHo7vy2bhxMlgcymXnIPSihT2PhXBmuM=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": true
     },
     {
       "record_no": 51,
@@ -2673,7 +2723,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 52,
@@ -2724,7 +2775,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZPB3pzw5FkfmY0VPxliBs3ZPJF0h6EKymqjn95zIH8Wv4o0NW82YNLYZhhPiLwg8Zg-7xRDAuXvh-GYNplyJOs_jqWy40huqsLnWiYwXoajEqMaGWz46bVCeDsfnbTQyAhv4bn9POyqNoXoSg=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 53,
@@ -2774,7 +2826,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZP7wwpFut40uNg9PgU5dJFSG1qt6-j0Ni-ZYhkEZWhQIf0v_A2LIX3iQ4uUhepN0dfbPERBsAyvUsInLc-0Akb8dFsO7g0f19JhkcupbuRduZO7pBQX3S1CBGBPodbk4Mv-Ft2BsewJiPBqdOvryMIMuA=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": true
     },
     {
       "record_no": 54,
@@ -2826,7 +2879,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNtPD-azUIqePHkcEN4pcNDpSu5KJasx8eQzqLKh5YEiiPm3E1P9fIiIsZIGkRXQfGqZhD2hdEL3BegpIlBHFOC3rp40ZIe7I3leraCvB9OgbuL_iZDiiKXTNiMWrNIdIPJMMtVtUDAa2mvmzdnoLEwYw=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 55,
@@ -2878,7 +2932,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOkwwiobHco0QZzrBieBbIcVZsX0ry_xOMBIkIO-_azThkB-TUlUqO1UOX1kDrs3xFJiOpmXF4PB-uJmYZt-G_rWWlzil7UGwww258Oud00JKCsx_ES1JWznrw5dfvI5fStUpzlfSo2FS2SjQ=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 56,
@@ -2929,7 +2984,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZMM3faJPVXItDCc7pk9uDHMbRAwN9Ror9K0Xiwq4lsoH-A5879lnLFNG1UrJEqSyH2QXghTmwznH8CK5SOeyoUwsyNNxrxnWSl4ixPM7XDK3s5rCIW5js1O07HtM9l9sULgXj5qSyhprxMUM4gk1hexxA=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 57,
@@ -2980,7 +3036,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZN7zP921QDO6KKytYqATJCUH6Y3qCTOGwXY-Yr-Rhj01JNaopdJlhzb5D-EvxpctgKlsETiRJr_qcOeoZ-BS_jrBm6RUUs2MspQ_w12rca5yE5RFGGmKQ_Dgn-TuqK_3B7o69JzCuXlpDT3NXw=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 58,
@@ -3038,7 +3095,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOVX1es8qzKj4IyfYypyPRib33A71j_5o1q9J_BoeRA-7awMIxTrXOfPkLFvCGokt1I6gNoLkvmYvSnAtT-0lYj4a08st2bliGI4jYXohgfPloh-LGSAan6SpJYAoTp2crplD8596w5xB_oWxaNpAagmA=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 59,
@@ -3092,7 +3150,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 60,
@@ -3148,7 +3207,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOI-3kMZ1eUL9_sjQYJr8dhgC5WWBOJvGH3zHt8Uw5l42KkbUBhzDNFcwTHFt0GyWamk-8VJfoJfsCIv3hjonTkhXXL4DcUGqmbGVqsuIscN-5n1L4_GDi43ejhtfFtWkHNmcXsRBrQgaIrJKI=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 61,
@@ -3201,7 +3261,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOXTKBOQhbRrfRE3iiBT-9MO2C7wkIiCEvEinj0WUgg676C8lWHZsGl-gRpdRYf5iAumPEk5ApG1s91_kQBXN7P4EaucQkNCZAKWwVgbtCItP7Ky4hhFS2sU7TvYN14FHU7u7h9L7FxGnC-c5c=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 62,
@@ -3256,7 +3317,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOOG0nO_E32-peWkkvvKmuXXzs-VJ4Z5fkEJ61S-tA8II3eB4HvqSv9TtM_OT4chGAWP2T-2hA_FwRussj67cOfGxcl4sQKmoE0_Q1N3Ylw5dWA3Kk-apC1-oNZFOyDOJPTL5XwukxBKD7kY3Y=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 63,
@@ -3310,7 +3372,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZPW6WIhPnOLkH3WSyPup4xyWJGI9m84NWFZPSIHiVPhGeemF1RQYlWnp-lEZdaL4FCF3OJx1Ho7rQQ8-v_avasQvat94BL0nbZxVGGCtqRGeQn2vBV-FxeIXlbC1VQ6EBdtWEMXI-y6Sl2u1A=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 64,
@@ -3373,7 +3436,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNvf5IYa1b2BsEmyUSmd6yalFQb-ZYixZGUehI-ScfOImbcp0DZ3KHdIaV0p537fT9YC94rk8mVs723popC2KJbHKlClCkKML-mg88hseUqBW5CQMNJfJKSTE1GbguAor0ypCV72kdDbl95ng=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 65,
@@ -3423,7 +3487,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNP0107gq3374jXP1DePrnBCIctNUfQrRtxlrjyv27FJxnAFi112HctBUt3y5q3IQt_J4SW99Mzp6fv5uiiJz_I_Zyb3spS37CmYe3P1bkktfLBrT9dyk22lEuGF0enR-oSozrlfBdvBK2JHQ=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 66,
@@ -3478,7 +3543,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZO5H0dVq8aQU2I8qWJSlX0Yf65nu9HNBNL6D4cG8DBDAB8t1u83ZnZ4_KFhyUBT2FQc48AfOvY_1O3eIiA4RWevgHQVuSy-31jZPaC4fDPbLNJ9t1JJbJkztTigRt6-_SYK3gJFK2D7hsje5ts=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 67,
@@ -3530,7 +3596,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZNKsSHMgQR0ZIoeg-YqacD5lfrFcdLC1G8y7QDrloh1HUHzS01U1EowNMZ4WSAtErzbMVcGxmhNHGgXaH9VsemDC3-zMk6983oIs1CnLzZ85D6SptTTjnsXp87JfzqZP4cJELDuC4rV3uo=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 68,
@@ -3580,7 +3647,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOX2bmdZJEF8g3lDNoH5oEuUO7m2xFS2KAi2WmYO1lbMiYK2UitX2WqeouS21w7q9chPWTzu2I4Y3ZOuNdlZ0qGV9DjIAARQeF83EanYyv8JdKVygK2q2N3j5EOAylCAALNU8gxbhbJDIm6wR2SJRhIOw=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 69,
@@ -3630,7 +3698,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZN7xkiM-KB-5Zv-Cjfiw3_v6qi_p3cOte49p3lIIYLFVENX-XDVM1a8vD6pK1ka6XXwt427aoj8B-3ruRbJptYiz00vLlxcOGaAedc3eaJEk6qfOwsviVzJBHhDpZHMToefKBVk9X5bhfkfgoOuTLXhdA=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": false
     },
     {
       "record_no": 70,
@@ -3680,7 +3749,8 @@
       "details_error": null,
       "photo_uri": "https://lh3.googleusercontent.com/place-photos/AJRVUZOwIe4BafnP_cb3OVSCcQtWH1dmBaFd_hKFqA2UGPfgIfrtNmt5K0Yni5tljqzt33CddZxN8t0H6gZro9iLxiXfvk2HUbaAa1iOGRCxFgMe9umXVQiWBDANKylD61rHWm99AJem3ZtdkqYexl4WMb0MVg=s4800-w800",
       "photo_fetched": true,
-      "photo_error": null
+      "photo_error": null,
+      "is_spicy": true
     },
     {
       "record_no": 71,
@@ -3731,7 +3801,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 72,
@@ -3783,7 +3854,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 73,
@@ -3832,7 +3904,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 74,
@@ -3881,7 +3954,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 75,
@@ -3930,7 +4004,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": true
     },
     {
       "record_no": 76,
@@ -3981,7 +4056,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 77,
@@ -4032,7 +4108,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 78,
@@ -4083,7 +4160,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": false
     },
     {
       "record_no": 79,
@@ -4134,7 +4212,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": true
     },
     {
       "record_no": 80,
@@ -4184,7 +4263,8 @@
       "details_error": null,
       "photo_error": null,
       "details_fetched": true,
-      "photo_fetched": true
+      "photo_fetched": true,
+      "is_spicy": true
     }
   ],
   "warnings": [],

@@ -150,7 +150,7 @@ class Command(BaseCommand):
                     'price_min': data.get('price_min'),
                     'price_max': data.get('price_max'),
                     'average_price': _average_price(data),
-                    'is_spicy': False,
+                    'is_spicy': bool(data.get('is_spicy', False)),
                     'is_active': True,
                 },
             )
