@@ -280,8 +280,8 @@ git push origin feature/your-feature-name
 - `FoodCategory`
 - `Mood`
 - `UserMoodFoodPreference`
-- 餐廳 seed 來源為專案根目錄 `taichung_restaurants_20_full.json`
-- `FoodCategory.name` 由 `taichung_restaurants_20_full.json` 的 `keywords` 建立，例如「冰」、「台式」、「咖哩」
+- 餐廳 seed 來源為專案根目錄 `taichung_restaurants_80_full.json`
+- `FoodCategory.name` 由 `taichung_restaurants_80_full.json` 的 `keywords` 建立，例如「冰」、「台式」、「咖哩」
 - 餐廳資料目前從 JSON 匯入 `name`、`address`、`rating`、`google_maps_url`、`photo_uri`、`opening_hours.weekday_descriptions`、`phone`、`lat`/`lng`（存入 `latitude`/`longitude`）
 - 餐廳 seed 會匯入價格欄位 `price_min`、`price_max`、`average_price`，供首頁預算篩選使用
 - 心情只存於 `Mood` 與 `UserMoodFoodPreference`，餐廳資料表不建立心情欄位

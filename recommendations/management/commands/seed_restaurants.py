@@ -86,7 +86,7 @@ class Command(BaseCommand):
     help = 'Create restaurants, moods, and food categories from taichung_restaurants_20_full.json.'
 
     def handle(self, *args, **options):
-        json_path = settings.BASE_DIR / 'taichung_restaurants_20_full.json'
+        json_path = settings.BASE_DIR / 'taichung_restaurants_80_full.json'
 
         if not json_path.exists():
             self.stdout.write(self.style.ERROR(f'Seed file not found at: {json_path}'))
