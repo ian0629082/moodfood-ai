@@ -175,7 +175,6 @@ http://127.0.0.1:8000/
 git switch main
 git pull origin main
 git switch -c feature/your-feature-name
-git commit -m "feat: 完成功能說明"
 ```
 
 3.2 正在開發中的分支，就要把最新 main 合進來：
@@ -208,6 +207,7 @@ git commit -m "feat: describe your change
 5. 完成功能後推上遠端：
 
 ```bash
+git commit -m "feat: 完成功能說明" 
 git push origin feature/your-feature-name
 ```
 
