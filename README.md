@@ -36,6 +36,22 @@ Django + SQLite 專案，目前只做「心情選餐廳」主線。流程圖右�
 - 專案設定：`config`
 - 文字檔統一使用 UTF-8
 
+## 環境變數 (.env) 說明
+
+專案使用 `python-dotenv` 讀取本機環境變數。`.env` 包含敏感設定與個人開發配置，不會推上 git。
+
+組員第一次 clone / pull 專案後，需要複製 `.env.example` 建立自己的本機 `.env`：
+
+```bash
+# Windows PowerShell
+Copy-Item .env.example .env
+
+# macOS / Linux
+cp .env.example .env
+```
+
+可依據需求在 `.env` 中修改 `SECRET_KEY`、`DEBUG` 與 `ALLOWED_HOSTS` 等設定。
+
 ## SQLite 本機資料庫說明
 
 `db.sqlite3` 是每位組員自己電腦上的本機資料庫，不會推上 git，也不會從 git pull 取得。
@@ -80,6 +96,7 @@ Windows PowerShell：
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 python manage.py migrate
 python manage.py seed_restaurants
 python manage.py runserver
@@ -97,6 +114,7 @@ macOS / Linux：
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+cp .env.example .env
 python manage.py migrate
 python manage.py seed_restaurants
 python manage.py runserver
