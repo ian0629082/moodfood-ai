@@ -68,6 +68,9 @@
         var data = await response.json().catch(function () {
             return {};
         });
+        if (response.status === 429) {
+            throw new Error(data.error || '請求過於頻繁，請稍後再試');
+        }
         if (!response.ok) {
             throw new Error(data.error || '推薦服務發生錯誤');
         }

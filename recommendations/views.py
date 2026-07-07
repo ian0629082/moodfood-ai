@@ -22,6 +22,7 @@ from .forms import (
     PreferenceRegistrationForm,
 )
 from .models import FavoriteRestaurant, PasswordResetCode
+from .rate_limit import check_recommend_rate_limit
 from .services import llm_client, places_client, recommend_engine
 from .services.dictionary import MOOD_LABELS, MOTIVATION_LABELS
 from .services.types import Profile, TierQueries
@@ -376,6 +377,10 @@ def recommend_api(request):
     tier_queries = TierQueries.from_dict(tier_queries_data) if tier_queries_data else None
     mood_label, motivation_label = MOOD_LABELS[mood], MOTIVATION_LABELS[motivation]
 
+    rate_limit_response = check_recommend_rate_limit(request.user)
+    if rate_limit_response is not None:
+        return rate_limit_response
+
     try:
         if round_ == 1:
             restaurants, rescued, resolved_queries = recommend_engine.get_round1_recommendations(
@@ -439,6 +444,10 @@ def recommend_widen_api(request):
     exclude_place_ids = body.get('excludePlaceIds') or []
     needed = body.get('needed', 0)
     tier_queries = TierQueries.from_dict(tier_queries_data)
+
+    rate_limit_response = check_recommend_rate_limit(request.user)
+    if rate_limit_response is not None:
+        return rate_limit_response
 
     try:
         restaurants = recommend_engine.get_widen_recommendations(

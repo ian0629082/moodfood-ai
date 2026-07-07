@@ -1,16 +1,18 @@
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 from unittest.mock import patch
 
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 from django.core import mail
+from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
 from .models import FavoriteRestaurant, PasswordResetCode
+from .rate_limit import COOLDOWN_SECONDS, DAILY_LIMIT, check_recommend_rate_limit
 from .services.types import RestaurantCard, TierQueries
 
 
@@ -79,6 +81,7 @@ class FavoriteRestaurantTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='mooduser', password='testpass123')
         self.other_user = User.objects.create_user(username='otheruser', password='testpass123')
+        cache.clear()
 
     def test_favorites_requires_login(self):
         response = self.client.get(reverse('recommendations:favorites'))
@@ -588,3 +591,87 @@ class PasswordResetFlowTests(TestCase):
             self.assertNotIn(key, session)
         self.assertFalse(self.client.login(username='resetuser', password='Oldpass123'))
         self.assertTrue(self.client.login(username='resetuser', password='Newpass456'))
+
+
+class RecommendRateLimitTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='ratelimituser', password='testpass123')
+        cache.clear()
+
+    def tearDown(self):
+        cache.clear()
+
+    def test_first_call_is_allowed(self):
+        self.assertIsNone(check_recommend_rate_limit(self.user))
+
+    def test_second_call_within_cooldown_is_blocked(self):
+        check_recommend_rate_limit(self.user)
+
+        response = check_recommend_rate_limit(self.user)
+
+        self.assertIsNotNone(response)
+        self.assertEqual(response.status_code, 429)
+        payload = json.loads(response.content)
+        self.assertEqual(payload['reason'], 'cooldown')
+        self.assertGreater(payload['retryAfterSeconds'], 0)
+        self.assertLessEqual(payload['retryAfterSeconds'], COOLDOWN_SECONDS)
+
+    def test_daily_limit_blocks_after_reaching_cap(self):
+        with patch('recommendations.rate_limit.COOLDOWN_SECONDS', 0):
+            for _ in range(DAILY_LIMIT):
+                self.assertIsNone(check_recommend_rate_limit(self.user))
+
+            response = check_recommend_rate_limit(self.user)
+
+        self.assertIsNotNone(response)
+        self.assertEqual(response.status_code, 429)
+        payload = json.loads(response.content)
+        self.assertEqual(payload['reason'], 'daily_limit')
+
+    def test_daily_limit_resets_on_next_calendar_day(self):
+        with patch('recommendations.rate_limit.COOLDOWN_SECONDS', 0):
+            with patch('recommendations.rate_limit.timezone.localdate', return_value=date(2026, 7, 7)):
+                for _ in range(DAILY_LIMIT):
+                    self.assertIsNone(check_recommend_rate_limit(self.user))
+                self.assertIsNotNone(check_recommend_rate_limit(self.user))
+
+            with patch('recommendations.rate_limit.timezone.localdate', return_value=date(2026, 7, 8)):
+                self.assertIsNone(check_recommend_rate_limit(self.user))
+
+
+class RecommendApiRateLimitIntegrationTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='apirateuser', password='testpass123')
+        cache.clear()
+
+    def tearDown(self):
+        cache.clear()
+
+    @patch('recommendations.views.llm_client.generate_reply')
+    @patch('recommendations.views.recommend_engine.get_round1_recommendations')
+    def test_recommend_api_enforces_cooldown_between_requests(self, mock_recommend, mock_reply):
+        mock_recommend.return_value = ([], False, TierQueries('a', None, 'b'))
+        mock_reply.return_value = ('附近暫時找不到符合條件的餐廳，要不要放寬一下距離或價位範圍再試一次？', {})
+        self.client.login(username='apirateuser', password='testpass123')
+        payload = {
+            'lat': 24.1,
+            'lng': 120.6,
+            'mood': 'happy',
+            'motivation': 'simple',
+            'priceLevel': 2,
+            'distanceKm': 2,
+            'round': 1,
+            'profile': {},
+        }
+
+        first = self.client.post(
+            reverse('recommendations:recommend'), data=json.dumps(payload), content_type='application/json',
+        )
+        second = self.client.post(
+            reverse('recommendations:recommend'), data=json.dumps(payload), content_type='application/json',
+        )
+
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 429)
+        self.assertEqual(second.json()['reason'], 'cooldown')
+        mock_recommend.assert_called_once()
