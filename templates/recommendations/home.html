@@ -9,7 +9,7 @@
             <span>用餐選擇小幫手</span>
         </div>
         <div class="nav-actions">
-            <a href="{% url 'recommendations:preferences' %}">心情選食物</a>
+            <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
             <span class="account-name">{{ request.user.username }}</span>
             <form method="post" action="{% url 'recommendations:logout' %}">
                 {% csrf_token %}
@@ -198,5 +198,6 @@
 {% block extra_scripts %}
     <script src="{% static 'recommendations/live_recommend.js' %}"
             data-recommend-url="{% url 'recommendations:recommend' %}"
-            data-recommend-widen-url="{% url 'recommendations:recommend_widen' %}"></script>
+            data-recommend-widen-url="{% url 'recommendations:recommend_widen' %}"
+            data-favorite-toggle-url="{% url 'recommendations:toggle_favorite' %}"></script>
 {% endblock %}

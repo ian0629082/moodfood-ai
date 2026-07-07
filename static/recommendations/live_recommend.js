@@ -4,6 +4,7 @@
     var scriptEl = document.currentScript;
     var RECOMMEND_URL = scriptEl.getAttribute('data-recommend-url');
     var RECOMMEND_WIDEN_URL = scriptEl.getAttribute('data-recommend-widen-url');
+    var FAVORITE_TOGGLE_URL = scriptEl.getAttribute('data-favorite-toggle-url');
     var SORRY_IMG_URL = document.getElementById('live-app').getAttribute('data-sorry-img');
     var CSRF_TOKEN = document.querySelector('#live-csrf-form [name=csrfmiddlewaretoken]').value;
 
@@ -311,6 +312,36 @@
 
     // ---- Results step ----
 
+    function updateFavoriteState(placeId, isFavorite) {
+        [state.round1, state.round2].forEach(function (result) {
+            if (!result || !result.restaurants) return;
+            result.restaurants.forEach(function (restaurant) {
+                if (restaurant.placeId === placeId) {
+                    restaurant.isFavorite = isFavorite;
+                }
+            });
+        });
+    }
+
+    async function toggleFavorite(restaurant, btn) {
+        btn.disabled = true;
+        showError(null);
+        try {
+            var response = await fetch(FAVORITE_TOGGLE_URL, {
+                method: 'POST',
+                headers: jsonHeaders(),
+                body: JSON.stringify({ restaurant: restaurant }),
+            });
+            var data = await parseJsonResponse(response);
+            updateFavoriteState(data.placeId, data.isFavorite);
+            renderResults();
+        } catch (error) {
+            showError(error.message || '收藏功能發生錯誤');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
     function renderRestaurantList(containerEl, restaurants) {
         containerEl.innerHTML = '';
 
@@ -338,11 +369,15 @@
             var actionHtml = isSelected
                 ? '<a href="' + escapeHtml(r.navigationUrl) + '" target="_blank" rel="noopener noreferrer" class="live-btn live-btn-nav">開始導航</a>'
                 : '<button type="button" class="live-btn live-btn-select" data-place-id="' + escapeHtml(r.placeId) + '">就選這家</button>';
+            var favoriteText = r.isFavorite ? '♥' : '♡';
+            var favoriteLabel = r.isFavorite ? '取消收藏' : '加入收藏';
 
             card.innerHTML =
                 photoHtml +
                 '<div class="live-card-body">' +
-                '<div class="live-card-topline"><span class="live-card-name">' + escapeHtml(r.name) + '</span>' +
+                '<div class="live-card-topline">' +
+                '<div class="live-card-title-row"><span class="live-card-name">' + escapeHtml(r.name) + '</span>' +
+                '<button type="button" class="live-favorite-btn' + (r.isFavorite ? ' live-favorite-btn-active' : '') + '" data-place-id="' + escapeHtml(r.placeId) + '" aria-label="' + favoriteLabel + '" title="' + favoriteLabel + '">' + favoriteText + '</button></div>' +
                 '<span class="live-card-distance">' + r.distanceKm.toFixed(1) + ' 公里</span></div>' +
                 '<div class="live-card-meta">' + categoryHtml + '<span class="live-pill">' + priceText + '</span></div>' +
                 '<span class="live-card-address">' + escapeHtml(r.address) + '</span>' +
@@ -356,6 +391,15 @@
         containerEl.querySelectorAll('.live-btn-select').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 onSelectRestaurant(btn.getAttribute('data-place-id'));
+            });
+        });
+        containerEl.querySelectorAll('.live-favorite-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var placeId = btn.getAttribute('data-place-id');
+                var restaurant = restaurants.find(function (r) {
+                    return r.placeId === placeId;
+                });
+                if (restaurant) toggleFavorite(restaurant, btn);
             });
         });
     }

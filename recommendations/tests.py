@@ -1,55 +1,17 @@
+import json
+from unittest.mock import patch
+
 from django.contrib.auth.models import User
 from django.test import TestCase
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 
-from recommendations.management.commands.seed_restaurants import (
-    _average_price,
-)
-
-from .models import FoodCategory, Mood, Restaurant, UserMoodFoodPreference
-
-
-class SeedRestaurantPriceTests(TestCase):
-    def test_average_price_prefers_explicit_value_then_price_range(self):
-        self.assertEqual(_average_price({'average_price': 260, 'price_min': 100, 'price_max': 300}), 260)
-        self.assertEqual(_average_price({'price_min': 120, 'price_max': 240}), 180)
-        self.assertEqual(_average_price({'price_min': 140}), 140)
-        self.assertEqual(_average_price({}), 150)
+from .models import FavoriteRestaurant
+from .services.types import RestaurantCard, TierQueries
 
 
 class HomeViewTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='mooduser', password='testpass123')
-        self.mood = Mood.objects.create(name='壓力大')
-        self.ramen = FoodCategory.objects.create(name='拉麵')
-        self.cake = FoodCategory.objects.create(name='蛋糕')
-
-        preference = UserMoodFoodPreference.objects.create(user=self.user, mood=self.mood)
-        preference.food_categories.set([self.ramen])
-
-        matching = Restaurant.objects.create(
-            name='小川拉麵',
-            cuisine=Restaurant.Cuisine.JAPANESE,
-            rating=4.6,
-            price_min=180,
-            price_max=320,
-            average_price=240,
-            latitude=24.1248,
-            longitude=120.6738,
-        )
-        matching.food_categories.set([self.ramen])
-
-        not_matching = Restaurant.objects.create(
-            name='森甜蛋糕',
-            cuisine=Restaurant.Cuisine.DESSERT,
-            rating=4.7,
-            price_min=120,
-            price_max=260,
-            average_price=180,
-            latitude=24.1248,
-            longitude=120.6738,
-        )
-        not_matching.food_categories.set([self.cake])
 
     def test_home_requires_login(self):
         response = self.client.get(reverse('recommendations:home'))
@@ -57,39 +19,21 @@ class HomeViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse('recommendations:login'), response['Location'])
 
-    def test_filters_restaurants_by_user_mood_preference_and_budget(self):
-        self.client.login(username='mooduser', password='testpass123')
-
-        response = self.client.get(
-            reverse('recommendations:home'),
-            {'mood': '壓力大', 'budget': '250'},
-        )
-
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.context['has_filters'])
-        self.assertContains(response, 'Recommendations')
-        self.assertContains(response, '小川拉麵')
-        self.assertContains(response, '開啟地圖')
-        self.assertNotContains(response, '森甜蛋糕')
-
-    def test_home_filter_form_only_shows_mood_and_budget(self):
+    def test_home_shows_live_recommendation_app(self):
         self.client.login(username='mooduser', password='testpass123')
 
         response = self.client.get(reverse('recommendations:home'))
 
-        self.assertContains(response, '心情')
-        self.assertContains(response, '預算')
-        self.assertNotContains(response, '人數')
-        self.assertNotContains(response, '食物類型')
-        self.assertNotContains(response, '菜系')
-        self.assertNotContains(response, '辛香料')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '取得目前位置')
+        self.assertContains(response, '幫我推薦餐廳')
+        self.assertContains(response, '收藏清單')
+        self.assertNotContains(response, '心情選食物')
 
 
 class RegistrationTests(TestCase):
     def test_registration_rejects_duplicate_username_without_server_error(self):
         User.objects.create_user(username='newuser', password='testpass123')
-        mood = Mood.objects.create(name='開心')
-        cake = FoodCategory.objects.create(name='蛋糕')
 
         response = self.client.post(
             reverse('recommendations:register'),
@@ -98,7 +42,6 @@ class RegistrationTests(TestCase):
                 'email': 'newuser@example.com',
                 'password1': 'Complexpass123',
                 'password2': 'Complexpass123',
-                f'mood_{mood.id}_categories': [str(cake.id)],
             },
         )
 
@@ -106,11 +49,7 @@ class RegistrationTests(TestCase):
         self.assertEqual(User.objects.filter(username='newuser').count(), 1)
         self.assertContains(response, '帳號')
 
-    def test_registration_creates_user_and_mood_food_preferences(self):
-        mood = Mood.objects.create(name='開心')
-        cake = FoodCategory.objects.create(name='蛋糕')
-        ice = FoodCategory.objects.create(name='冰品')
-
+    def test_registration_creates_user_and_redirects_home(self):
         response = self.client.post(
             reverse('recommendations:register'),
             {
@@ -118,51 +57,136 @@ class RegistrationTests(TestCase):
                 'email': 'newuser@example.com',
                 'password1': 'Complexpass123',
                 'password2': 'Complexpass123',
-                f'mood_{mood.id}_categories': [str(cake.id), str(ice.id)],
             },
         )
 
         self.assertRedirects(response, reverse('recommendations:home'))
-        user = User.objects.get(username='newuser')
-        preference = UserMoodFoodPreference.objects.get(user=user, mood=mood)
-        self.assertEqual(set(preference.food_categories.values_list('name', flat=True)), {'蛋糕', '冰品'})
+        self.assertTrue(User.objects.filter(username='newuser').exists())
 
 
-class PreferenceEditTests(TestCase):
+class PreferenceRouteTests(TestCase):
+    def test_preferences_route_is_removed(self):
+        with self.assertRaises(NoReverseMatch):
+            reverse('recommendations:preferences')
+
+
+class FavoriteRestaurantTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='mooduser', password='testpass123')
-        self.mood = Mood.objects.create(name='開心')
-        self.cake = FoodCategory.objects.create(name='蛋糕')
-        self.ice = FoodCategory.objects.create(name='冰品')
-        self.preference = UserMoodFoodPreference.objects.create(user=self.user, mood=self.mood)
-        self.preference.food_categories.set([self.cake])
+        self.other_user = User.objects.create_user(username='otheruser', password='testpass123')
 
-    def test_preferences_requires_login(self):
-        response = self.client.get(reverse('recommendations:preferences'))
+    def test_favorites_requires_login(self):
+        response = self.client.get(reverse('recommendations:favorites'))
 
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse('recommendations:login'), response['Location'])
 
-    def test_preferences_page_shows_existing_selection(self):
+    def test_toggle_favorite_creates_and_removes_snapshot(self):
         self.client.login(username='mooduser', password='testpass123')
+        payload = {
+            'restaurant': {
+                'placeId': 'places-1',
+                'name': '小川拉麵',
+                'address': '台中市西區',
+                'lat': 24.1,
+                'lng': 120.6,
+                'rating': 4.5,
+                'priceLevel': 2,
+                'category': '拉麵',
+                'photoUrl': '/photo/?name=places/abc/photos/def',
+                'navigationUrl': 'https://www.google.com/maps/dir/?api=1&destination=24.1,120.6',
+            },
+        }
 
-        response = self.client.get(reverse('recommendations:preferences'))
+        response = self.client.post(
+            reverse('recommendations:toggle_favorite'),
+            data=json.dumps(payload),
+            content_type='application/json',
+        )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '心情選食物')
-        self.assertContains(response, '蛋糕')
-        self.assertContains(response, 'checked')
+        self.assertTrue(response.json()['isFavorite'])
+        favorite = FavoriteRestaurant.objects.get(user=self.user, place_id='places-1')
+        self.assertEqual(favorite.name, '小川拉麵')
 
-    def test_preferences_post_updates_food_categories(self):
+        response = self.client.post(
+            reverse('recommendations:toggle_favorite'),
+            data=json.dumps({'placeId': 'places-1'}),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()['isFavorite'])
+        self.assertFalse(FavoriteRestaurant.objects.filter(user=self.user, place_id='places-1').exists())
+
+    def test_favorites_page_only_shows_current_user_items(self):
+        FavoriteRestaurant.objects.create(user=self.user, place_id='places-1', name='小川拉麵')
+        FavoriteRestaurant.objects.create(user=self.other_user, place_id='places-2', name='森甜蛋糕')
+        self.client.login(username='mooduser', password='testpass123')
+
+        response = self.client.get(reverse('recommendations:favorites'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '小川拉麵')
+        self.assertNotContains(response, '森甜蛋糕')
+
+    @patch('recommendations.views.llm_client.generate_reply')
+    @patch('recommendations.views.recommend_engine.get_round1_recommendations')
+    def test_recommend_response_marks_existing_favorites(self, mock_recommend, mock_reply):
+        favorite_card = RestaurantCard(
+            place_id='places-1',
+            name='小川拉麵',
+            address='台中市西區',
+            lat=24.1,
+            lng=120.6,
+            price_level=2,
+            rating=4.5,
+            price_matched=True,
+            distance_km=0.8,
+            navigation_url='https://www.google.com/maps/dir/?api=1&destination=24.1,120.6',
+            category='拉麵',
+            reason='',
+            photo_url=None,
+        )
+        normal_card = RestaurantCard(
+            place_id='places-2',
+            name='森甜蛋糕',
+            address='台中市西區',
+            lat=24.2,
+            lng=120.7,
+            price_level=1,
+            rating=4.2,
+            price_matched=True,
+            distance_km=1.2,
+            navigation_url='https://www.google.com/maps/dir/?api=1&destination=24.2,120.7',
+            category='甜點',
+            reason='',
+            photo_url=None,
+        )
+        FavoriteRestaurant.objects.create(user=self.user, place_id='places-1', name='小川拉麵')
+        mock_recommend.return_value = ([favorite_card, normal_card], False, TierQueries('拉麵', None, '餐廳'))
+        mock_reply.return_value = (
+            '今天可以吃點暖心的。',
+            {'places-1': '很適合你。', 'places-2': '也可以試試。'},
+        )
         self.client.login(username='mooduser', password='testpass123')
 
         response = self.client.post(
-            reverse('recommendations:preferences'),
-            {
-                f'mood_{self.mood.id}_categories': [str(self.ice.id)],
-            },
+            reverse('recommendations:recommend'),
+            data=json.dumps({
+                'lat': 24.1,
+                'lng': 120.6,
+                'mood': 'happy',
+                'motivation': 'simple',
+                'priceLevel': 2,
+                'distanceKm': 2,
+                'round': 1,
+                'profile': {},
+            }),
+            content_type='application/json',
         )
 
-        self.assertRedirects(response, reverse('recommendations:home'))
-        self.preference.refresh_from_db()
-        self.assertEqual(set(self.preference.food_categories.values_list('name', flat=True)), {'冰品'})
+        self.assertEqual(response.status_code, 200)
+        restaurants = response.json()['restaurants']
+        self.assertTrue(restaurants[0]['isFavorite'])
+        self.assertFalse(restaurants[1]['isFavorite'])

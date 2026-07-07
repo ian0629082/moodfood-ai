@@ -1,0 +1,104 @@
+{% extends "recommendations/base.html" %}
+
+{% block title %}收藏清單｜用餐選擇小幫手{% endblock %}
+
+{% block content %}
+    <nav class="top-nav" aria-label="使用者選單">
+        <div class="nav-brand">
+            <span>用餐選擇小幫手</span>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'recommendations:home' %}">回首頁</a>
+            <span class="account-name">{{ request.user.username }}</span>
+            <form method="post" action="{% url 'recommendations:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="link-button">登出</button>
+            </form>
+        </div>
+    </nav>
+
+    <form id="favorite-csrf-form" hidden>{% csrf_token %}</form>
+
+    <section class="favorites-page panel">
+        <div class="favorites-heading">
+            <p class="eyebrow">Favorites</p>
+            <h1>收藏清單</h1>
+        </div>
+
+        {% if favorite_restaurants %}
+            <div class="favorite-list">
+                {% for restaurant in favorite_restaurants %}
+                    <article class="favorite-card" data-place-id="{{ restaurant.place_id }}">
+                        {% if restaurant.photo_url %}
+                            <img src="{{ restaurant.photo_url }}" alt="" class="favorite-photo" loading="lazy">
+                        {% else %}
+                            <div class="favorite-photo favorite-photo-empty">沒有商家照片</div>
+                        {% endif %}
+                        <div class="favorite-body">
+                            <div class="favorite-topline">
+                                <h2>{{ restaurant.name }}</h2>
+                                <button type="button"
+                                        class="favorite-remove-btn"
+                                        data-place-id="{{ restaurant.place_id }}"
+                                        aria-label="取消收藏 {{ restaurant.name }}"
+                                        title="取消收藏">♥</button>
+                            </div>
+                            <div class="live-card-meta">
+                                {% if restaurant.category %}
+                                    <span class="live-pill">{{ restaurant.category }}</span>
+                                {% endif %}
+                                <span class="live-pill">{{ restaurant.price_display }}</span>
+                                {% if restaurant.rating %}
+                                    <span class="live-pill">評分 {{ restaurant.rating }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="favorite-address">{{ restaurant.address }}</p>
+                            {% if restaurant.navigation_url %}
+                                <a href="{{ restaurant.navigation_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="live-btn live-btn-nav">開始導航</a>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>還沒有收藏餐廳</h3>
+                <p>回首頁取得推薦後，點餐廳卡片上的愛心即可加入收藏。</p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script>
+        (function () {
+            var csrfToken = document.querySelector('#favorite-csrf-form [name=csrfmiddlewaretoken]').value;
+            var toggleUrl = "{% url 'recommendations:toggle_favorite' %}";
+
+            document.querySelectorAll('.favorite-remove-btn').forEach(function (btn) {
+                btn.addEventListener('click', async function () {
+                    var placeId = btn.getAttribute('data-place-id');
+                    btn.disabled = true;
+                    try {
+                        var response = await fetch(toggleUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                            body: JSON.stringify({ placeId: placeId }),
+                        });
+                        if (!response.ok) return;
+                        var card = btn.closest('.favorite-card');
+                        if (card) card.remove();
+                        if (!document.querySelector('.favorite-card')) {
+                            window.location.reload();
+                        }
+                    } finally {
+                        btn.disabled = false;
+                    }
+                });
+            });
+        })();
+    </script>
+{% endblock %}

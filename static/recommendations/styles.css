@@ -1045,8 +1045,17 @@ button:hover {
     gap: 0.5rem;
 }
 
+.live-card-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
 .live-card-name {
     font-weight: 600;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .live-card-distance {
@@ -1055,10 +1064,44 @@ button:hover {
     white-space: nowrap;
 }
 
+.live-favorite-btn,
+.favorite-remove-btn {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(251, 113, 133, 0.42);
+    background: rgba(15, 23, 42, 0.72);
+    color: #fecdd3;
+    box-shadow: none;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.live-favorite-btn:hover,
+.favorite-remove-btn:hover {
+    transform: scale(1.06);
+    background: rgba(251, 113, 133, 0.16);
+    border-color: rgba(251, 113, 133, 0.8);
+    box-shadow: none;
+}
+
+.live-favorite-btn-active,
+.favorite-remove-btn {
+    background: rgba(251, 113, 133, 0.2);
+    color: var(--rose);
+}
+
 .live-card-meta {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
 .live-pill {
@@ -1113,4 +1156,75 @@ button:hover {
     font-size: 0.85rem;
     color: var(--amber);
     margin: 0;
+}
+
+.favorites-page {
+    width: min(100%, 920px);
+    margin: 0 auto;
+    padding: 28px;
+}
+
+.favorites-heading {
+    margin-bottom: 20px;
+}
+
+.favorite-list {
+    display: grid;
+    gap: 14px;
+}
+
+.favorite-card {
+    display: grid;
+    grid-template-columns: minmax(160px, 0.34fr) minmax(0, 0.66fr);
+    gap: 16px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.72);
+}
+
+.favorite-photo {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--field);
+}
+
+.favorite-photo-empty {
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.favorite-body {
+    display: grid;
+    align-content: start;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.favorite-topline {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.favorite-topline h2 {
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+}
+
+.favorite-address {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+    .favorite-card {
+        grid-template-columns: 1fr;
+    }
 }

@@ -7,7 +7,7 @@ Django + SQLite 專案，目前只做「心情選餐廳」主線。流程圖右�
 已開放開發：
 
 - 心情選餐廳（首頁 `/`）：定位 → 心情/動機/價位/距離 → 透過 Google Places API (New) 抓即時餐廳資料，並由 OpenAI 生成推薦文案（3 間餐廳），支援未選中時的次輪放寬推薦
-- 會員使用者相關功能，如:登入、註冊、編輯心情食物偏好、重設密碼
+- 會員使用者相關功能，如：登入、註冊
 
 暫時不做：
 
@@ -22,7 +22,7 @@ Places API 使用範圍（2026-07-07 團隊已同意解除原本的全面禁用�
 - 仍然**不可**新增 Routes API、Geocoding API 或其他付費地圖/定位 API
 - 餐廳導航連結用 `https://www.google.com/maps/dir/...` 純組字串產生，不呼叫任何地圖 API
 
-舊版「手動填 `latitude`/`longitude` + 卡片內嵌地圖」的做法（`Restaurant` model、`taichung_restaurants_80_full.json`）已**保留但不再被首頁使用**，之後如有其他用途再另行討論。
+舊版「手動填 `latitude`/`longitude` + 卡片內嵌地圖」的做法已移除；首頁不再使用本機 `Restaurant`、`FoodCategory`、`Mood` 或 `UserMoodFoodPreference` 資料表。
 
 ## 技術規格
 
@@ -49,7 +49,7 @@ cp .env.example .env
 
 可依據需求在 `.env` 中修改 `SECRET_KEY`、`DEBUG` 與 `ALLOWED_HOSTS` 等設定。
 
-心情選餐廳的即時推薦功能需要另外在 `.env` 填入 `GOOGLE_PLACES_API_KEY`、`OPENAI_API_KEY`（跟組員要或自己申請）。沒有填的話，`/` 首頁的推薦功能會回傳錯誤訊息，但不影響登入/註冊/preferences 等其他既有功能。
+心情選餐廳的即時推薦功能需要另外在 `.env` 填入 `GOOGLE_PLACES_API_KEY`、`OPENAI_API_KEY`（跟組員要或自己申請）。沒有填的話，`/` 首頁的推薦功能會回傳錯誤訊息，但不影響登入/註冊等其他既有功能。
 
 ## SQLite 本機資料庫說明
 
@@ -59,7 +59,6 @@ cp .env.example .env
 
 ```bash
 python manage.py migrate
-python manage.py seed_restaurants
 ```
 
 之後如果 pull 下來發現有人新增或修改 migration，也要再跑：
@@ -73,13 +72,7 @@ python manage.py migrate
 - 哪些 migration 檔案有變
 - 影響哪些 model 或資料表
 - pull 後是否需要執行 `python manage.py migrate`
-- 是否需要重新執行 seed 指令或清掉本機測試資料
-
-如果想補回本機測試用的餐廳範例資料，再跑：
-
-```bash
-python manage.py seed_restaurants
-```
+- 是否需要清掉本機測試資料
 
 注意：
 
@@ -97,7 +90,6 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 python manage.py migrate
-python manage.py seed_restaurants
 python manage.py runserver
 ```
 
@@ -115,7 +107,6 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
 python manage.py migrate
-python manage.py seed_restaurants
 python manage.py runserver
 ```
 
@@ -144,12 +135,6 @@ python -m pip install -r requirements.txt
 
 ```bash
 python manage.py migrate
-```
-
-如果本機需要重新補範例餐廳：
-
-```bash
-python manage.py seed_restaurants
 ```
 
 最後再跑：
@@ -252,7 +237,7 @@ git push origin feature/your-feature-name
 - 不可無原因改別人的檔案或做大型重構。
 - UI 先維持目前的單頁工作台風格，不新增 landing page。
 - 新增 URL 時必須同步更新 README 的 "目前擁有的路由" 清單，讓組員知道新的頁面或 API 路徑。
-- 新 model 要有 migration，且需要有seed，並在通知整合者時說明。
+- 新 model 要有 migration；若需要初始資料，需另外提供 seed 或資料建立方式，並在通知整合者時說明。
 - 新增、修改或刪除 migration 後，必須通知所有組員，讓大家 pull 後執行 `python manage.py migrate`。
 - 新套件要更新 `requirements.txt`，並說明為什麼需要。
 - 修改行為後至少跑 `python manage.py check`。
@@ -270,8 +255,9 @@ git push origin feature/your-feature-name
 - `/recommend/`：即時推薦 API（POST），處理首輪與「換一批」（需登入）
 - `/recommend/widen/`：保底不足時的「放寬搜尋」補足 API（POST，需登入）
 - `/photo/`：Google Places 商家照片代理（GET，需登入，金鑰不落前端）
-- `/register/`：使用者註冊，並設定各心情對應的偏好食物分類
-- `/preferences/`：使用者編輯心情對應的偏好食物分類（需登入）
+- `/favorites/`：使用者收藏餐廳清單（需登入）
+- `/favorites/toggle/`：收藏/取消收藏餐廳 API（POST，需登入）
+- `/register/`：使用者註冊
 - `/login/`：使用者登入
 - `/logout/`：使用者登出（POST）
 - `/admin/`：Django Admin 後台
@@ -296,16 +282,13 @@ git push origin feature/your-feature-name
 
 ## 資料規則
 
-目前只允許餐廳推薦主線資料：
+目前餐廳推薦主線資料規則：
 
-- `Restaurant`（**保留但目前首頁不使用**，即時推薦改由 Google Places API 即時查詢，不查本機資料庫）
-- `FoodCategory`
-- `Mood`
-- `UserMoodFoodPreference`
-- 餐廳 seed 來源為專案根目錄 `taichung_restaurants_80_full.json`，`seed_restaurants.py` 保留不動，供之後其他用途決定
-- `FoodCategory.name` 由 `taichung_restaurants_80_full.json` 的 `keywords` 建立，例如「冰」、「台式」、「咖哩」
-- 心情只存於 `Mood` 與 `UserMoodFoodPreference`，餐廳資料表不建立心情欄位
-- 即時推薦功能本身**沒有**新增資料表，Profile/History 只存在瀏覽器頁面載入期間的 JS 記憶體，不落地、不需要 migration
+- 餐廳資料一律由 Google Places API 即時查詢，不從本機資料表讀取。
+- `Restaurant`、`FoodCategory`、`Mood`、`UserMoodFoodPreference` 已移除。
+- 會員註冊不再設定「心情對應食物分類」，也不建立食物分類綁餐廳資料。
+- `FavoriteRestaurant` 只保存使用者收藏的 Google Place snapshot，以 `user + place_id` 判斷是否已收藏。
+- Profile/History 只存在瀏覽器頁面載入期間的 JS 記憶體，不落地。
 
 暫不建立：
 

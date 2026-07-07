@@ -7,9 +7,9 @@
     <section class="panel register-panel">
         <p class="eyebrow">Mood Dining</p>
         <h1>建立帳號</h1>
-        <p class="summary">註冊時先設定每種心情想吃的食物類型，之後推薦會用這份偏好查餐廳。</p>
+        <p class="summary">建立帳號後即可使用心情、動機、價位與距離取得即時餐廳推薦。</p>
 
-        {% if form.errors or preference_errors %}
+        {% if form.errors %}
             <div class="form-errors">
                 {% for field in form %}
                     {% for error in field.errors %}
@@ -17,9 +17,6 @@
                     {% endfor %}
                 {% endfor %}
                 {% for error in form.non_field_errors %}
-                    <p>{{ error }}</p>
-                {% endfor %}
-                {% for error in preference_errors %}
                     <p>{{ error }}</p>
                 {% endfor %}
             </div>
@@ -45,29 +42,6 @@
                     {{ form.password2 }}
                 </label>
             </div>
-
-            {% if preference_rows %}
-                <div class="preference-grid">
-                    {% for row in preference_rows %}
-                        <fieldset class="preference-group">
-                            <legend>{{ row.mood.name }}</legend>
-                            <div class="checkbox-grid">
-                                {% for item in row.categories %}
-                                    <label class="checkbox-option">
-                                        <input type="checkbox" name="mood_{{ row.mood.id }}_categories" value="{{ item.category.id }}"{% if item.checked %} checked{% endif %}>
-                                        <span>{{ item.category.name }}</span>
-                                    </label>
-                                {% endfor %}
-                            </div>
-                        </fieldset>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="empty-state">
-                    <h3>尚未建立心情或食物分類</h3>
-                    <p>請先執行 seed 指令建立基本資料，再回來註冊。</p>
-                </div>
-            {% endif %}
 
             <button type="submit">註冊並開始推薦</button>
         </form>

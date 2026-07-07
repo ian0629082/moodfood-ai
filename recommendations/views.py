@@ -4,161 +4,43 @@ import re
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
 from .forms import PreferenceRegistrationForm
-from .models import FoodCategory, Mood, UserMoodFoodPreference
+from .models import FavoriteRestaurant
 from .services import llm_client, places_client, recommend_engine
 from .services.dictionary import MOOD_LABELS, MOTIVATION_LABELS
 from .services.types import Profile, TierQueries
 
 DEFAULT_REASON = '這間餐廳也符合你目前設定的條件，值得一試。'
 PHOTO_NAME_PATTERN = re.compile(r'^places/[^/]+/photos/[^/]+$')
-
-
-def _selected_category_ids_by_mood(post_data, moods):
-    selected_category_ids_by_mood = {}
-    for mood in moods:
-        field_name = f'mood_{mood.id}_categories'
-        selected_category_ids_by_mood[mood.id] = post_data.getlist(field_name)
-    return selected_category_ids_by_mood
-
-
-def _existing_category_ids_by_mood(user):
-    preferences = (
-        UserMoodFoodPreference.objects.filter(user=user)
-        .prefetch_related('food_categories')
-        .select_related('mood')
-    )
-    return {
-        preference.mood_id: [
-            str(category_id)
-            for category_id in preference.food_categories.values_list('id', flat=True)
-        ]
-        for preference in preferences
-    }
-
-
-def _validate_preference_selection(moods, food_categories, selected_category_ids_by_mood):
-    if not moods or not food_categories:
-        return ['請先執行 seed 指令建立心情與食物分類。']
-
-    errors = []
-    for mood in moods:
-        if not selected_category_ids_by_mood.get(mood.id):
-            errors.append(f'請為「{mood.name}」至少選擇一種食物。')
-    return errors
-
-
-def _preference_rows(moods, food_categories, selected_category_ids_by_mood):
-    rows = []
-    for mood in moods:
-        selected_ids = set(selected_category_ids_by_mood.get(mood.id, []))
-        rows.append(
-            {
-                'mood': mood,
-                'categories': [
-                    {
-                        'category': category,
-                        'checked': str(category.id) in selected_ids,
-                    }
-                    for category in food_categories
-                ],
-            }
-        )
-    return rows
-
-
-def _save_preferences(user, moods, selected_category_ids_by_mood):
-    for mood in moods:
-        preference, _ = UserMoodFoodPreference.objects.get_or_create(user=user, mood=mood)
-        preference.food_categories.set(selected_category_ids_by_mood.get(mood.id, []))
+MAX_FAVORITE_TEXT_LENGTH = 1000
 
 
 def register(request):
-    moods = list(Mood.objects.filter(is_active=True))
-    food_categories = list(FoodCategory.objects.all())
-    preference_errors = []
-    selected_category_ids_by_mood = {}
-
     if request.method == 'POST':
         form = PreferenceRegistrationForm(request.POST)
-        selected_category_ids_by_mood = _selected_category_ids_by_mood(request.POST, moods)
         if form.is_valid():
-            preference_errors = _validate_preference_selection(
-                moods,
-                food_categories,
-                selected_category_ids_by_mood,
-            )
-
-            if not preference_errors:
-                try:
-                    with transaction.atomic():
-                        user = form.save()
-                        _save_preferences(user, moods, selected_category_ids_by_mood)
-                except IntegrityError as error:
-                    if 'username' not in str(error):
-                        raise
-                    form.add_error('username', '這個帳號已經被使用，請換一個帳號。')
-                else:
-                    login(request, user)
-                    messages.success(request, '註冊完成，已建立你的心情食物偏好。')
-                    return redirect('recommendations:home')
+            try:
+                user = form.save()
+            except IntegrityError as error:
+                if 'username' not in str(error):
+                    raise
+                form.add_error('username', '這個帳號已經被使用，請換一個帳號。')
+            else:
+                login(request, user)
+                messages.success(request, '註冊完成，可以開始使用心情選餐廳。')
+                return redirect('recommendations:home')
     else:
         form = PreferenceRegistrationForm()
 
     return render(
         request,
         'recommendations/register.html',
-        {
-            'form': form,
-            'moods': moods,
-            'food_categories': food_categories,
-            'preference_rows': _preference_rows(
-                moods,
-                food_categories,
-                selected_category_ids_by_mood,
-            ),
-            'preference_errors': preference_errors,
-        },
-    )
-
-
-@login_required(login_url='recommendations:login')
-def edit_preferences(request):
-    moods = list(Mood.objects.filter(is_active=True))
-    food_categories = list(FoodCategory.objects.all())
-    preference_errors = []
-    selected_category_ids_by_mood = _existing_category_ids_by_mood(request.user)
-
-    if request.method == 'POST':
-        selected_category_ids_by_mood = _selected_category_ids_by_mood(request.POST, moods)
-        preference_errors = _validate_preference_selection(
-            moods,
-            food_categories,
-            selected_category_ids_by_mood,
-        )
-        if not preference_errors:
-            with transaction.atomic():
-                _save_preferences(request.user, moods, selected_category_ids_by_mood)
-            messages.success(request, '心情選食物已更新。')
-            return redirect('recommendations:home')
-
-    return render(
-        request,
-        'recommendations/preferences.html',
-        {
-            'moods': moods,
-            'food_categories': food_categories,
-            'preference_rows': _preference_rows(
-                moods,
-                food_categories,
-                selected_category_ids_by_mood,
-            ),
-            'preference_errors': preference_errors,
-        },
+        {'form': form},
     )
 
 
@@ -167,13 +49,105 @@ def home(request):
     return render(request, 'recommendations/home.html')
 
 
-def _restaurants_with_reasons(restaurants, mood_label, motivation_label):
+@login_required(login_url='recommendations:login')
+def favorites(request):
+    favorite_restaurants = FavoriteRestaurant.objects.filter(user=request.user)
+    return render(
+        request,
+        'recommendations/favorites.html',
+        {'favorite_restaurants': favorite_restaurants},
+    )
+
+
+def _favorite_place_ids(user, restaurants):
+    place_ids = [restaurant.place_id for restaurant in restaurants]
+    if not place_ids:
+        return set()
+    return set(
+        FavoriteRestaurant.objects.filter(user=user, place_id__in=place_ids).values_list('place_id', flat=True)
+    )
+
+
+def _restaurants_with_reasons(user, restaurants, mood_label, motivation_label):
     opening, reasons = llm_client.generate_reply(mood_label, motivation_label, restaurants)
+    favorite_place_ids = _favorite_place_ids(user, restaurants)
     payload = []
     for restaurant in restaurants:
         restaurant.reason = reasons.get(restaurant.place_id, DEFAULT_REASON)
-        payload.append(restaurant.to_dict())
+        card = restaurant.to_dict()
+        card['isFavorite'] = restaurant.place_id in favorite_place_ids
+        payload.append(card)
     return opening, payload
+
+
+def _request_json(request):
+    try:
+        return json.loads(request.body)
+    except (json.JSONDecodeError, TypeError):
+        return None
+
+
+def _text(value, max_length=MAX_FAVORITE_TEXT_LENGTH):
+    if value is None:
+        return ''
+    return str(value).strip()[:max_length]
+
+
+def _float_or_none(value):
+    if value in (None, ''):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _int_or_none(value):
+    if value in (None, ''):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _favorite_defaults(data):
+    return {
+        'name': _text(data.get('name'), 255),
+        'address': _text(data.get('address'), 500),
+        'lat': _float_or_none(data.get('lat')),
+        'lng': _float_or_none(data.get('lng')),
+        'rating': _float_or_none(data.get('rating')),
+        'price_level': _int_or_none(data.get('priceLevel')),
+        'category': _text(data.get('category'), 255),
+        'photo_url': _text(data.get('photoUrl')),
+        'navigation_url': _text(data.get('navigationUrl')),
+    }
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def toggle_favorite_api(request):
+    body = _request_json(request)
+    if not isinstance(body, dict):
+        return JsonResponse({'error': '無效的請求內容'}, status=400)
+
+    restaurant = body.get('restaurant') if isinstance(body.get('restaurant'), dict) else body
+    place_id = _text(restaurant.get('placeId') or restaurant.get('place_id'), 255)
+    if not place_id:
+        return JsonResponse({'error': '缺少餐廳 placeId'}, status=400)
+
+    existing = FavoriteRestaurant.objects.filter(user=request.user, place_id=place_id).first()
+    if existing:
+        existing.delete()
+        return JsonResponse({'placeId': place_id, 'isFavorite': False})
+
+    defaults = _favorite_defaults(restaurant)
+    if not defaults['name']:
+        return JsonResponse({'error': '缺少餐廳名稱'}, status=400)
+
+    favorite = FavoriteRestaurant.objects.create(user=request.user, place_id=place_id, **defaults)
+    return JsonResponse({'placeId': place_id, 'isFavorite': True, 'restaurant': favorite.to_card_dict()})
 
 
 @login_required(login_url='recommendations:login')
@@ -206,7 +180,9 @@ def recommend_api(request):
             restaurants, rescued, resolved_queries = recommend_engine.get_round1_recommendations(
                 mood, motivation, profile, lat, lng, distance_km, price_level,
             )
-            opening, restaurants_payload = _restaurants_with_reasons(restaurants, mood_label, motivation_label)
+            opening, restaurants_payload = _restaurants_with_reasons(
+                request.user, restaurants, mood_label, motivation_label
+            )
 
             if rescued and not restaurants:
                 opening = '這一輪沒有找到完全符合條件的餐廳，別擔心，我們一起想想別的辦法。'
@@ -223,7 +199,9 @@ def recommend_api(request):
         restaurants, relaxed, resolved_queries = recommend_engine.get_round2_recommendations(
             mood, motivation, profile, lat, lng, distance_km, price_level, exclude_place_ids, tier_queries,
         )
-        opening, restaurants_payload = _restaurants_with_reasons(restaurants, mood_label, motivation_label)
+        opening, restaurants_payload = _restaurants_with_reasons(
+            request.user, restaurants, mood_label, motivation_label
+        )
 
         return JsonResponse({
             'round': 2,
@@ -267,7 +245,7 @@ def recommend_widen_api(request):
             profile, lat, lng, distance_km, price_level, exclude_place_ids, tier_queries, needed,
         )
         _opening, restaurants_payload = _restaurants_with_reasons(
-            restaurants, MOOD_LABELS[mood], MOTIVATION_LABELS[motivation]
+            request.user, restaurants, MOOD_LABELS[mood], MOTIVATION_LABELS[motivation]
         )
         return JsonResponse({'restaurants': restaurants_payload})
     except Exception as error:  # noqa: BLE001 - external API boundary, mirrors source project's catch-all
