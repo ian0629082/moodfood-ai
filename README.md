@@ -260,6 +260,10 @@ git push origin feature/your-feature-name
 - `/register/`：使用者註冊
 - `/login/`：使用者登入
 - `/logout/`：使用者登出（POST）
+- `/password-reset/`：輸入 Email 申請密碼重設驗證碼
+- `/password-reset/verify/`：輸入 Email 收到的 6 位數驗證碼
+- `/password-reset/confirm/`：驗證成功後設定新密碼
+- `/password-reset/done/`：密碼重設完成，提供返回登入頁連結
 - `/admin/`：Django Admin 後台
 
 新增路由前要先確認：
@@ -279,6 +283,35 @@ git push origin feature/your-feature-name
 ```
 
 如果功能分支新增了路由，完成後通知整合者時也要說明新增了哪些 URL。
+
+## 密碼重設與 Email 設定
+
+密碼重設流程共有四步：
+
+```text
+忘記密碼 → 輸入 Email → 輸入 6 位數驗證碼 → 設定新密碼 → 返回登入
+```
+
+本機開發預設使用 Django console email backend，驗證碼會顯示在開發 server 的終端機輸出中，不會真的寄到外部信箱。
+
+如果要改用 SMTP，請使用環境變數設定：
+
+```text
+EMAIL_BACKEND
+DEFAULT_FROM_EMAIL
+EMAIL_HOST
+EMAIL_PORT
+EMAIL_HOST_USER
+EMAIL_HOST_PASSWORD
+EMAIL_USE_TLS
+```
+
+注意：
+
+- 不要把 Email 密碼、Gmail App Password、SMTP token 或任何寄信憑證提交到 Git。
+- 不要把 `.env` 加進 Git。
+- 此功能新增 `recommendations/migrations/0004_passwordresetcode.py`，pull 後需要執行 `python manage.py migrate`。
+- 修改後至少執行 `python manage.py check` 與 `python manage.py test recommendations`。
 
 ## 資料規則
 

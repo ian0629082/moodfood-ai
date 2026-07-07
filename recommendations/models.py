@@ -1,5 +1,7 @@
 from django.conf import settings
+from django.contrib.auth.hashers import check_password
 from django.db import models
+from django.utils import timezone
 
 
 class FavoriteRestaurant(models.Model):
@@ -53,3 +55,41 @@ class FavoriteRestaurant(models.Model):
             'navigationUrl': self.navigation_url,
             'isFavorite': True,
         }
+
+
+class PasswordResetCode(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='password_reset_codes',
+        verbose_name='使用者',
+    )
+    code_hash = models.CharField('驗證碼雜湊', max_length=128)
+    created_at = models.DateTimeField('建立時間', auto_now_add=True)
+    expires_at = models.DateTimeField('到期時間')
+    used_at = models.DateTimeField('使用時間', null=True, blank=True)
+    attempt_count = models.PositiveSmallIntegerField('錯誤次數', default=0)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['user', 'used_at', 'expires_at']),
+        ]
+        verbose_name = '密碼重設驗證碼'
+        verbose_name_plural = '密碼重設驗證碼'
+
+    def __str__(self):
+        return f'{self.user} password reset code'
+
+    def is_expired(self):
+        return timezone.now() >= self.expires_at
+
+    def is_usable(self, max_attempts=5):
+        return self.used_at is None and not self.is_expired() and self.attempt_count < max_attempts
+
+    def matches(self, code):
+        return check_password(code, self.code_hash)
+
+    def mark_used(self):
+        self.used_at = timezone.now()
+        self.save(update_fields=['used_at'])

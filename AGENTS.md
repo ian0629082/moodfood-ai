@@ -229,6 +229,10 @@ git push origin feature/your-feature-name
 - `/register/`：使用者註冊
 - `/login/`：使用者登入
 - `/logout/`：使用者登出（POST）
+- `/password-reset/`：輸入 Email 申請密碼重設驗證碼
+- `/password-reset/verify/`：輸入 Email 收到的 6 位數驗證碼
+- `/password-reset/confirm/`：驗證成功後設定新密碼
+- `/password-reset/done/`：密碼重設完成，提供返回登入頁連結
 - `/admin/`：Django Admin 後台
 
 新增路由前要先確認：

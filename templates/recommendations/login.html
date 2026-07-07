@@ -25,6 +25,9 @@
                 密碼
                 {{ form.password }}
             </label>
+            <p class="auth-switch">
+                <a href="{% url 'recommendations:password_reset_request' %}">忘記密碼？</a>
+            </p>
             <button type="submit">登入</button>
         </form>
 

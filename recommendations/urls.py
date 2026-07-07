@@ -13,6 +13,10 @@ urlpatterns = [
     path('recommend/', views.recommend_api, name='recommend'),
     path('recommend/widen/', views.recommend_widen_api, name='recommend_widen'),
     path('photo/', views.photo_proxy, name='photo'),
+    path('password-reset/', views.password_reset_request, name='password_reset_request'),
+    path('password-reset/verify/', views.password_reset_verify, name='password_reset_verify'),
+    path('password-reset/confirm/', views.password_reset_confirm, name='password_reset_confirm'),
+    path('password-reset/done/', views.password_reset_done, name='password_reset_done'),
     path(
         'login/',
         auth_views.LoginView.as_view(
