@@ -700,3 +700,417 @@ button:hover {
         align-items: start;
     }
 }
+
+/* ==========================================================================
+   Live recommend (Places API + LLM) — 移植自 restaurent Decision Paralysis
+   ========================================================================== */
+
+.live-app {
+    position: relative;
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.live-error {
+    background: rgba(251, 113, 133, 0.12);
+    border: 1px solid rgba(251, 113, 133, 0.35);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+}
+
+.live-step {
+    position: relative;
+}
+
+.live-step-home {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 572 / 1024;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+.live-hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.live-home-actions {
+    position: absolute;
+    left: 1rem;
+    bottom: 1.5rem;
+    width: 12rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.live-location-status {
+    font-size: 0.85rem;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    text-align: center;
+    margin: 0;
+}
+
+.live-location-error {
+    font-size: 0.75rem;
+    color: #fff;
+    background: rgba(225, 29, 72, 0.9);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    margin: 0;
+}
+
+.live-card-bg {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.live-card-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+.live-form-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 1.5rem;
+}
+
+.live-form-card h1 {
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.live-form-row {
+    display: flex;
+    gap: 1rem;
+}
+
+.live-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.live-field input,
+.live-field select {
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    color: var(--ink);
+}
+
+.live-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.live-toggle-grid {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.live-toggle-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.live-toggle-grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.live-toggle-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.live-toggle {
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--field);
+    color: var(--ink);
+    padding: 0.55rem 0.6rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.live-toggle-flex {
+    flex: 1;
+}
+
+.live-toggle-selected {
+    background: var(--teal);
+    border-color: var(--teal-strong);
+    color: #04211c;
+    font-weight: 600;
+}
+
+.live-warning-text {
+    font-size: 0.75rem;
+    color: var(--rose);
+    margin: 0;
+}
+
+.live-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 50;
+}
+
+.live-modal {
+    background: var(--panel-strong);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    padding: 1.5rem;
+    max-width: 24rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.live-loading-text {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.75rem;
+}
+
+.live-btn {
+    display: block;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    padding: 0.7rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.live-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.live-btn-dark {
+    background: var(--teal);
+    border-color: var(--teal-strong);
+    color: #04211c;
+}
+
+.live-btn-light {
+    background: var(--field);
+    color: var(--ink);
+}
+
+.live-btn-nav {
+    background: #16a34a;
+    border-color: #15803d;
+    color: #fff;
+}
+
+.live-btn-select {
+    background: var(--field);
+    color: var(--ink);
+}
+
+.live-flex {
+    flex: 1;
+}
+
+.live-link-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    text-decoration: underline;
+    font-size: 0.85rem;
+    cursor: pointer;
+    align-self: flex-start;
+}
+
+.live-result-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.live-round2-section {
+    border-top: 1px solid var(--line);
+    padding-top: 1.5rem;
+    margin-top: 0.5rem;
+}
+
+.live-section-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0;
+}
+
+.live-opening {
+    font-style: italic;
+    font-family: Georgia, "Noto Serif TC", serif;
+    letter-spacing: 0.02em;
+    font-size: 1.05rem;
+    color: var(--rose);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.live-relaxed-note {
+    font-size: 0.75rem;
+    color: var(--amber);
+    margin: 0;
+}
+
+.live-restaurant-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.live-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.live-card-photo {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+}
+
+.live-card-photo-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    background: var(--field);
+}
+
+.live-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+}
+
+.live-card-topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 0.5rem;
+}
+
+.live-card-name {
+    font-weight: 600;
+}
+
+.live-card-distance {
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.live-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.live-pill {
+    background: var(--field);
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+}
+
+.live-card-address {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.live-card-reason {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.live-card-reason span {
+    font-weight: 600;
+}
+
+.live-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: center;
+}
+
+.live-sorry-img {
+    width: 10rem;
+    height: 10rem;
+    object-fit: cover;
+    border-radius: 999px;
+}
+
+.live-rescue-prompt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 14px;
+    padding: 1rem;
+}
+
+.live-rescue-prompt p {
+    font-size: 0.85rem;
+    color: var(--amber);
+    margin: 0;
+}

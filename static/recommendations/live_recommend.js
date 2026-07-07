@@ -1,0 +1,492 @@
+(function () {
+    'use strict';
+
+    var scriptEl = document.currentScript;
+    var RECOMMEND_URL = scriptEl.getAttribute('data-recommend-url');
+    var RECOMMEND_WIDEN_URL = scriptEl.getAttribute('data-recommend-widen-url');
+    var SORRY_IMG_URL = document.getElementById('live-app').getAttribute('data-sorry-img');
+    var CSRF_TOKEN = document.querySelector('#live-csrf-form [name=csrfmiddlewaretoken]').value;
+
+    var DEFAULT_PROFILE = {
+        age: null,
+        gender: null,
+        healthGoal: 'none',
+        dietaryRestrictions: [],
+        spicyLevel: 1,
+        excludedPlaceIds: [],
+    };
+
+    var state = {
+        location: null,
+        profile: null,
+        history: [],
+        queryInput: null,
+        round1: null,
+        round2: null,
+        selectedPlaceId: null,
+    };
+
+    var profileDraft = null;
+    var returningDraft = { avoidPrevious: false, satisfaction: null };
+    var queryDraft = { mood: null, motivation: null, priceLevel: 2, distanceKm: 2 };
+    var homeLocation = null;
+
+    function el(id) {
+        return document.getElementById(id);
+    }
+
+    function escapeHtml(value) {
+        var div = document.createElement('div');
+        div.textContent = value === null || value === undefined ? '' : String(value);
+        return div.innerHTML;
+    }
+
+    function showStep(name) {
+        document.querySelectorAll('.live-step').forEach(function (section) {
+            section.hidden = true;
+        });
+        el('live-step-' + name).hidden = false;
+    }
+
+    function showError(message) {
+        var errorEl = el('live-error');
+        if (!message) {
+            errorEl.hidden = true;
+            errorEl.textContent = '';
+            return;
+        }
+        errorEl.hidden = false;
+        errorEl.textContent = message;
+    }
+
+    function jsonHeaders() {
+        return { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN };
+    }
+
+    async function parseJsonResponse(response) {
+        var data = await response.json().catch(function () {
+            return {};
+        });
+        if (!response.ok) {
+            throw new Error(data.error || '推薦服務發生錯誤');
+        }
+        return data;
+    }
+
+    function setupSingleSelect(groupId, onChange) {
+        var buttons = el(groupId).querySelectorAll('.live-toggle');
+        buttons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                buttons.forEach(function (b) {
+                    b.classList.remove('live-toggle-selected');
+                });
+                btn.classList.add('live-toggle-selected');
+                onChange(btn.getAttribute('data-value'));
+            });
+        });
+    }
+
+    function setupMultiSelect(groupId, onToggle) {
+        var buttons = el(groupId).querySelectorAll('.live-toggle');
+        buttons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var selected = btn.classList.toggle('live-toggle-selected');
+                onToggle(btn.getAttribute('data-value'), selected);
+            });
+        });
+    }
+
+    // ---- Home step ----
+
+    el('live-locate-btn').addEventListener('click', function () {
+        var btn = this;
+        var errorEl = el('live-location-error');
+        errorEl.hidden = true;
+
+        if (!navigator.geolocation) {
+            errorEl.hidden = false;
+            errorEl.textContent = '這個瀏覽器不支援定位功能，無法使用本服務。';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '定位中...';
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                homeLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                btn.hidden = true;
+                el('live-location-status').hidden = false;
+                el('live-start-btn').disabled = false;
+            },
+            function () {
+                btn.disabled = false;
+                btn.textContent = '取得目前位置';
+                errorEl.hidden = false;
+                errorEl.textContent = '無法取得你的位置授權，這個功能需要定位權限才能使用。';
+            }
+        );
+    });
+
+    el('live-start-btn').addEventListener('click', function () {
+        if (!homeLocation) return;
+        state.location = homeLocation;
+        if (!state.profile) {
+            showStep('profile');
+        } else if (state.history.length > 0) {
+            enterReturningStep();
+        } else {
+            showStep('query');
+        }
+    });
+
+    // ---- Profile-setup step ----
+
+    function resetProfileDraft() {
+        profileDraft = JSON.parse(JSON.stringify(DEFAULT_PROFILE));
+    }
+    resetProfileDraft();
+
+    el('live-profile-age').addEventListener('input', function (e) {
+        profileDraft.age = e.target.value ? Number(e.target.value) : null;
+    });
+    el('live-profile-gender').addEventListener('change', function (e) {
+        profileDraft.gender = e.target.value || null;
+    });
+    setupSingleSelect('live-health-goal-group', function (value) {
+        profileDraft.healthGoal = value;
+    });
+    setupSingleSelect('live-spicy-group', function (value) {
+        profileDraft.spicyLevel = Number(value);
+    });
+    setupMultiSelect('live-dietary-group', function (value, selected) {
+        if (selected) {
+            profileDraft.dietaryRestrictions.push(value);
+            if (value === 'seafood_allergy' || value === 'nut_allergy') {
+                el('live-allergy-modal').hidden = false;
+            }
+        } else {
+            profileDraft.dietaryRestrictions = profileDraft.dietaryRestrictions.filter(function (v) {
+                return v !== value;
+            });
+        }
+        var hasAllergy = profileDraft.dietaryRestrictions.indexOf('seafood_allergy') >= 0 ||
+            profileDraft.dietaryRestrictions.indexOf('nut_allergy') >= 0;
+        el('live-allergy-warning').hidden = !hasAllergy;
+    });
+    el('live-allergy-modal-ok').addEventListener('click', function () {
+        el('live-allergy-modal').hidden = true;
+    });
+
+    el('live-profile-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.profile = profileDraft;
+        if (state.history.length > 0) {
+            enterReturningStep();
+        } else {
+            showStep('query');
+        }
+    });
+
+    // ---- Returning-prompt step ----
+
+    setupSingleSelect('live-satisfaction-buttons', function (value) {
+        returningDraft.satisfaction = value === 'true';
+    });
+    setupSingleSelect('live-avoid-buttons', function (value) {
+        returningDraft.avoidPrevious = value === 'true';
+    });
+
+    function enterReturningStep() {
+        var last = state.history[state.history.length - 1];
+        returningDraft = { avoidPrevious: false, satisfaction: null };
+
+        el('live-satisfaction-group').hidden = !last.selected;
+        el('live-satisfaction-buttons').querySelectorAll('.live-toggle').forEach(function (b) {
+            b.classList.remove('live-toggle-selected');
+        });
+        el('live-avoid-buttons').querySelectorAll('.live-toggle').forEach(function (b) {
+            b.classList.remove('live-toggle-selected');
+        });
+        el('live-avoid-buttons').querySelector('[data-value="false"]').classList.add('live-toggle-selected');
+
+        showStep('returning');
+    }
+
+    el('live-returning-continue').addEventListener('click', function () {
+        var last = state.history[state.history.length - 1];
+        if (returningDraft.satisfaction !== null) {
+            last.satisfaction = returningDraft.satisfaction;
+        }
+        if (returningDraft.avoidPrevious && state.profile) {
+            var merged = state.profile.excludedPlaceIds.slice();
+            last.recommended.forEach(function (placeId) {
+                if (merged.indexOf(placeId) === -1) merged.push(placeId);
+            });
+            state.profile.excludedPlaceIds = merged;
+        }
+        showStep('query');
+    });
+
+    // ---- Query step ----
+
+    function updateQuerySubmitEnabled() {
+        el('live-query-submit').disabled = !(queryDraft.mood && queryDraft.motivation);
+    }
+    setupSingleSelect('live-mood-group', function (value) {
+        queryDraft.mood = value;
+        updateQuerySubmitEnabled();
+    });
+    setupSingleSelect('live-motivation-group', function (value) {
+        queryDraft.motivation = value;
+        updateQuerySubmitEnabled();
+    });
+    setupSingleSelect('live-price-group', function (value) {
+        queryDraft.priceLevel = Number(value);
+    });
+    el('live-distance-range').addEventListener('input', function (e) {
+        queryDraft.distanceKm = Number(e.target.value);
+        el('live-distance-label').textContent = '距離：' + queryDraft.distanceKm + ' 公里';
+    });
+
+    async function callRecommend(round, excludePlaceIds, tierQueries) {
+        var response = await fetch(RECOMMEND_URL, {
+            method: 'POST',
+            headers: jsonHeaders(),
+            body: JSON.stringify({
+                lat: state.queryInput.lat,
+                lng: state.queryInput.lng,
+                distanceKm: state.queryInput.distanceKm,
+                mood: state.queryInput.mood,
+                motivation: state.queryInput.motivation,
+                priceLevel: state.queryInput.priceLevel,
+                profile: state.profile,
+                round: round,
+                excludePlaceIds: excludePlaceIds,
+                tierQueries: tierQueries,
+            }),
+        });
+        return parseJsonResponse(response);
+    }
+
+    el('live-query-submit').addEventListener('click', async function () {
+        var btn = this;
+        showError(null);
+        btn.disabled = true;
+        el('live-loading-results').hidden = false;
+
+        state.queryInput = {
+            mood: queryDraft.mood,
+            motivation: queryDraft.motivation,
+            priceLevel: queryDraft.priceLevel,
+            distanceKm: queryDraft.distanceKm,
+            lat: state.location.lat,
+            lng: state.location.lng,
+        };
+        state.round1 = null;
+        state.round2 = null;
+        state.selectedPlaceId = null;
+
+        try {
+            var result = await callRecommend(1, []);
+            state.round1 = result;
+            state.history.push({
+                mood: state.queryInput.mood,
+                motivation: state.queryInput.motivation,
+                priceLevel: state.queryInput.priceLevel,
+                distanceKm: state.queryInput.distanceKm,
+                round: 1,
+                recommended: result.restaurants.map(function (r) { return r.placeId; }),
+                selected: null,
+                satisfaction: null,
+            });
+            showStep('results');
+            renderResults();
+        } catch (error) {
+            showError(error.message || '發生未知錯誤');
+        } finally {
+            btn.disabled = false;
+            el('live-loading-results').hidden = true;
+        }
+    });
+
+    // ---- Results step ----
+
+    function renderRestaurantList(containerEl, restaurants) {
+        containerEl.innerHTML = '';
+
+        if (restaurants.length === 0) {
+            var empty = document.createElement('div');
+            empty.className = 'live-empty-state';
+            empty.innerHTML = '<img src="' + SORRY_IMG_URL + '" alt="" class="live-sorry-img">';
+            containerEl.appendChild(empty);
+            return;
+        }
+
+        restaurants.forEach(function (r) {
+            var card = document.createElement('div');
+            card.className = 'live-card';
+
+            var photoHtml = r.photoUrl
+                ? '<img src="' + escapeHtml(r.photoUrl) + '" alt="" class="live-card-photo" loading="lazy">'
+                : '<div class="live-card-photo live-card-photo-empty">沒有商家照片</div>';
+            var priceText = (r.priceLevel === null || r.priceLevel === 0) ? '價位未提供' : '＄'.repeat(r.priceLevel);
+            var categoryHtml = r.category ? '<span class="live-pill">' + escapeHtml(r.category) + '</span>' : '';
+            var reasonHtml = r.reason
+                ? '<p class="live-card-reason"><span>小幫手推薦原因：</span>' + escapeHtml(r.reason) + '</p>'
+                : '';
+            var isSelected = state.selectedPlaceId === r.placeId;
+            var actionHtml = isSelected
+                ? '<a href="' + escapeHtml(r.navigationUrl) + '" target="_blank" rel="noopener noreferrer" class="live-btn live-btn-nav">開始導航</a>'
+                : '<button type="button" class="live-btn live-btn-select" data-place-id="' + escapeHtml(r.placeId) + '">就選這家</button>';
+
+            card.innerHTML =
+                photoHtml +
+                '<div class="live-card-body">' +
+                '<div class="live-card-topline"><span class="live-card-name">' + escapeHtml(r.name) + '</span>' +
+                '<span class="live-card-distance">' + r.distanceKm.toFixed(1) + ' 公里</span></div>' +
+                '<div class="live-card-meta">' + categoryHtml + '<span class="live-pill">' + priceText + '</span></div>' +
+                '<span class="live-card-address">' + escapeHtml(r.address) + '</span>' +
+                reasonHtml +
+                actionHtml +
+                '</div>';
+
+            containerEl.appendChild(card);
+        });
+
+        containerEl.querySelectorAll('.live-btn-select').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                onSelectRestaurant(btn.getAttribute('data-place-id'));
+            });
+        });
+    }
+
+    function renderResultSection(containerEl, result, title) {
+        containerEl.innerHTML = '';
+
+        if (title) {
+            var heading = document.createElement('h2');
+            heading.className = 'live-section-title';
+            heading.textContent = title;
+            containerEl.appendChild(heading);
+        }
+
+        var opening = document.createElement('p');
+        opening.className = 'live-opening';
+        opening.textContent = result.opening;
+        containerEl.appendChild(opening);
+
+        if (result.relaxed) {
+            var relaxedNote = document.createElement('p');
+            relaxedNote.className = 'live-relaxed-note';
+            relaxedNote.textContent = '附近符合原條件的餐廳不夠多，已自動放寬距離與價位範圍。';
+            containerEl.appendChild(relaxedNote);
+        }
+
+        var list = document.createElement('div');
+        list.className = 'live-restaurant-list';
+        containerEl.appendChild(list);
+        renderRestaurantList(list, result.restaurants);
+    }
+
+    function onSelectRestaurant(placeId) {
+        state.selectedPlaceId = placeId;
+        var last = state.history[state.history.length - 1];
+        if (last) last.selected = placeId;
+        renderResults();
+    }
+
+    function renderResults() {
+        renderResultSection(el('live-round1'), state.round1, null);
+
+        var showRescue = state.round1.rescued && !state.selectedPlaceId;
+        var foundNothing = state.round1.restaurants.length === 0;
+
+        el('live-rescue-prompt').hidden = !showRescue;
+        el('live-rescue-text').hidden = foundNothing;
+        el('live-round2-btn').hidden = showRescue || !!state.round2 || !!state.selectedPlaceId;
+        el('live-startover-link').hidden = showRescue;
+
+        var round2El = el('live-round2');
+        if (state.round2) {
+            round2El.hidden = false;
+            renderResultSection(round2El, state.round2, '次輪推薦');
+            round2El.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            round2El.hidden = true;
+        }
+    }
+
+    el('live-widen-btn').addEventListener('click', async function () {
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = '尋找中...';
+        showError(null);
+        try {
+            var needed = 3 - state.round1.restaurants.length;
+            var response = await fetch(RECOMMEND_WIDEN_URL, {
+                method: 'POST',
+                headers: jsonHeaders(),
+                body: JSON.stringify({
+                    lat: state.queryInput.lat,
+                    lng: state.queryInput.lng,
+                    distanceKm: state.queryInput.distanceKm,
+                    mood: state.queryInput.mood,
+                    motivation: state.queryInput.motivation,
+                    priceLevel: state.queryInput.priceLevel,
+                    profile: state.profile,
+                    tierQueries: state.round1.tierQueries,
+                    excludePlaceIds: state.round1.restaurants.map(function (r) { return r.placeId; }),
+                    needed: needed,
+                }),
+            });
+            var data = await parseJsonResponse(response);
+            state.round1.rescued = false;
+            state.round1.restaurants = state.round1.restaurants.concat(data.restaurants);
+            renderResults();
+        } catch (error) {
+            showError(error.message || '發生未知錯誤');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '放寬搜尋';
+        }
+    });
+
+    el('live-round2-btn').addEventListener('click', async function () {
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = '尋找中...';
+        showError(null);
+        try {
+            var excludeIds = state.round1.restaurants.map(function (r) { return r.placeId; });
+            var result = await callRecommend(2, excludeIds, state.round1.tierQueries);
+            state.round2 = result;
+            state.history.push({
+                mood: state.queryInput.mood,
+                motivation: state.queryInput.motivation,
+                priceLevel: state.queryInput.priceLevel,
+                distanceKm: state.queryInput.distanceKm,
+                round: 2,
+                recommended: result.restaurants.map(function (r) { return r.placeId; }),
+                selected: null,
+                satisfaction: null,
+            });
+            renderResults();
+        } catch (error) {
+            showError(error.message || '發生未知錯誤');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '都不喜歡，幫我換一批';
+        }
+    });
+
+    function startOver() {
+        state.round1 = null;
+        state.round2 = null;
+        state.queryInput = null;
+        state.selectedPlaceId = null;
+        showError(null);
+        showStep('query');
+    }
+    el('live-startover-btn').addEventListener('click', startOver);
+    el('live-startover-link').addEventListener('click', startOver);
+})();

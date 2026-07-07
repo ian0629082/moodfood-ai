@@ -6,10 +6,7 @@ Django + SQLite 專案，目前只做「心情選餐廳」主線。流程圖右�
 
 已開放開發：
 
-- 心情選餐廳
-- 依心情、預算條件篩選
-- 顯示推薦餐廳清單：餐廳名稱、評分、價位、菜系/特色、地圖連結
-- 預算規劃、菜單推薦、酒水推薦、心情小語與營養建議可在後續功能分支逐步補上
+- 心情選餐廳（首頁 `/`）：定位 → 心情/動機/價位/距離 → 透過 Google Places API (New) 抓即時餐廳資料，並由 OpenAI 生成推薦文案（3 間餐廳），支援未選中時的次輪放寬推薦
 - 會員使用者相關功能，如:登入、註冊、編輯心情食物偏好、重設密碼
 
 暫時不做：
@@ -18,14 +15,14 @@ Django + SQLite 專案，目前只做「心情選餐廳」主線。流程圖右�
 - 食物記錄庫
 - 食物照片、口味標籤、心情標籤、備註等右側流程功能
 - 任何和食物照片辨識、圖片上傳、食物日記有關的 model/view/url/template
-- 本階段不串 Google Maps API 或其他付費地圖 API，不自動抓地址、距離、評分、營業時間或照片
 
-地圖規則：
+Places API 使用範圍（2026-07-07 團隊已同意解除原本的全面禁用）：
 
-- 餐廳資料只允許手動填寫 `latitude` (緯度) 與 `longitude` (經度)
-- 頁面提供卡片內 Google Maps 嵌入地圖展示，並提供「開啟地圖」外部連結
-- 不在後端或前端呼叫 Google Maps API
-- 不把 Google Maps API Key 或任何付費地圖服務金鑰放進專案
+- 只允許 `places:searchText`（Text Search）與商家照片端點，金鑰只存在後端 `.env`，前端從不直接呼叫 Google
+- 仍然**不可**新增 Routes API、Geocoding API 或其他付費地圖/定位 API
+- 餐廳導航連結用 `https://www.google.com/maps/dir/...` 純組字串產生，不呼叫任何地圖 API
+
+舊版「手動填 `latitude`/`longitude` + 卡片內嵌地圖」的做法（`Restaurant` model、`taichung_restaurants_80_full.json`）已**保留但不再被首頁使用**，之後如有其他用途再另行討論。
 
 ## 技術規格
 
@@ -51,6 +48,8 @@ cp .env.example .env
 ```
 
 可依據需求在 `.env` 中修改 `SECRET_KEY`、`DEBUG` 與 `ALLOWED_HOSTS` 等設定。
+
+心情選餐廳的即時推薦功能需要另外在 `.env` 填入 `GOOGLE_PLACES_API_KEY`、`OPENAI_API_KEY`（跟組員要或自己申請）。沒有填的話，`/` 首頁的推薦功能會回傳錯誤訊息，但不影響登入/註冊/preferences 等其他既有功能。
 
 ## SQLite 本機資料庫說明
 
@@ -245,7 +244,7 @@ git push origin feature/your-feature-name
 - 先讀 README，再讀相關檔案，不可直接大改架構。
 - 不可改專案根路由規則：首頁 `/` 由 `recommendations.urls` 管理。
 - 不可新增「拍照記錄食物」相關功能，除非 issue 或整合者明確解除限制。
-- 不可新增 Google Maps API、Places API、Routes API、Geocoding API 或其他付費地圖 API；本階段只使用手動地圖連結。
+- Google Places API 僅限心情選餐廳即時推薦功能使用（`recommendations/services/places_client.py`），且僅限 Text Search 與商家照片端點；不可新增 Routes API、Geocoding API 或其他付費地圖 API。
 - 不可提交 `.venv/`、`db.sqlite3`、`.env`、log、快取檔。
 - 不可把 Secret Key、API Key、帳號密碼寫進 repo。
 - 不可把 UTF-8 中文檔案另存成 Big5、ANSI 或其他編碼。
@@ -267,7 +266,10 @@ git push origin feature/your-feature-name
 
 目前擁有的路由：
 
-- `/`：心情選餐廳首頁與推薦結果（需登入）
+- `/`：心情選餐廳首頁，定位→會員資料→心情/動機/價位/距離→即時推薦結果（需登入）
+- `/recommend/`：即時推薦 API（POST），處理首輪與「換一批」（需登入）
+- `/recommend/widen/`：保底不足時的「放寬搜尋」補足 API（POST，需登入）
+- `/photo/`：Google Places 商家照片代理（GET，需登入，金鑰不落前端）
 - `/register/`：使用者註冊，並設定各心情對應的偏好食物分類
 - `/preferences/`：使用者編輯心情對應的偏好食物分類（需登入）
 - `/login/`：使用者登入
@@ -296,15 +298,14 @@ git push origin feature/your-feature-name
 
 目前只允許餐廳推薦主線資料：
 
-- `Restaurant`
+- `Restaurant`（**保留但目前首頁不使用**，即時推薦改由 Google Places API 即時查詢，不查本機資料庫）
 - `FoodCategory`
 - `Mood`
 - `UserMoodFoodPreference`
-- 餐廳 seed 來源為專案根目錄 `taichung_restaurants_80_full.json`
+- 餐廳 seed 來源為專案根目錄 `taichung_restaurants_80_full.json`，`seed_restaurants.py` 保留不動，供之後其他用途決定
 - `FoodCategory.name` 由 `taichung_restaurants_80_full.json` 的 `keywords` 建立，例如「冰」、「台式」、「咖哩」
-- 餐廳資料目前從 JSON 匯入 `name`、`address`、`rating`、`google_maps_url`、`photo_uri`、`opening_hours.weekday_descriptions`、`phone`、`lat`/`lng`（存入 `latitude`/`longitude`）
-- 餐廳 seed 會匯入價格欄位 `price_min`、`price_max`、`average_price`，供首頁預算篩選使用
 - 心情只存於 `Mood` 與 `UserMoodFoodPreference`，餐廳資料表不建立心情欄位
+- 即時推薦功能本身**沒有**新增資料表，Profile/History 只存在瀏覽器頁面載入期間的 JS 記憶體，不落地、不需要 migration
 
 暫不建立：
 
