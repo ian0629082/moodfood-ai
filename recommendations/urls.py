@@ -9,6 +9,9 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('register/', views.register, name='register'),
     path('preferences/', views.edit_preferences, name='preferences'),
+    path('recommend/', views.recommend_api, name='recommend'),
+    path('recommend/widen/', views.recommend_widen_api, name='recommend_widen'),
+    path('photo/', views.photo_proxy, name='photo'),
     path(
         'login/',
         auth_views.LoginView.as_view(

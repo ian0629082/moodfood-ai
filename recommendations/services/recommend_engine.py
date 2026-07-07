@@ -1,0 +1,204 @@
+from urllib.parse import quote
+
+from .dictionary import DIETARY_RESTRICTION_INFO, MOOD_LABELS, MOOD_TIERS, MOTIVATION_KEYWORDS, MOTIVATION_LABELS
+from .llm_client import refine_search_query
+from .places_client import build_navigation_url, haversine_distance_km, search_places_text
+from .types import PlaceCandidate, Profile, RestaurantCard, TierQueries
+
+
+def _apply_hard_filters(candidates: list[PlaceCandidate], profile: Profile) -> list[PlaceCandidate]:
+    requires_vegetarian = any(
+        DIETARY_RESTRICTION_INFO[r]['requiresVegetarianField'] for r in profile.dietary_restrictions
+    )
+    avoid_types = set()
+    for r in profile.dietary_restrictions:
+        avoid_types.update(DIETARY_RESTRICTION_INFO[r]['avoidTypes'])
+
+    filtered = []
+    for c in candidates:
+        if requires_vegetarian and c.serves_vegetarian_food is not True:
+            continue
+        if avoid_types and any(t in avoid_types for t in c.types):
+            continue
+        filtered.append(c)
+    return filtered
+
+
+def _rank_candidates(candidates: list[PlaceCandidate], price_level: int, lat: float, lng: float) -> list[RestaurantCard]:
+    cards = []
+    for c in candidates:
+        price_matched = c.price_level is None or c.price_level == price_level
+        distance_km = haversine_distance_km(lat, lng, c.lat, c.lng)
+        cards.append(RestaurantCard(
+            place_id=c.place_id,
+            name=c.name,
+            address=c.address,
+            lat=c.lat,
+            lng=c.lng,
+            price_level=c.price_level,
+            rating=c.rating,
+            price_matched=price_matched,
+            distance_km=distance_km,
+            navigation_url=build_navigation_url(c.place_id, c.lat, c.lng),
+            category=c.category,
+            reason='',
+            photo_url=f'/photo/?name={quote(c.photo_name)}' if c.photo_name else None,
+        ))
+    cards.sort(key=lambda card: (0 if card.price_matched else 1, card.distance_km))
+    return cards
+
+
+def _resolve_tier_queries(mood: str, motivation: str, profile: Profile, cached: TierQueries | None = None) -> TierQueries:
+    if cached:
+        return cached
+
+    mood_tiers = MOOD_TIERS[mood]
+    motivation_keywords = MOTIVATION_KEYWORDS[motivation]
+
+    tier1 = refine_search_query(
+        [*mood_tiers['tier1'], *motivation_keywords],
+        MOOD_LABELS[mood],
+        MOTIVATION_LABELS[motivation],
+        profile,
+    )
+    tier2 = ' '.join([*mood_tiers['tier2'], *motivation_keywords]) if mood_tiers['tier2'] else None
+    tier3 = ' '.join([*mood_tiers['tier3'], *motivation_keywords])
+
+    return TierQueries(tier1=tier1, tier2=tier2, tier3=tier3)
+
+
+def _search_tier(
+    query: str,
+    profile: Profile,
+    lat: float,
+    lng: float,
+    radius_km: float,
+    price_level: int,
+    exclude_ids: set[str],
+    max_distance_km: float,
+    merged: dict[str, PlaceCandidate],
+) -> list[RestaurantCard]:
+    results = search_places_text(query, lat, lng, radius_km * 1000)
+    filtered = [
+        r for r in _apply_hard_filters(results, profile)
+        if r.place_id not in exclude_ids and haversine_distance_km(lat, lng, r.lat, r.lng) <= max_distance_km
+    ]
+
+    for r in filtered:
+        merged.setdefault(r.place_id, r)
+
+    return _rank_candidates(list(merged.values()), price_level, lat, lng)
+
+
+def _compute_max_distance_km(distance_km: float) -> float:
+    if distance_km <= 2:
+        return distance_km * 1.2
+    if distance_km <= 5:
+        return distance_km * 1.5
+    return distance_km * 2
+
+
+def get_round1_recommendations(
+    mood: str,
+    motivation: str,
+    profile: Profile,
+    lat: float,
+    lng: float,
+    distance_km: float,
+    price_level: int,
+) -> tuple[list[RestaurantCard], bool, TierQueries]:
+    exclude_ids = set(profile.excluded_place_ids)
+    tier_queries = _resolve_tier_queries(mood, motivation, profile)
+    max_distance_km = _compute_max_distance_km(distance_km)
+    merged: dict[str, PlaceCandidate] = {}
+
+    def search(query: str, radius_km: float) -> list[RestaurantCard]:
+        return _search_tier(query, profile, lat, lng, radius_km, price_level, exclude_ids, max_distance_km, merged)
+
+    ranked = search(tier_queries.tier1, distance_km)
+
+    if len(ranked) < 3 and tier_queries.tier2:
+        ranked = search(tier_queries.tier2, distance_km)
+
+    rescued = False
+    if len(ranked) == 0:
+        rescued = True
+        ranked = search(tier_queries.tier3, distance_km)
+        if len(ranked) == 0:
+            ranked = search(tier_queries.tier3, distance_km + 1)
+
+    return ranked[:3], rescued, tier_queries
+
+
+def _run_full_relax_cascade(
+    tier_queries: TierQueries,
+    profile: Profile,
+    lat: float,
+    lng: float,
+    distance_km: float,
+    price_level: int,
+    exclude_ids: set[str],
+    max_distance_km: float,
+    needed: int,
+) -> tuple[list[RestaurantCard], bool]:
+    merged: dict[str, PlaceCandidate] = {}
+    queries = [q for q in [tier_queries.tier1, tier_queries.tier2, tier_queries.tier3] if q]
+
+    ranked: list[RestaurantCard] = []
+    for query in queries:
+        ranked = _search_tier(query, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, merged)
+        if len(ranked) >= needed:
+            return ranked, False
+
+    relaxed_distance_km = distance_km + 1
+    relaxed_price_level = min(price_level + 1, 4)
+    for query in queries:
+        ranked = _search_tier(
+            query, profile, lat, lng, relaxed_distance_km, relaxed_price_level, exclude_ids, max_distance_km, merged
+        )
+        if len(ranked) >= needed:
+            return ranked, True
+
+    return ranked, True
+
+
+def get_round2_recommendations(
+    mood: str,
+    motivation: str,
+    profile: Profile,
+    lat: float,
+    lng: float,
+    distance_km: float,
+    price_level: int,
+    exclude_place_ids: list[str],
+    tier_queries: TierQueries | None = None,
+) -> tuple[list[RestaurantCard], bool, TierQueries]:
+    exclude_ids = set(exclude_place_ids) | set(profile.excluded_place_ids)
+    resolved_queries = _resolve_tier_queries(mood, motivation, profile, tier_queries)
+    max_distance_km = _compute_max_distance_km(distance_km)
+
+    restaurants, relaxed = _run_full_relax_cascade(
+        resolved_queries, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, 3
+    )
+
+    return restaurants[:3], relaxed, resolved_queries
+
+
+def get_widen_recommendations(
+    profile: Profile,
+    lat: float,
+    lng: float,
+    distance_km: float,
+    price_level: int,
+    exclude_place_ids: list[str],
+    tier_queries: TierQueries,
+    needed: int,
+) -> list[RestaurantCard]:
+    exclude_ids = set(exclude_place_ids) | set(profile.excluded_place_ids)
+    max_distance_km = _compute_max_distance_km(distance_km)
+
+    restaurants, _relaxed = _run_full_relax_cascade(
+        tier_queries, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, needed
+    )
+
+    return restaurants[:needed]

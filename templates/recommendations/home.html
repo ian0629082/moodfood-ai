@@ -1,11 +1,12 @@
 {% extends "recommendations/base.html" %}
+{% load static %}
 
-{% block title %}心情選餐廳{% endblock %}
+{% block title %}用餐選擇小幫手{% endblock %}
 
 {% block content %}
     <nav class="top-nav" aria-label="使用者選單">
         <div class="nav-brand">
-            <span>Mood Dining</span>
+            <span>用餐選擇小幫手</span>
         </div>
         <div class="nav-actions">
             <a href="{% url 'recommendations:preferences' %}">心情選食物</a>
@@ -17,118 +18,185 @@
         </div>
     </nav>
 
-    <section class="workspace{% if not has_filters %} workspace-initial{% endif %}">
-        <div class="panel">
-            <p class="eyebrow">Mood Dining</p>
-            <h1>心情選餐廳</h1>
-            <p class="summary">今天想吃的方向，交給心情和預算先整理好。</p>
+    <form id="live-csrf-form" hidden>{% csrf_token %}</form>
 
-            {% if messages %}
-                <div class="message-list">
-                    {% for message in messages %}
-                        <p>{{ message }}</p>
-                    {% endfor %}
+    <div id="live-app" class="live-app" data-sorry-img="{% static 'recommendations/img/sorry.jpg' %}">
+        <p id="live-error" class="live-error" hidden></p>
+
+        <!-- Step: home -->
+        <section id="live-step-home" class="live-step live-step-home">
+            <img src="{% static 'recommendations/img/resdecbgpic.jpg' %}" alt="" class="live-hero-bg">
+            <div class="live-home-actions">
+                <p id="live-location-status" class="live-location-status" hidden>已取得目前位置</p>
+                <button type="button" id="live-locate-btn" class="live-btn live-btn-light">取得目前位置</button>
+                <p id="live-location-error" class="live-location-error" hidden></p>
+                <button type="button" id="live-start-btn" class="live-btn live-btn-dark" disabled>開始推薦</button>
+            </div>
+        </section>
+
+        <!-- Step: profile-setup -->
+        <section id="live-step-profile" class="live-step live-card-bg" hidden>
+            <img src="{% static 'recommendations/img/selectfoodbg.jpg' %}" alt="" class="live-card-bg-img">
+            <form id="live-profile-form" class="live-form-card">
+                <h1>先設定你的用餐偏好</h1>
+
+                <div class="live-form-row">
+                    <label class="live-field">
+                        <span>年齡（選填）</span>
+                        <input type="number" id="live-profile-age" min="1" max="120">
+                    </label>
+                    <label class="live-field">
+                        <span>性別（選填）</span>
+                        <select id="live-profile-gender">
+                            <option value="">不透露</option>
+                            <option value="female">女</option>
+                            <option value="male">男</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </label>
                 </div>
-            {% endif %}
 
-            <form class="filter-form" method="get">
-                <label>
-                    心情
-                    <select name="mood" required>
-                        <option value="">請選擇</option>
-                        {% for mood in mood_options %}
-                            <option value="{{ mood }}"{% if filters.mood == mood %} selected{% endif %}>{{ mood }}</option>
-                        {% endfor %}
-                    </select>
-                </label>
+                <div class="live-field-group">
+                    <span>健康管理方向</span>
+                    <div class="live-toggle-grid live-toggle-grid-2" id="live-health-goal-group">
+                        <button type="button" class="live-toggle live-toggle-selected" data-value="none">沒有特別需求</button>
+                        <button type="button" class="live-toggle" data-value="weight_loss">減重</button>
+                        <button type="button" class="live-toggle" data-value="muscle_gain">增肌</button>
+                        <button type="button" class="live-toggle" data-value="glucose_control">控糖／低升糖</button>
+                    </div>
+                </div>
 
-                <label>
-                    預算
-                    <input type="number" name="budget" min="0" step="10" placeholder="例如 300" value="{{ filters.budget }}" required>
-                </label>
+                <div class="live-field-group">
+                    <span>飲食限制（可複選）</span>
+                    <div class="live-toggle-grid live-toggle-grid-2" id="live-dietary-group">
+                        <button type="button" class="live-toggle" data-value="vegan">全素</button>
+                        <button type="button" class="live-toggle" data-value="egg_dairy_vegetarian">奶蛋素</button>
+                        <button type="button" class="live-toggle" data-value="five_pungent_free">五辛素</button>
+                        <button type="button" class="live-toggle" data-value="halal">清真</button>
+                        <button type="button" class="live-toggle" data-value="seafood_allergy">海鮮過敏</button>
+                        <button type="button" class="live-toggle" data-value="nut_allergy">堅果過敏</button>
+                    </div>
+                    <p id="live-allergy-warning" class="live-warning-text" hidden>系統會盡量避開，但無法保證完全不含該成分，嚴重過敏請務必自行與店家確認。</p>
+                </div>
 
-                <button type="submit">推薦餐廳</button>
+                <div class="live-field-group">
+                    <span>辣度接受度</span>
+                    <div class="live-toggle-grid live-toggle-grid-4" id="live-spicy-group">
+                        <button type="button" class="live-toggle" data-value="0">不辣</button>
+                        <button type="button" class="live-toggle live-toggle-selected" data-value="1">小辣</button>
+                        <button type="button" class="live-toggle" data-value="2">中辣</button>
+                        <button type="button" class="live-toggle" data-value="3">大辣</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="live-btn live-btn-dark">儲存並開始使用</button>
             </form>
-        </div>
 
-        {% if has_filters %}
-            <section class="results" aria-label="推薦餐廳清單">
-                <div class="results-heading">
-                    <p class="eyebrow">Recommendations</p>
-                    <h2>推薦結果</h2>
+            <div id="live-allergy-modal" class="live-modal-overlay" hidden>
+                <div class="live-modal">
+                    <p>本功能依您提供的設定，提供非醫療的餐廳選擇建議，點餐及享用美食請遵守專業醫療建議。</p>
+                    <button type="button" id="live-allergy-modal-ok" class="live-btn live-btn-dark">我已了解</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step: returning-prompt -->
+        <section id="live-step-returning" class="live-step" hidden>
+            <div class="live-form-card">
+                <h1>歡迎回來</h1>
+
+                <div id="live-satisfaction-group" class="live-field-group" hidden>
+                    <span>上次推薦的餐廳，你吃得滿意嗎？</span>
+                    <div class="live-toggle-row" id="live-satisfaction-buttons">
+                        <button type="button" class="live-toggle live-toggle-flex" data-value="true">滿意</button>
+                        <button type="button" class="live-toggle live-toggle-flex" data-value="false">不滿意</button>
+                    </div>
                 </div>
 
-                {% if restaurants %}
-                    <div class="restaurant-list">
-                        {% for restaurant in restaurants %}
-                            <article class="restaurant-card">
-                                <div class="restaurant-image">
-                                    {% if restaurant.photo_uri %}
-                                        <img src="{{ restaurant.photo_uri }}" alt="{{ restaurant.name }}">
-                                    {% else %}
-                                        <span>{{ restaurant.get_cuisine_display }}</span>
-                                    {% endif %}
-                                </div>
-
-                                <div class="restaurant-content">
-                                    <div class="restaurant-topline">
-                                        <div>
-                                            <h3>{{ restaurant.name }}</h3>
-                                            <p>{{ restaurant.get_cuisine_display }}</p>
-                                        </div>
-                                        <strong aria-label="評分 {{ restaurant.rating }}">{{ restaurant.rating }}</strong>
-                                    </div>
-
-                                    <div class="price-line">
-                                        <span>{{ restaurant.price_display }}</span>
-                                    </div>
-
-                                    <div class="restaurant-meta">
-                                        {% if restaurant.address %}
-                                            <p>{{ restaurant.address }}</p>
-                                        {% endif %}
-                                        {% if restaurant.phone %}
-                                            <p>{{ restaurant.phone }}</p>
-                                        {% endif %}
-                                    </div>
-
-                                    <div class="chip-row" aria-label="食物分類">
-                                        {% for category in restaurant.food_categories.all %}
-                                            <span>{{ category.name }}</span>
-                                        {% endfor %}
-                                    </div>
-
-                                    {% if restaurant.weekday_descriptions %}
-                                        <details class="hours-list">
-                                            <summary>營業時間</summary>
-                                            <ul>
-                                                {% for description in restaurant.weekday_descriptions %}
-                                                    <li>{{ description }}</li>
-                                                {% endfor %}
-                                            </ul>
-                                        </details>
-                                    {% endif %}
-
-                                    {% if restaurant.latitude and restaurant.longitude %}
-                                        <div class="card-map">
-                                            <iframe src="https://maps.google.com/maps?q={{ restaurant.latitude }},{{ restaurant.longitude }}&z=18&output=embed" title="{{ restaurant.name }} 地圖" width="100%" height="100%" loading="lazy"></iframe>
-                                        </div>
-                                    {% endif %}
-
-                                    {% if restaurant.map_url %}
-                                        <a class="map-link" href="{{ restaurant.map_url }}" target="_blank" rel="noopener noreferrer">開啟地圖</a>
-                                    {% endif %}
-                                </div>
-                            </article>
-                        {% endfor %}
+                <div class="live-field-group">
+                    <span>這次要避開上次推薦過的餐廳嗎？</span>
+                    <div class="live-toggle-row" id="live-avoid-buttons">
+                        <button type="button" class="live-toggle live-toggle-flex" data-value="true">避開</button>
+                        <button type="button" class="live-toggle live-toggle-flex live-toggle-selected" data-value="false">不避開</button>
                     </div>
-                {% else %}
-                    <div class="empty-state">
-                        <h3>目前沒有符合條件的餐廳</h3>
-                        <p>請調整心情或預算，再重新搜尋。</p>
+                </div>
+
+                <button type="button" id="live-returning-continue" class="live-btn live-btn-dark">繼續</button>
+            </div>
+        </section>
+
+        <!-- Step: query -->
+        <section id="live-step-query" class="live-step live-card-bg" hidden>
+            <img src="{% static 'recommendations/img/selectfoodbg.jpg' %}" alt="" class="live-card-bg-img">
+            <div class="live-form-card">
+                <h1>今天想怎麼吃？</h1>
+
+                <div class="live-field-group">
+                    <span>你現在的心情</span>
+                    <div class="live-toggle-grid live-toggle-grid-2" id="live-mood-group">
+                        <button type="button" class="live-toggle" data-value="stressed">壓力大、焦慮</button>
+                        <button type="button" class="live-toggle" data-value="sad">悲傷、低落</button>
+                        <button type="button" class="live-toggle" data-value="happy">開心、想慶祝</button>
+                        <button type="button" class="live-toggle" data-value="tired">疲勞、需要專注</button>
+                        <button type="button" class="live-toggle" data-value="angry">生氣、煩躁</button>
+                        <button type="button" class="live-toggle" data-value="bored">無聊、沒有特別感覺</button>
                     </div>
-                {% endif %}
-            </section>
-        {% endif %}
-    </section>
+                </div>
+
+                <div class="live-field-group">
+                    <span>用餐動機</span>
+                    <div class="live-toggle-grid live-toggle-grid-2" id="live-motivation-group">
+                        <button type="button" class="live-toggle" data-value="simple">簡單吃</button>
+                        <button type="button" class="live-toggle" data-value="gathering">聚會聚餐</button>
+                        <button type="button" class="live-toggle" data-value="treat">犒賞自己</button>
+                        <button type="button" class="live-toggle" data-value="date">約會、兩人時光</button>
+                        <button type="button" class="live-toggle" data-value="study">讀書／辦公</button>
+                    </div>
+                </div>
+
+                <div class="live-field-group">
+                    <span>價位</span>
+                    <div class="live-toggle-grid live-toggle-grid-4" id="live-price-group">
+                        <button type="button" class="live-toggle" data-value="1">$</button>
+                        <button type="button" class="live-toggle live-toggle-selected" data-value="2">$$</button>
+                        <button type="button" class="live-toggle" data-value="3">$$$</button>
+                        <button type="button" class="live-toggle" data-value="4">$$$$</button>
+                    </div>
+                </div>
+
+                <div class="live-field-group">
+                    <span id="live-distance-label">距離：2 公里</span>
+                    <input type="range" id="live-distance-range" min="1" max="10" step="0.5" value="2">
+                </div>
+
+                <button type="button" id="live-query-submit" class="live-btn live-btn-dark" disabled>幫我推薦餐廳</button>
+            </div>
+            <p id="live-loading-results" class="live-loading-text" hidden>搜尋餐廳中...</p>
+        </section>
+
+        <!-- Step: results -->
+        <section id="live-step-results" class="live-step" hidden>
+            <div id="live-round1" class="live-result-section"></div>
+
+            <div id="live-rescue-prompt" class="live-rescue-prompt" hidden>
+                <p id="live-rescue-text">符合您設定條件的選擇不多，是否為您放寬搜尋距離？</p>
+                <div class="live-toggle-row">
+                    <button type="button" id="live-widen-btn" class="live-btn live-btn-dark live-flex">放寬搜尋</button>
+                    <button type="button" id="live-startover-btn" class="live-btn live-btn-light live-flex">重新推薦</button>
+                </div>
+            </div>
+
+            <button type="button" id="live-round2-btn" class="live-btn live-btn-light" hidden>都不喜歡，幫我換一批</button>
+
+            <div id="live-round2" class="live-result-section live-round2-section" hidden></div>
+
+            <button type="button" id="live-startover-link" class="live-link-btn" hidden>重新推薦</button>
+        </section>
+    </div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'recommendations/live_recommend.js' %}"
+            data-recommend-url="{% url 'recommendations:recommend' %}"
+            data-recommend-widen-url="{% url 'recommendations:recommend_widen' %}"></script>
 {% endblock %}
