@@ -1,5 +1,6 @@
 import json
 from datetime import date, timedelta
+from urllib.parse import parse_qs, urlparse
 from unittest.mock import patch
 
 from django.contrib.auth.hashers import make_password
@@ -13,7 +14,24 @@ from django.utils import timezone
 
 from .models import FavoriteRestaurant, PasswordResetCode
 from .rate_limit import COOLDOWN_SECONDS, DAILY_LIMIT, check_recommend_rate_limit
+from .services.places_client import build_external_links
 from .services.types import RestaurantCard, TierQueries
+
+
+class ExternalLinksTests(TestCase):
+    def test_build_external_links_uses_name_and_address_queries(self):
+        links = build_external_links('萬月樓', '403台中市西區自立街95巷1號', 24.14, 120.67)
+
+        uber_query = parse_qs(urlparse(links['uberEatsSearch']).query)
+        foodpanda_query = parse_qs(urlparse(links['foodpandaSearch']).query)
+        reservation_query = parse_qs(urlparse(links['reservationSearch']).query)
+
+        self.assertEqual(uber_query['q'], ['萬月樓 403台中市西區自立街95巷1號'])
+        self.assertEqual(foodpanda_query['query'], ['萬月樓 403台中市西區自立街95巷1號'])
+        self.assertEqual(foodpanda_query['q'], ['萬月樓 403台中市西區自立街95巷1號'])
+        self.assertEqual(foodpanda_query['lat'], ['24.14'])
+        self.assertEqual(foodpanda_query['lng'], ['120.67'])
+        self.assertEqual(reservation_query['q'], ['萬月樓 403台中市西區自立街95巷1號 訂位'])
 
 
 class HomeViewTests(TestCase):

@@ -2,7 +2,7 @@ from urllib.parse import quote
 
 from .dictionary import DIETARY_RESTRICTION_INFO, MOOD_LABELS, MOOD_TIERS, MOTIVATION_KEYWORDS, MOTIVATION_LABELS
 from .llm_client import refine_search_query
-from .places_client import build_navigation_url, haversine_distance_km, search_places_text
+from .places_client import build_external_links, build_navigation_url, haversine_distance_km, search_places_text
 from .types import PlaceCandidate, Profile, RestaurantCard, TierQueries
 
 
@@ -43,6 +43,7 @@ def _rank_candidates(candidates: list[PlaceCandidate], price_level: int, lat: fl
             category=c.category,
             reason='',
             photo_url=f'/photo/?name={quote(c.photo_name)}' if c.photo_name else None,
+            external_links=build_external_links(c.name, c.address, c.lat, c.lng),
         ))
     cards.sort(key=lambda card: (0 if card.price_matched else 1, card.distance_km))
     return cards

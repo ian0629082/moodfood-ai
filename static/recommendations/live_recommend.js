@@ -345,6 +345,24 @@
         }
     }
 
+    function renderExternalLinks(links) {
+        if (!links) return '';
+
+        var items = [
+            { href: links.uberEatsSearch, label: 'Uber Eats 搜尋' },
+            { href: links.foodpandaSearch, label: 'Foodpanda 搜尋' },
+            { href: links.reservationSearch, label: '查詢訂位' },
+        ].filter(function (item) {
+            return item.href;
+        });
+
+        if (items.length === 0) return '';
+
+        return '<div class="live-external-links">' + items.map(function (item) {
+            return '<a href="' + escapeHtml(item.href) + '" target="_blank" rel="noopener noreferrer" class="live-external-link">' + escapeHtml(item.label) + '</a>';
+        }).join('') + '</div>';
+    }
+
     function renderRestaurantList(containerEl, restaurants) {
         containerEl.innerHTML = '';
 
@@ -369,6 +387,7 @@
                 ? '<p class="live-card-reason"><span>小幫手推薦原因：</span>' + escapeHtml(r.reason) + '</p>'
                 : '';
             var isSelected = state.selectedPlaceId === r.placeId;
+            var externalLinksHtml = isSelected ? renderExternalLinks(r.externalLinks) : '';
             var actionHtml = isSelected
                 ? '<a href="' + escapeHtml(r.navigationUrl) + '" target="_blank" rel="noopener noreferrer" class="live-btn live-btn-nav">開始導航</a>'
                 : '<button type="button" class="live-btn live-btn-select" data-place-id="' + escapeHtml(r.placeId) + '">就選這家</button>';
@@ -386,6 +405,7 @@
                 '<span class="live-card-address">' + escapeHtml(r.address) + '</span>' +
                 reasonHtml +
                 actionHtml +
+                externalLinksHtml +
                 '</div>';
 
             containerEl.appendChild(card);

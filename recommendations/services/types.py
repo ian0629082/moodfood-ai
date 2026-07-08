@@ -67,6 +67,7 @@ class RestaurantCard:
     category: Optional[str]
     reason: str
     photo_url: Optional[str]
+    external_links: dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return {
@@ -83,4 +84,5 @@ class RestaurantCard:
             'category': self.category,
             'reason': self.reason,
             'photoUrl': self.photo_url,
+            'externalLinks': self.external_links,
         }

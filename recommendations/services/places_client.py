@@ -1,4 +1,5 @@
 import math
+from urllib.parse import quote, urlencode
 
 import requests
 from django.conf import settings
@@ -97,6 +98,30 @@ def haversine_distance_km(lat1: float, lng1: float, lat2: float, lng2: float) ->
 def build_navigation_url(place_id: str, lat: float, lng: float) -> str:
     destination = f'{lat},{lng}'
     return f'https://www.google.com/maps/dir/?api=1&destination={destination}&destination_place_id={place_id}'
+
+
+def _query_string(params: dict[str, str | float]) -> str:
+    return urlencode(params, quote_via=quote)
+
+
+def build_external_links(name: str, address: str, lat: float | None = None, lng: float | None = None) -> dict[str, str]:
+    query = ' '.join(part.strip() for part in [name, address] if part and part.strip())
+    if not query:
+        return {}
+
+    foodpanda_params: dict[str, str | float] = {
+        'query': query,
+        'q': query,
+        'vertical': 'restaurants',
+    }
+    if lat is not None and lng is not None:
+        foodpanda_params.update({'lat': lat, 'lng': lng})
+
+    return {
+        'uberEatsSearch': f'https://www.ubereats.com/tw/search?{_query_string({"diningMode": "DELIVERY", "q": query})}',
+        'foodpandaSearch': f'https://www.foodpanda.com.tw/restaurants/new?{_query_string(foodpanda_params)}',
+        'reservationSearch': f'https://www.google.com/search?{_query_string({"q": f"{query} 訂位"})}',
+    }
 
 
 def fetch_photo(photo_name: str) -> tuple[bytes, str]:
