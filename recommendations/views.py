@@ -23,7 +23,7 @@ from .forms import (
 )
 from .models import FavoriteRestaurant, MealFeedback, PasswordResetCode
 from .rate_limit import check_recommend_rate_limit
-from .services import llm_client, places_client, recommend_engine
+from .services import llm_client, places_client, preference, recommend_engine
 from .services.dictionary import MOOD_LABELS, MOTIVATION_LABELS
 from .services.types import Profile, TierQueries
 
@@ -417,6 +417,14 @@ def rate_meal_api(request):
     return JsonResponse({'placeId': place_id, 'rating': rating})
 
 
+def _apply_blocklist(user, profile):
+    """將使用者的低分黑名單併入排除清單，讓推薦引擎三輪都自動避開。"""
+    blocklist = preference.get_user_blocklist(user)
+    if blocklist:
+        profile.excluded_place_ids = list(set(profile.excluded_place_ids) | blocklist)
+    return profile
+
+
 @login_required(login_url='recommendations:login')
 def recommend_api(request):
     if request.method != 'POST':
@@ -436,6 +444,7 @@ def recommend_api(request):
     distance_km = body.get('distanceKm')
     round_ = body.get('round')
     profile = Profile.from_dict(body.get('profile') or {})
+    profile = _apply_blocklist(request.user, profile)
     exclude_place_ids = body.get('excludePlaceIds') or []
     tier_queries_data = body.get('tierQueries')
     tier_queries = TierQueries.from_dict(tier_queries_data) if tier_queries_data else None
@@ -445,10 +454,12 @@ def recommend_api(request):
     if rate_limit_response is not None:
         return rate_limit_response
 
+    preferred_categories = preference.get_preferred_categories(request.user)
+
     try:
         if round_ == 1:
             restaurants, rescued, resolved_queries = recommend_engine.get_round1_recommendations(
-                mood, motivation, profile, lat, lng, distance_km, price_level,
+                mood, motivation, profile, lat, lng, distance_km, price_level, preferred_categories,
             )
             opening, restaurants_payload = _restaurants_with_reasons(
                 request.user, restaurants, mood_label, motivation_label
@@ -468,6 +479,7 @@ def recommend_api(request):
 
         restaurants, relaxed, resolved_queries = recommend_engine.get_round2_recommendations(
             mood, motivation, profile, lat, lng, distance_km, price_level, exclude_place_ids, tier_queries,
+            preferred_categories,
         )
         opening, restaurants_payload = _restaurants_with_reasons(
             request.user, restaurants, mood_label, motivation_label
@@ -505,6 +517,7 @@ def recommend_widen_api(request):
     price_level = body.get('priceLevel')
     distance_km = body.get('distanceKm')
     profile = Profile.from_dict(body.get('profile') or {})
+    profile = _apply_blocklist(request.user, profile)
     exclude_place_ids = body.get('excludePlaceIds') or []
     needed = body.get('needed', 0)
     tier_queries = TierQueries.from_dict(tier_queries_data)
@@ -513,9 +526,12 @@ def recommend_widen_api(request):
     if rate_limit_response is not None:
         return rate_limit_response
 
+    preferred_categories = preference.get_preferred_categories(request.user)
+
     try:
         restaurants = recommend_engine.get_widen_recommendations(
             profile, lat, lng, distance_km, price_level, exclude_place_ids, tier_queries, needed,
+            preferred_categories,
         )
         _opening, restaurants_payload = _restaurants_with_reasons(
             request.user, restaurants, MOOD_LABELS[mood], MOTIVATION_LABELS[motivation]

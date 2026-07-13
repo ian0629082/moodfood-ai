@@ -808,3 +808,154 @@ class PendingRatingsApiTests(TestCase):
         self.client.logout()
         response = self.client.get(reverse('recommendations:pending_ratings'))
         self.assertEqual(response.status_code, 302)
+
+
+class BlocklistTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='blocker', password='testpass123')
+        cache.clear()
+
+    def test_blocklist_includes_recent_one_star(self):
+        from recommendations.services.preference import get_user_blocklist
+        MealFeedback.objects.create(
+            user=self.user, place_id='bad', name='雷店', rating=1, rated_at=timezone.now(),
+        )
+        self.assertEqual(get_user_blocklist(self.user), {'bad'})
+
+    def test_blocklist_excludes_high_ratings(self):
+        from recommendations.services.preference import get_user_blocklist
+        MealFeedback.objects.create(
+            user=self.user, place_id='good', name='好店', rating=4, rated_at=timezone.now(),
+        )
+        self.assertEqual(get_user_blocklist(self.user), set())
+
+    def test_blocklist_decays_after_window(self):
+        from recommendations.services.preference import get_user_blocklist
+        MealFeedback.objects.create(
+            user=self.user, place_id='old', name='舊雷店', rating=1,
+            rated_at=timezone.now() - timedelta(days=91),
+        )
+        self.assertEqual(get_user_blocklist(self.user), set())
+
+    def test_blocklist_ignores_unrated(self):
+        from recommendations.services.preference import get_user_blocklist
+        MealFeedback.objects.create(user=self.user, place_id='pending', name='未評分')
+        self.assertEqual(get_user_blocklist(self.user), set())
+
+    @patch('recommendations.views.llm_client.generate_reply')
+    @patch('recommendations.views.recommend_engine.get_round1_recommendations')
+    def test_recommend_excludes_blocklisted_place(self, mock_round1, mock_reply):
+        mock_reply.return_value = ('', {})
+        mock_round1.return_value = ([], False, TierQueries(tier1='t', tier2=None, tier3='t'))
+        MealFeedback.objects.create(
+            user=self.user, place_id='bad', name='雷店', rating=1, rated_at=timezone.now(),
+        )
+        self.client.force_login(self.user)
+        payload = {
+            'lat': 24.1, 'lng': 120.6, 'mood': 'happy', 'motivation': 'simple',
+            'priceLevel': 2, 'distanceKm': 2, 'round': 1, 'profile': {},
+        }
+        response = self.client.post(
+            reverse('recommendations:recommend'),
+            data=json.dumps(payload), content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        passed_profile = mock_round1.call_args.args[2]
+        self.assertIn('bad', passed_profile.excluded_place_ids)
+
+
+class PreferredCategoriesTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='fan', password='testpass123')
+
+    def _feedback(self, place_id, category, rating):
+        return MealFeedback.objects.create(
+            user=self.user, place_id=place_id, name=place_id, category=category,
+            rating=rating, rated_at=timezone.now(),
+        )
+
+    def test_category_meeting_count_and_avg_is_preferred(self):
+        from recommendations.services.preference import get_preferred_categories
+        self._feedback('a', '日式', 5)
+        self._feedback('b', '日式', 4)
+        self.assertEqual(get_preferred_categories(self.user), {'日式'})
+
+    def test_single_high_rating_not_enough(self):
+        from recommendations.services.preference import get_preferred_categories
+        self._feedback('a', '日式', 5)
+        self.assertEqual(get_preferred_categories(self.user), set())
+
+    def test_low_average_excluded(self):
+        from recommendations.services.preference import get_preferred_categories
+        self._feedback('a', '韓式', 5)
+        self._feedback('b', '韓式', 2)  # 平均 3.5 < 4
+        self.assertEqual(get_preferred_categories(self.user), set())
+
+    def test_empty_category_ignored(self):
+        from recommendations.services.preference import get_preferred_categories
+        self._feedback('a', '', 5)
+        self._feedback('b', '', 5)
+        self.assertEqual(get_preferred_categories(self.user), set())
+
+
+class RankingBoostTests(TestCase):
+    def _candidate(self, place_id, lat, lng, category):
+        from recommendations.services.types import PlaceCandidate
+        return PlaceCandidate(
+            place_id=place_id, name=place_id, address='', lat=lat, lng=lng,
+            price_level=2, rating=4.0, serves_vegetarian_food=None, types=[],
+            category=category, photo_name=None,
+        )
+
+    def test_preferred_category_gets_small_distance_discount(self):
+        from recommendations.services.recommend_engine import _rank_candidates, BOOST_DISTANCE_DISCOUNT_KM
+        origin_lat, origin_lng = 25.0, 121.0
+        near = self._candidate('near', 25.003, 121.0, '韓式')   # 較近、非偏好
+        far = self._candidate('far', 25.006, 121.0, '日式')     # 較遠、偏好
+        cards = _rank_candidates([near, far], 2, origin_lat, origin_lng, preferred_categories={'日式'})
+        by_id = {c.place_id: c for c in cards}
+        gap = by_id['far'].distance_km - by_id['near'].distance_km
+        self.assertTrue(0 < gap < BOOST_DISTANCE_DISCOUNT_KM)  # 前提：差距在折扣範圍內
+        self.assertEqual(cards[0].place_id, 'far')  # 偏好靠折扣勝出
+
+    def test_no_preference_sorts_by_distance(self):
+        from recommendations.services.recommend_engine import _rank_candidates
+        near = self._candidate('near', 25.003, 121.0, '韓式')
+        far = self._candidate('far', 25.006, 121.0, '日式')
+        cards = _rank_candidates([near, far], 2, 25.0, 121.0, preferred_categories=set())
+        self.assertEqual(cards[0].place_id, 'near')
+
+
+class DiversityTests(TestCase):
+    def _card(self, place_id, category, distance):
+        from recommendations.services.types import RestaurantCard
+        return RestaurantCard(
+            place_id=place_id, name=place_id, address='', lat=0, lng=0,
+            price_level=2, rating=4.0, price_matched=True, distance_km=distance,
+            navigation_url='', category=category, reason='', photo_url=None,
+        )
+
+    def test_reserves_slot_for_non_preferred(self):
+        from recommendations.services.recommend_engine import _select_with_diversity
+        cards = [
+            self._card('p1', '日式', 0.1),
+            self._card('p2', '日式', 0.2),
+            self._card('p3', '日式', 0.3),
+            self._card('o1', '韓式', 0.9),
+        ]
+        selected = _select_with_diversity(cards, 3, preferred_categories={'日式'})
+        categories = [c.category for c in selected]
+        self.assertEqual(len(selected), 3)
+        self.assertIn('韓式', categories)  # 保底至少一個非偏好
+
+    def test_cold_start_returns_top_k_unchanged(self):
+        from recommendations.services.recommend_engine import _select_with_diversity
+        cards = [self._card('p1', '日式', 0.1), self._card('p2', '韓式', 0.2), self._card('p3', '日式', 0.3)]
+        selected = _select_with_diversity(cards, 3, preferred_categories=set())
+        self.assertEqual([c.place_id for c in selected], ['p1', 'p2', 'p3'])
+
+    def test_all_preferred_still_fills_k(self):
+        from recommendations.services.recommend_engine import _select_with_diversity
+        cards = [self._card('p1', '日式', 0.1), self._card('p2', '日式', 0.2), self._card('p3', '日式', 0.3)]
+        selected = _select_with_diversity(cards, 3, preferred_categories={'日式'})
+        self.assertEqual(len(selected), 3)
