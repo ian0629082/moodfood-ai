@@ -5,6 +5,9 @@
     var RECOMMEND_URL = scriptEl.getAttribute('data-recommend-url');
     var RECOMMEND_WIDEN_URL = scriptEl.getAttribute('data-recommend-widen-url');
     var FAVORITE_TOGGLE_URL = scriptEl.getAttribute('data-favorite-toggle-url');
+    var LOG_SELECTION_URL = scriptEl.getAttribute('data-log-selection-url');
+    var PENDING_RATINGS_URL = scriptEl.getAttribute('data-pending-ratings-url');
+    var RATE_MEAL_URL = scriptEl.getAttribute('data-rate-meal-url');
     var SORRY_IMG_URL = document.getElementById('live-app').getAttribute('data-sorry-img');
     var CSRF_TOKEN = document.querySelector('#live-csrf-form [name=csrfmiddlewaretoken]').value;
 
@@ -455,10 +458,37 @@
         renderRestaurantList(list, result.restaurants);
     }
 
+    function findRestaurant(placeId) {
+        var results = [state.round1, state.round2];
+        for (var i = 0; i < results.length; i++) {
+            if (!results[i] || !results[i].restaurants) continue;
+            var match = results[i].restaurants.find(function (r) {
+                return r.placeId === placeId;
+            });
+            if (match) return match;
+        }
+        return null;
+    }
+
+    function logSelection(restaurant) {
+        if (!LOG_SELECTION_URL || !restaurant) return;
+        // 上報「使用者選了哪間」，屬回饋收集，失敗不影響推薦流程
+        fetch(LOG_SELECTION_URL, {
+            method: 'POST',
+            headers: jsonHeaders(),
+            body: JSON.stringify({
+                restaurant: restaurant,
+                mood: state.queryInput ? state.queryInput.mood : null,
+                motivation: state.queryInput ? state.queryInput.motivation : null,
+            }),
+        }).catch(function () {});
+    }
+
     function onSelectRestaurant(placeId) {
         state.selectedPlaceId = placeId;
         var last = state.history[state.history.length - 1];
         if (last) last.selected = placeId;
+        logSelection(findRestaurant(placeId));
         renderResults();
     }
 
@@ -556,4 +586,100 @@
     }
     el('live-startover-btn').addEventListener('click', startOver);
     el('live-startover-link').addEventListener('click', startOver);
+
+    // ---- Pending ratings (feedback loop) ----
+
+    function ratePending(placeId, rating, cardEl, errorEl) {
+        fetch(RATE_MEAL_URL, {
+            method: 'POST',
+            headers: jsonHeaders(),
+            body: JSON.stringify({ placeId: placeId, rating: rating }),
+        })
+            .then(parseJsonResponse)
+            .then(function () {
+                cardEl.classList.add('live-pending-card-done');
+                cardEl.querySelector('.live-pending-stars').setAttribute('aria-disabled', 'true');
+                var thanks = document.createElement('p');
+                thanks.className = 'live-pending-thanks';
+                thanks.textContent = '已記錄你的 ' + rating + ' 星評分，謝謝！';
+                cardEl.appendChild(thanks);
+            })
+            .catch(function (error) {
+                errorEl.hidden = false;
+                errorEl.textContent = error.message || '評分送出失敗，請稍後再試';
+            });
+    }
+
+    function renderPendingCard(item) {
+        var card = document.createElement('div');
+        card.className = 'live-pending-card';
+
+        var photoHtml = item.photoUrl
+            ? '<img src="' + escapeHtml(item.photoUrl) + '" alt="" class="live-pending-photo" loading="lazy">'
+            : '<div class="live-pending-photo live-pending-photo-empty">沒有商家照片</div>';
+        var categoryHtml = item.category ? '<span class="live-pill">' + escapeHtml(item.category) + '</span>' : '';
+
+        card.innerHTML =
+            photoHtml +
+            '<div class="live-pending-body">' +
+            '<span class="live-pending-name">' + escapeHtml(item.name) + '</span>' +
+            '<div class="live-pending-meta">' + categoryHtml + '</div>' +
+            '<div class="live-pending-stars" role="group" aria-label="評分"></div>' +
+            '<p class="live-pending-error" hidden></p>' +
+            '</div>';
+
+        var starsEl = card.querySelector('.live-pending-stars');
+        var errorEl = card.querySelector('.live-pending-error');
+        for (var i = 1; i <= 5; i++) {
+            (function (value) {
+                var star = document.createElement('button');
+                star.type = 'button';
+                star.className = 'live-star';
+                star.textContent = '☆';
+                star.setAttribute('aria-label', value + ' 星');
+                star.addEventListener('mouseenter', function () {
+                    paintStars(starsEl, value);
+                });
+                star.addEventListener('mouseleave', function () {
+                    paintStars(starsEl, Number(starsEl.getAttribute('data-rated') || 0));
+                });
+                star.addEventListener('click', function () {
+                    if (starsEl.getAttribute('aria-disabled') === 'true') return;
+                    starsEl.setAttribute('data-rated', value);
+                    paintStars(starsEl, value);
+                    ratePending(item.placeId, value, card, errorEl);
+                });
+                starsEl.appendChild(star);
+            })(i);
+        }
+        return card;
+    }
+
+    function paintStars(starsEl, count) {
+        var stars = starsEl.querySelectorAll('.live-star');
+        stars.forEach(function (star, index) {
+            var filled = index < count;
+            star.textContent = filled ? '★' : '☆';
+            star.classList.toggle('live-star-filled', filled);
+        });
+    }
+
+    function loadPendingRatings() {
+        if (!PENDING_RATINGS_URL) return;
+        fetch(PENDING_RATINGS_URL, { headers: { 'X-CSRFToken': CSRF_TOKEN } })
+            .then(parseJsonResponse)
+            .then(function (data) {
+                var items = (data && data.pending) || [];
+                if (items.length === 0) return;
+                var listEl = el('live-pending-list');
+                listEl.innerHTML = '';
+                items.forEach(function (item) {
+                    listEl.appendChild(renderPendingCard(item));
+                });
+                el('live-pending').hidden = false;
+            })
+            .catch(function () {});
+    }
+
+    loadPendingRatings();
 })();

@@ -1256,3 +1256,114 @@ button:hover {
         grid-template-columns: 1fr;
     }
 }
+
+/* ---- Pending ratings (feedback loop) ---- */
+
+.live-pending {
+    width: min(560px, 100%);
+    margin: 1.5rem auto 0;
+    padding: 1.25rem;
+    background: var(--panel-strong);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow-md);
+}
+
+.live-pending-title {
+    font-size: 1rem;
+    margin: 0 0 1rem;
+    color: var(--ink);
+}
+
+.live-pending-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.live-pending-card {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 0.6rem;
+}
+
+.live-pending-photo {
+    width: 88px;
+    height: 88px;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+}
+
+.live-pending-photo-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.7rem;
+    background: var(--field);
+}
+
+.live-pending-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.live-pending-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.live-pending-meta {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.live-pending-stars {
+    display: flex;
+    gap: 0.15rem;
+}
+
+.live-star {
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.live-star-filled {
+    color: var(--amber);
+}
+
+.live-pending-stars[aria-disabled="true"] .live-star {
+    cursor: default;
+}
+
+.live-pending-thanks {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    color: var(--teal);
+}
+
+.live-pending-error {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    color: var(--rose);
+}
+
+.live-pending-card-done {
+    opacity: 0.7;
+}

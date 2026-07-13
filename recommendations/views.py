@@ -21,7 +21,7 @@ from .forms import (
     PasswordResetVerifyForm,
     PreferenceRegistrationForm,
 )
-from .models import FavoriteRestaurant, PasswordResetCode
+from .models import FavoriteRestaurant, MealFeedback, PasswordResetCode
 from .rate_limit import check_recommend_rate_limit
 from .services import llm_client, places_client, recommend_engine
 from .services.dictionary import MOOD_LABELS, MOTIVATION_LABELS
@@ -30,6 +30,7 @@ from .services.types import Profile, TierQueries
 DEFAULT_REASON = '這間餐廳也符合你目前設定的條件，值得一試。'
 PHOTO_NAME_PATTERN = re.compile(r'^places/[^/]+/photos/[^/]+$')
 MAX_FAVORITE_TEXT_LENGTH = 1000
+PENDING_RATINGS_LIMIT = 20
 PASSWORD_RESET_CODE_MINUTES = 10
 PASSWORD_RESET_MAX_ATTEMPTS = 5
 PASSWORD_RESET_RESEND_SECONDS = 60
@@ -351,6 +352,69 @@ def toggle_favorite_api(request):
 
     favorite = FavoriteRestaurant.objects.create(user=request.user, place_id=place_id, **defaults)
     return JsonResponse({'placeId': place_id, 'isFavorite': True, 'restaurant': favorite.to_card_dict()})
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def log_selection_api(request):
+    body = _request_json(request)
+    if not isinstance(body, dict):
+        return JsonResponse({'error': '無效的請求內容'}, status=400)
+
+    restaurant = body.get('restaurant') if isinstance(body.get('restaurant'), dict) else body
+    place_id = _text(restaurant.get('placeId') or restaurant.get('place_id'), 255)
+    name = _text(restaurant.get('name'), 255)
+    if not place_id or not name:
+        return JsonResponse({'error': '缺少餐廳資訊'}, status=400)
+
+    MealFeedback.objects.update_or_create(
+        user=request.user,
+        place_id=place_id,
+        defaults={
+            'name': name,
+            'address': _text(restaurant.get('address'), 500),
+            'category': _text(restaurant.get('category'), 255),
+            'photo_url': _text(restaurant.get('photoUrl')),
+            'navigation_url': _text(restaurant.get('navigationUrl')),
+            'mood': _text(body.get('mood'), 50),
+            'motivation': _text(body.get('motivation'), 50),
+            'selected_at': timezone.now(),
+        },
+    )
+    return JsonResponse({'placeId': place_id, 'logged': True})
+
+
+@login_required(login_url='recommendations:login')
+def pending_ratings_api(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': '僅支援 GET'}, status=405)
+
+    pending = MealFeedback.objects.filter(user=request.user, rating__isnull=True)[:PENDING_RATINGS_LIMIT]
+    return JsonResponse({'pending': [feedback.to_pending_dict() for feedback in pending]})
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def rate_meal_api(request):
+    body = _request_json(request)
+    if not isinstance(body, dict):
+        return JsonResponse({'error': '無效的請求內容'}, status=400)
+
+    place_id = _text(body.get('placeId') or body.get('place_id'), 255)
+    rating = _int_or_none(body.get('rating'))
+    if not place_id:
+        return JsonResponse({'error': '缺少餐廳 placeId'}, status=400)
+    if rating is None or not (1 <= rating <= 5):
+        return JsonResponse({'error': '評分必須是 1 到 5 之間的整數'}, status=400)
+
+    feedback = MealFeedback.objects.filter(user=request.user, place_id=place_id).first()
+    if feedback is None:
+        return JsonResponse({'error': '找不到對應的用餐紀錄'}, status=404)
+
+    feedback.rating = rating
+    feedback.rated_at = timezone.now()
+    feedback.save(update_fields=['rating', 'rated_at', 'updated_at'])
+    return JsonResponse({'placeId': place_id, 'rating': rating})
 
 
 @login_required(login_url='recommendations:login')

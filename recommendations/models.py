@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib.auth.hashers import check_password
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -54,6 +55,60 @@ class FavoriteRestaurant(models.Model):
             'photoUrl': self.photo_url,
             'navigationUrl': self.navigation_url,
             'isFavorite': True,
+        }
+
+
+class MealFeedback(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='meal_feedbacks',
+        verbose_name='使用者',
+    )
+    place_id = models.CharField('Google Place ID', max_length=255)
+    name = models.CharField('餐廳名稱', max_length=255)
+    address = models.CharField('地址', max_length=500, blank=True)
+    category = models.CharField('分類', max_length=255, blank=True)
+    photo_url = models.CharField('照片代理網址', max_length=1000, blank=True)
+    navigation_url = models.URLField('導航網址', max_length=1000, blank=True)
+    mood = models.CharField('心情', max_length=50, blank=True)
+    motivation = models.CharField('動機', max_length=50, blank=True)
+    rating = models.PositiveSmallIntegerField(
+        '評分',
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+    )
+    selected_at = models.DateTimeField('選擇時間', default=timezone.now)
+    rated_at = models.DateTimeField('評分時間', null=True, blank=True)
+    created_at = models.DateTimeField('建立時間', auto_now_add=True)
+    updated_at = models.DateTimeField('更新時間', auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'place_id'], name='unique_user_meal_feedback_place'),
+        ]
+        indexes = [
+            models.Index(fields=['user', 'rating']),
+            models.Index(fields=['user', 'rated_at']),
+        ]
+        ordering = ['-selected_at']
+        verbose_name = '用餐回饋'
+        verbose_name_plural = '用餐回饋'
+
+    def __str__(self):
+        return f'{self.user} - {self.name} ({self.rating or "未評分"})'
+
+    def to_pending_dict(self) -> dict:
+        return {
+            'placeId': self.place_id,
+            'name': self.name,
+            'address': self.address,
+            'category': self.category,
+            'photoUrl': self.photo_url,
+            'navigationUrl': self.navigation_url,
+            'rating': self.rating,
+            'selectedAt': self.selected_at.isoformat(),
         }
 
 

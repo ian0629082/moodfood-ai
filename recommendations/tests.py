@@ -12,7 +12,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
-from .models import FavoriteRestaurant, PasswordResetCode
+from .models import FavoriteRestaurant, MealFeedback, PasswordResetCode
 from .rate_limit import COOLDOWN_SECONDS, DAILY_LIMIT, check_recommend_rate_limit
 from .services.places_client import build_external_links
 from .services.types import RestaurantCard, TierQueries
@@ -693,3 +693,118 @@ class RecommendApiRateLimitIntegrationTests(TestCase):
         self.assertEqual(second.status_code, 429)
         self.assertEqual(second.json()['reason'], 'cooldown')
         mock_recommend.assert_called_once()
+
+
+class LogSelectionApiTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="selector", password="testpass123")
+        self.client = Client()
+        self.client.force_login(self.user)
+
+    def _post(self, payload):
+        return self.client.post(
+            reverse("recommendations:log_selection"),
+            data=json.dumps(payload),
+            content_type="application/json",
+        )
+
+    def test_logs_selection_row(self):
+        response = self._post({
+            "restaurant": {
+                "placeId": "places/abc123",
+                "name": "\u842C\u6708\u6A13",
+                "address": "\u53F0\u4E2D\u5E02\u897F\u5340",
+                "category": "\u706B\u9505",
+                "photoUrl": "/photo/?name=x",
+                "navigationUrl": "https://maps.google.com/x",
+            },
+            "mood": "happy",
+            "motivation": "gathering",
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["logged"])
+        row = MealFeedback.objects.get(user=self.user, place_id="places/abc123")
+        self.assertEqual(row.name, "\u842C\u6708\u6A13")
+        self.assertEqual(row.category, "\u706B\u9505")
+        self.assertEqual(row.mood, "happy")
+        self.assertIsNone(row.rating)
+
+    def test_reselect_updates_single_row(self):
+        self._post({"restaurant": {"placeId": "places/abc", "name": "A"}})
+        self._post({"restaurant": {"placeId": "places/abc", "name": "A"}})
+        self.assertEqual(MealFeedback.objects.filter(user=self.user, place_id="places/abc").count(), 1)
+
+    def test_missing_name_rejected(self):
+        response = self._post({"restaurant": {"placeId": "places/abc"}})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(MealFeedback.objects.count(), 0)
+
+    def test_requires_login(self):
+        self.client.logout()
+        response = self._post({"restaurant": {"placeId": "places/abc", "name": "A"}})
+        self.assertEqual(response.status_code, 302)
+
+
+class RateMealApiTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='rater', password='testpass123')
+        self.other = User.objects.create_user(username='other', password='testpass123')
+        self.client = Client()
+        self.client.force_login(self.user)
+        self.feedback = MealFeedback.objects.create(
+            user=self.user, place_id='places/abc', name='A餐廳', category='火鍋',
+        )
+
+    def _rate(self, payload):
+        return self.client.post(
+            reverse('recommendations:rate_meal'),
+            data=json.dumps(payload),
+            content_type='application/json',
+        )
+
+    def test_rating_sets_value_and_timestamp(self):
+        response = self._rate({'placeId': 'places/abc', 'rating': 5})
+        self.assertEqual(response.status_code, 200)
+        self.feedback.refresh_from_db()
+        self.assertEqual(self.feedback.rating, 5)
+        self.assertIsNotNone(self.feedback.rated_at)
+
+    def test_rating_out_of_range_rejected(self):
+        for bad in (0, 6, 'x', None):
+            response = self._rate({'placeId': 'places/abc', 'rating': bad})
+            self.assertEqual(response.status_code, 400)
+        self.feedback.refresh_from_db()
+        self.assertIsNone(self.feedback.rating)
+
+    def test_rating_unknown_place_returns_404(self):
+        response = self._rate({'placeId': 'places/nope', 'rating': 3})
+        self.assertEqual(response.status_code, 404)
+
+    def test_cannot_rate_other_users_feedback(self):
+        MealFeedback.objects.create(user=self.other, place_id='places/xyz', name='別人的')
+        response = self._rate({'placeId': 'places/xyz', 'rating': 4})
+        self.assertEqual(response.status_code, 404)
+
+
+class PendingRatingsApiTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='pender', password='testpass123')
+        self.client = Client()
+        self.client.force_login(self.user)
+
+    def test_lists_only_unrated_for_user(self):
+        MealFeedback.objects.create(user=self.user, place_id='p1', name='未評分')
+        MealFeedback.objects.create(user=self.user, place_id='p2', name='已評分', rating=4)
+        other = User.objects.create_user(username='someoneelse', password='testpass123')
+        MealFeedback.objects.create(user=other, place_id='p3', name='別人的未評分')
+
+        response = self.client.get(reverse('recommendations:pending_ratings'))
+        self.assertEqual(response.status_code, 200)
+        pending = response.json()['pending']
+        place_ids = [item['placeId'] for item in pending]
+        self.assertEqual(place_ids, ['p1'])
+
+    def test_requires_login(self):
+        self.client.logout()
+        response = self.client.get(reverse('recommendations:pending_ratings'))
+        self.assertEqual(response.status_code, 302)
