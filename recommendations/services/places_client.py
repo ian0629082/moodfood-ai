@@ -1,4 +1,5 @@
 import math
+from urllib.parse import quote, urlencode
 
 import requests
 from django.conf import settings
@@ -25,6 +26,8 @@ FIELD_MASK = ','.join([
     'places.primaryTypeDisplayName',
     'places.types',
     'places.photos',
+    'places.delivery',
+    'places.takeout',
 ])
 
 
@@ -78,6 +81,7 @@ def search_places_text(query: str, lat: float, lng: float, radius_meters: float)
             types=place.get('types') or [],
             category=(place.get('primaryTypeDisplayName') or {}).get('text'),
             photo_name=photos[0]['name'] if photos else None,
+            supports_order=bool(place.get('delivery') or place.get('takeout')),
         ))
     return candidates
 
@@ -97,6 +101,35 @@ def haversine_distance_km(lat1: float, lng1: float, lat2: float, lng2: float) ->
 def build_navigation_url(place_id: str, lat: float, lng: float) -> str:
     destination = f'{lat},{lng}'
     return f'https://www.google.com/maps/dir/?api=1&destination={destination}&destination_place_id={place_id}'
+
+
+def _query_string(params: dict[str, str | float]) -> str:
+    return urlencode(params, quote_via=quote)
+
+
+def build_external_links(
+    name: str,
+    address: str,
+    place_id: str | None = None,
+    supports_order: bool = True,
+) -> dict[str, str]:
+    # 外送平台（Uber Eats/Foodpanda）的搜尋連結會被平台的「先選外送地址」定位牆
+    # 吃掉關鍵字，冷連結不可靠；改用 place_id 直接開該店的 Google 地圖頁，
+    # 由 Google 官方整合好的「線上點餐」入口導流，精準且不受定位牆影響。
+    keyword = name.strip() if name else ''
+    full_query = ' '.join(part.strip() for part in [name, address] if part and part.strip())
+    if not keyword:
+        return {}
+
+    links: dict[str, str] = {}
+
+    # 只有 Google 標示該店有外送/外帶時才提供點餐入口（近似「有無線上點餐」）。
+    if supports_order and place_id:
+        order_params: dict[str, str | float] = {'api': 1, 'query': keyword, 'query_place_id': place_id}
+        links['googleMapsOrder'] = f'https://www.google.com/maps/search/?{_query_string(order_params)}'
+
+    links['reservationSearch'] = f'https://www.google.com/search?{_query_string({"q": f"{full_query} 訂位"})}'
+    return links
 
 
 def fetch_photo(photo_name: str) -> tuple[bytes, str]:

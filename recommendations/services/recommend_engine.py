@@ -2,8 +2,13 @@ from urllib.parse import quote
 
 from .dictionary import DIETARY_RESTRICTION_INFO, MOOD_LABELS, MOOD_TIERS, MOTIVATION_KEYWORDS, MOTIVATION_LABELS
 from .llm_client import refine_search_query
-from .places_client import build_navigation_url, haversine_distance_km, search_places_text
+from .places_client import build_external_links, build_navigation_url, haversine_distance_km, search_places_text
 from .types import PlaceCandidate, Profile, RestaurantCard, TierQueries
+
+# 偏好類型的距離折扣（公里）：有上限的軟推，讓偏好佔便宜但贏不了明顯更近的店
+BOOST_DISTANCE_DISCOUNT_KM = 0.5
+# 一組推薦中至少保留幾個非偏好類型名額，避免同溫層
+DIVERSITY_MIN_OTHER = 1
 
 
 def _apply_hard_filters(candidates: list[PlaceCandidate], profile: Profile) -> list[PlaceCandidate]:
@@ -24,7 +29,14 @@ def _apply_hard_filters(candidates: list[PlaceCandidate], profile: Profile) -> l
     return filtered
 
 
-def _rank_candidates(candidates: list[PlaceCandidate], price_level: int, lat: float, lng: float) -> list[RestaurantCard]:
+def _rank_candidates(
+    candidates: list[PlaceCandidate],
+    price_level: int,
+    lat: float,
+    lng: float,
+    preferred_categories: set[str] | None = None,
+) -> list[RestaurantCard]:
+    preferred_categories = preferred_categories or set()
     cards = []
     for c in candidates:
         price_matched = c.price_level is None or c.price_level == price_level
@@ -43,9 +55,57 @@ def _rank_candidates(candidates: list[PlaceCandidate], price_level: int, lat: fl
             category=c.category,
             reason='',
             photo_url=f'/photo/?name={quote(c.photo_name)}' if c.photo_name else None,
+            external_links=build_external_links(c.name, c.address, c.place_id, c.supports_order),
         ))
-    cards.sort(key=lambda card: (0 if card.price_matched else 1, card.distance_km))
+
+    def sort_key(card: RestaurantCard):
+        # 偏好類型享有距離折扣（軟推），距離仍是主要依據，避免為偏好跑太遠
+        discount = BOOST_DISTANCE_DISCOUNT_KM if card.category in preferred_categories else 0
+        return (0 if card.price_matched else 1, card.distance_km - discount)
+
+    cards.sort(key=sort_key)
     return cards
+
+
+def _select_with_diversity(
+    cards: list[RestaurantCard],
+    k: int,
+    preferred_categories: set[str] | None,
+    min_other: int = DIVERSITY_MIN_OTHER,
+) -> list[RestaurantCard]:
+    """從已排序的 cards 取前 k 個，但保底至少 min_other 個非偏好類型（在有足夠非偏好時）。
+
+    無偏好資料或候選不足時，退回單純取前 k，維持原行為。
+    """
+    preferred_categories = preferred_categories or set()
+    if not preferred_categories or len(cards) <= k:
+        return cards[:k]
+
+    others_available = sum(1 for c in cards if c.category not in preferred_categories)
+    reserve = min(min_other, others_available)
+    max_preferred = k - reserve
+
+    selected: list[RestaurantCard] = []
+    preferred_count = 0
+    for card in cards:
+        if len(selected) == k:
+            break
+        is_preferred = card.category in preferred_categories
+        if is_preferred and preferred_count >= max_preferred:
+            continue  # 跳過，把名額留給非偏好類型
+        selected.append(card)
+        if is_preferred:
+            preferred_count += 1
+
+    # 理論上已填滿；保險起見補足（例如非偏好其實不足）
+    if len(selected) < k:
+        for card in cards:
+            if len(selected) == k:
+                break
+            if card not in selected:
+                selected.append(card)
+
+    return selected
 
 
 def _resolve_tier_queries(mood: str, motivation: str, profile: Profile, cached: TierQueries | None = None) -> TierQueries:
@@ -77,6 +137,7 @@ def _search_tier(
     exclude_ids: set[str],
     max_distance_km: float,
     merged: dict[str, PlaceCandidate],
+    preferred_categories: set[str] | None = None,
 ) -> list[RestaurantCard]:
     results = search_places_text(query, lat, lng, radius_km * 1000)
     filtered = [
@@ -87,7 +148,7 @@ def _search_tier(
     for r in filtered:
         merged.setdefault(r.place_id, r)
 
-    return _rank_candidates(list(merged.values()), price_level, lat, lng)
+    return _rank_candidates(list(merged.values()), price_level, lat, lng, preferred_categories)
 
 
 def _compute_max_distance_km(distance_km: float) -> float:
@@ -106,6 +167,7 @@ def get_round1_recommendations(
     lng: float,
     distance_km: float,
     price_level: int,
+    preferred_categories: set[str] | None = None,
 ) -> tuple[list[RestaurantCard], bool, TierQueries]:
     exclude_ids = set(profile.excluded_place_ids)
     tier_queries = _resolve_tier_queries(mood, motivation, profile)
@@ -113,7 +175,10 @@ def get_round1_recommendations(
     merged: dict[str, PlaceCandidate] = {}
 
     def search(query: str, radius_km: float) -> list[RestaurantCard]:
-        return _search_tier(query, profile, lat, lng, radius_km, price_level, exclude_ids, max_distance_km, merged)
+        return _search_tier(
+            query, profile, lat, lng, radius_km, price_level, exclude_ids, max_distance_km, merged,
+            preferred_categories,
+        )
 
     ranked = search(tier_queries.tier1, distance_km)
 
@@ -127,7 +192,7 @@ def get_round1_recommendations(
         if len(ranked) == 0:
             ranked = search(tier_queries.tier3, distance_km + 1)
 
-    return ranked[:3], rescued, tier_queries
+    return _select_with_diversity(ranked, 3, preferred_categories), rescued, tier_queries
 
 
 def _run_full_relax_cascade(
@@ -140,13 +205,17 @@ def _run_full_relax_cascade(
     exclude_ids: set[str],
     max_distance_km: float,
     needed: int,
+    preferred_categories: set[str] | None = None,
 ) -> tuple[list[RestaurantCard], bool]:
     merged: dict[str, PlaceCandidate] = {}
     queries = [q for q in [tier_queries.tier1, tier_queries.tier2, tier_queries.tier3] if q]
 
     ranked: list[RestaurantCard] = []
     for query in queries:
-        ranked = _search_tier(query, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, merged)
+        ranked = _search_tier(
+            query, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, merged,
+            preferred_categories,
+        )
         if len(ranked) >= needed:
             return ranked, False
 
@@ -154,7 +223,8 @@ def _run_full_relax_cascade(
     relaxed_price_level = min(price_level + 1, 4)
     for query in queries:
         ranked = _search_tier(
-            query, profile, lat, lng, relaxed_distance_km, relaxed_price_level, exclude_ids, max_distance_km, merged
+            query, profile, lat, lng, relaxed_distance_km, relaxed_price_level, exclude_ids, max_distance_km, merged,
+            preferred_categories,
         )
         if len(ranked) >= needed:
             return ranked, True
@@ -172,16 +242,18 @@ def get_round2_recommendations(
     price_level: int,
     exclude_place_ids: list[str],
     tier_queries: TierQueries | None = None,
+    preferred_categories: set[str] | None = None,
 ) -> tuple[list[RestaurantCard], bool, TierQueries]:
     exclude_ids = set(exclude_place_ids) | set(profile.excluded_place_ids)
     resolved_queries = _resolve_tier_queries(mood, motivation, profile, tier_queries)
     max_distance_km = _compute_max_distance_km(distance_km)
 
     restaurants, relaxed = _run_full_relax_cascade(
-        resolved_queries, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, 3
+        resolved_queries, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, 3,
+        preferred_categories,
     )
 
-    return restaurants[:3], relaxed, resolved_queries
+    return _select_with_diversity(restaurants, 3, preferred_categories), relaxed, resolved_queries
 
 
 def get_widen_recommendations(
@@ -193,12 +265,14 @@ def get_widen_recommendations(
     exclude_place_ids: list[str],
     tier_queries: TierQueries,
     needed: int,
+    preferred_categories: set[str] | None = None,
 ) -> list[RestaurantCard]:
     exclude_ids = set(exclude_place_ids) | set(profile.excluded_place_ids)
     max_distance_km = _compute_max_distance_km(distance_km)
 
     restaurants, _relaxed = _run_full_relax_cascade(
-        tier_queries, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, needed
+        tier_queries, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, needed,
+        preferred_categories,
     )
 
     return restaurants[:needed]

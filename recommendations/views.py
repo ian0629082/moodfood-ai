@@ -21,15 +21,17 @@ from .forms import (
     PasswordResetVerifyForm,
     PreferenceRegistrationForm,
 )
-from .models import FavoriteRestaurant, PasswordResetCode
+from .models import FavoriteRestaurant, MealFeedback, PasswordResetCode
 from .rate_limit import check_recommend_rate_limit
-from .services import llm_client, places_client, recommend_engine
+from .services import llm_client, places_client, preference, recommend_engine
 from .services.dictionary import MOOD_LABELS, MOTIVATION_LABELS
 from .services.types import Profile, TierQueries
 
 DEFAULT_REASON = '這間餐廳也符合你目前設定的條件，值得一試。'
 PHOTO_NAME_PATTERN = re.compile(r'^places/[^/]+/photos/[^/]+$')
 MAX_FAVORITE_TEXT_LENGTH = 1000
+PENDING_RATINGS_LIMIT = 20
+HIGH_RATING_THRESHOLD = 4
 PASSWORD_RESET_CODE_MINUTES = 10
 PASSWORD_RESET_MAX_ATTEMPTS = 5
 PASSWORD_RESET_RESEND_SECONDS = 60
@@ -262,6 +264,24 @@ def favorites(request):
     )
 
 
+@login_required(login_url='recommendations:login')
+def high_ratings(request):
+    feedbacks = list(
+        MealFeedback.objects.filter(user=request.user, rating__gte=HIGH_RATING_THRESHOLD)
+        .order_by('-rating', '-rated_at')
+    )
+    for feedback in feedbacks:
+        # 高星頁不 gate 外送（B 方案）：一律提供 Google 地圖點餐入口
+        feedback.external_links = places_client.build_external_links(
+            feedback.name, feedback.address, feedback.place_id, supports_order=True,
+        )
+    return render(
+        request,
+        'recommendations/high_ratings.html',
+        {'high_rated_restaurants': feedbacks},
+    )
+
+
 def _favorite_place_ids(user, restaurants):
     place_ids = [restaurant.place_id for restaurant in restaurants]
     if not place_ids:
@@ -354,6 +374,79 @@ def toggle_favorite_api(request):
 
 
 @login_required(login_url='recommendations:login')
+@require_POST
+def log_selection_api(request):
+    body = _request_json(request)
+    if not isinstance(body, dict):
+        return JsonResponse({'error': '無效的請求內容'}, status=400)
+
+    restaurant = body.get('restaurant') if isinstance(body.get('restaurant'), dict) else body
+    place_id = _text(restaurant.get('placeId') or restaurant.get('place_id'), 255)
+    name = _text(restaurant.get('name'), 255)
+    if not place_id or not name:
+        return JsonResponse({'error': '缺少餐廳資訊'}, status=400)
+
+    MealFeedback.objects.update_or_create(
+        user=request.user,
+        place_id=place_id,
+        defaults={
+            'name': name,
+            'address': _text(restaurant.get('address'), 500),
+            'lat': _float_or_none(restaurant.get('lat')),
+            'lng': _float_or_none(restaurant.get('lng')),
+            'category': _text(restaurant.get('category'), 255),
+            'photo_url': _text(restaurant.get('photoUrl')),
+            'navigation_url': _text(restaurant.get('navigationUrl')),
+            'mood': _text(body.get('mood'), 50),
+            'motivation': _text(body.get('motivation'), 50),
+            'selected_at': timezone.now(),
+        },
+    )
+    return JsonResponse({'placeId': place_id, 'logged': True})
+
+
+@login_required(login_url='recommendations:login')
+def pending_ratings_api(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': '僅支援 GET'}, status=405)
+
+    pending = MealFeedback.objects.filter(user=request.user, rating__isnull=True)[:PENDING_RATINGS_LIMIT]
+    return JsonResponse({'pending': [feedback.to_pending_dict() for feedback in pending]})
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def rate_meal_api(request):
+    body = _request_json(request)
+    if not isinstance(body, dict):
+        return JsonResponse({'error': '無效的請求內容'}, status=400)
+
+    place_id = _text(body.get('placeId') or body.get('place_id'), 255)
+    rating = _int_or_none(body.get('rating'))
+    if not place_id:
+        return JsonResponse({'error': '缺少餐廳 placeId'}, status=400)
+    if rating is None or not (1 <= rating <= 5):
+        return JsonResponse({'error': '評分必須是 1 到 5 之間的整數'}, status=400)
+
+    feedback = MealFeedback.objects.filter(user=request.user, place_id=place_id).first()
+    if feedback is None:
+        return JsonResponse({'error': '找不到對應的用餐紀錄'}, status=404)
+
+    feedback.rating = rating
+    feedback.rated_at = timezone.now()
+    feedback.save(update_fields=['rating', 'rated_at', 'updated_at'])
+    return JsonResponse({'placeId': place_id, 'rating': rating})
+
+
+def _apply_blocklist(user, profile):
+    """將使用者的低分黑名單併入排除清單，讓推薦引擎三輪都自動避開。"""
+    blocklist = preference.get_user_blocklist(user)
+    if blocklist:
+        profile.excluded_place_ids = list(set(profile.excluded_place_ids) | blocklist)
+    return profile
+
+
+@login_required(login_url='recommendations:login')
 def recommend_api(request):
     if request.method != 'POST':
         return JsonResponse({'error': '僅支援 POST'}, status=405)
@@ -372,6 +465,7 @@ def recommend_api(request):
     distance_km = body.get('distanceKm')
     round_ = body.get('round')
     profile = Profile.from_dict(body.get('profile') or {})
+    profile = _apply_blocklist(request.user, profile)
     exclude_place_ids = body.get('excludePlaceIds') or []
     tier_queries_data = body.get('tierQueries')
     tier_queries = TierQueries.from_dict(tier_queries_data) if tier_queries_data else None
@@ -381,10 +475,16 @@ def recommend_api(request):
     if rate_limit_response is not None:
         return rate_limit_response
 
+    preferred_categories = preference.get_preferred_categories(request.user)
+
     try:
         if round_ == 1:
+            # 開始全新一輪推薦時，清掉上一輪沒評分的待評分紀錄，避免越積越多；
+            # 已評分的（含低分）保留，供高星頁與排除低分等回饋回灌使用。
+            MealFeedback.objects.filter(user=request.user, rating__isnull=True).delete()
+
             restaurants, rescued, resolved_queries = recommend_engine.get_round1_recommendations(
-                mood, motivation, profile, lat, lng, distance_km, price_level,
+                mood, motivation, profile, lat, lng, distance_km, price_level, preferred_categories,
             )
             opening, restaurants_payload = _restaurants_with_reasons(
                 request.user, restaurants, mood_label, motivation_label
@@ -404,6 +504,7 @@ def recommend_api(request):
 
         restaurants, relaxed, resolved_queries = recommend_engine.get_round2_recommendations(
             mood, motivation, profile, lat, lng, distance_km, price_level, exclude_place_ids, tier_queries,
+            preferred_categories,
         )
         opening, restaurants_payload = _restaurants_with_reasons(
             request.user, restaurants, mood_label, motivation_label
@@ -441,6 +542,7 @@ def recommend_widen_api(request):
     price_level = body.get('priceLevel')
     distance_km = body.get('distanceKm')
     profile = Profile.from_dict(body.get('profile') or {})
+    profile = _apply_blocklist(request.user, profile)
     exclude_place_ids = body.get('excludePlaceIds') or []
     needed = body.get('needed', 0)
     tier_queries = TierQueries.from_dict(tier_queries_data)
@@ -449,9 +551,12 @@ def recommend_widen_api(request):
     if rate_limit_response is not None:
         return rate_limit_response
 
+    preferred_categories = preference.get_preferred_categories(request.user)
+
     try:
         restaurants = recommend_engine.get_widen_recommendations(
             profile, lat, lng, distance_km, price_level, exclude_place_ids, tier_queries, needed,
+            preferred_categories,
         )
         _opening, restaurants_payload = _restaurants_with_reasons(
             request.user, restaurants, MOOD_LABELS[mood], MOTIVATION_LABELS[motivation]

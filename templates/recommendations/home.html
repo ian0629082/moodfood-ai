@@ -1,5 +1,6 @@
 {% extends "recommendations/base.html" %}
 {% load static %}
+{% load static_version %}
 
 {% block title %}用餐選擇小幫手{% endblock %}
 
@@ -10,6 +11,7 @@
         </div>
         <div class="nav-actions">
             <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
+            <a href="{% url 'recommendations:high_ratings' %}">我的高星評價</a>
             <span class="account-name">{{ request.user.username }}</span>
             <form method="post" action="{% url 'recommendations:logout' %}">
                 {% csrf_token %}
@@ -24,13 +26,20 @@
         <p id="live-error" class="live-error" hidden></p>
 
         <!-- Step: home -->
-        <section id="live-step-home" class="live-step live-step-home">
-            <img src="{% static 'recommendations/img/resdecbgpic.jpg' %}" alt="" class="live-hero-bg">
-            <div class="live-home-actions">
-                <p id="live-location-status" class="live-location-status" hidden>已取得目前位置</p>
-                <button type="button" id="live-locate-btn" class="live-btn live-btn-light">取得目前位置</button>
-                <p id="live-location-error" class="live-location-error" hidden></p>
-                <button type="button" id="live-start-btn" class="live-btn live-btn-dark" disabled>開始推薦</button>
+        <section id="live-step-home" class="live-step">
+            <div class="live-step-home">
+                <img src="{% static 'recommendations/img/resdecbgpic.jpg' %}" alt="" class="live-hero-bg">
+                <div class="live-home-actions">
+                    <p id="live-location-status" class="live-location-status" hidden>已取得目前位置</p>
+                    <button type="button" id="live-locate-btn" class="live-btn live-btn-light">取得目前位置</button>
+                    <p id="live-location-error" class="live-location-error" hidden></p>
+                    <button type="button" id="live-start-btn" class="live-btn live-btn-dark" disabled>開始推薦</button>
+                </div>
+            </div>
+
+            <div id="live-pending" class="live-pending" hidden>
+                <h2 class="live-pending-title">你最近選過的餐廳，吃得如何？</h2>
+                <div id="live-pending-list" class="live-pending-list"></div>
             </div>
         </section>
 
@@ -196,8 +205,11 @@
 {% endblock %}
 
 {% block extra_scripts %}
-    <script src="{% static 'recommendations/live_recommend.js' %}"
+    <script src="{% versioned_static 'recommendations/live_recommend.js' %}"
             data-recommend-url="{% url 'recommendations:recommend' %}"
             data-recommend-widen-url="{% url 'recommendations:recommend_widen' %}"
-            data-favorite-toggle-url="{% url 'recommendations:toggle_favorite' %}"></script>
+            data-favorite-toggle-url="{% url 'recommendations:toggle_favorite' %}"
+            data-log-selection-url="{% url 'recommendations:log_selection' %}"
+            data-pending-ratings-url="{% url 'recommendations:pending_ratings' %}"
+            data-rate-meal-url="{% url 'recommendations:rate_meal' %}"></script>
 {% endblock %}

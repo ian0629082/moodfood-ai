@@ -1,0 +1,167 @@
+{% extends "recommendations/base.html" %}
+
+{% block title %}我的高星評價｜用餐選擇小幫手{% endblock %}
+
+{% block content %}
+    <nav class="top-nav" aria-label="使用者選單">
+        <div class="nav-brand">
+            <span>用餐選擇小幫手</span>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'recommendations:home' %}">回首頁</a>
+            <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
+            <span class="account-name">{{ request.user.username }}</span>
+            <form method="post" action="{% url 'recommendations:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="link-button">登出</button>
+            </form>
+        </div>
+    </nav>
+
+    <form id="high-rating-csrf-form" hidden>{% csrf_token %}</form>
+
+    <section class="favorites-page panel">
+        <div class="favorites-heading">
+            <p class="eyebrow">High ratings</p>
+            <h1>我的高星評價</h1>
+            <p class="favorite-address">你給 4 星以上的餐廳都會留在這裡，想再吃時可以直接點餐。重新評分低於 4 星就會移除。</p>
+        </div>
+
+        {% if high_rated_restaurants %}
+            <div class="favorite-list">
+                {% for restaurant in high_rated_restaurants %}
+                    <article class="favorite-card" data-place-id="{{ restaurant.place_id }}">
+                        {% if restaurant.photo_url %}
+                            <img src="{{ restaurant.photo_url }}" alt="" class="favorite-photo" loading="lazy">
+                        {% else %}
+                            <div class="favorite-photo favorite-photo-empty">沒有商家照片</div>
+                        {% endif %}
+                        <div class="favorite-body">
+                            <div class="favorite-topline">
+                                <h2>{{ restaurant.name }}</h2>
+                            </div>
+                            <div class="live-card-meta">
+                                {% if restaurant.category %}
+                                    <span class="live-pill">{{ restaurant.category }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="favorite-address">{{ restaurant.address }}</p>
+
+                            <div class="hr-rating">
+                                <span class="hr-rating-label">你的評分</span>
+                                <div class="live-pending-stars hr-stars"
+                                     role="group"
+                                     aria-label="重新評分"
+                                     data-place-id="{{ restaurant.place_id }}"
+                                     data-rating="{{ restaurant.rating }}"></div>
+                            </div>
+                            <p class="hr-error live-pending-error" hidden></p>
+
+                            <div class="hr-actions">
+                                {% if restaurant.navigation_url %}
+                                    <a href="{{ restaurant.navigation_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="live-btn live-btn-nav">開始導航</a>
+                                {% endif %}
+                                {% if restaurant.external_links %}
+                                    <div class="live-external-links">
+                                        {% if restaurant.external_links.googleMapsOrder %}
+                                            <a href="{{ restaurant.external_links.googleMapsOrder }}" target="_blank" rel="noopener noreferrer" class="live-external-link">查看外送／點餐</a>
+                                        {% endif %}
+                                        {% if restaurant.external_links.reservationSearch %}
+                                            <a href="{{ restaurant.external_links.reservationSearch }}" target="_blank" rel="noopener noreferrer" class="live-external-link">查詢訂位</a>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>還沒有高星評價的餐廳</h3>
+                <p>在首頁選餐廳、吃完後給 4 星以上，餐廳就會出現在這裡。</p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script>
+        (function () {
+            var csrfToken = document.querySelector('#high-rating-csrf-form [name=csrfmiddlewaretoken]').value;
+            var rateUrl = "{% url 'recommendations:rate_meal' %}";
+            var HIGH_THRESHOLD = 4;
+
+            function paintStars(starsEl, count) {
+                starsEl.querySelectorAll('.live-star').forEach(function (star, index) {
+                    var filled = index < count;
+                    star.textContent = filled ? '★' : '☆';
+                    star.classList.toggle('live-star-filled', filled);
+                });
+            }
+
+            function buildStars(starsEl) {
+                var placeId = starsEl.getAttribute('data-place-id');
+                var current = Number(starsEl.getAttribute('data-rating')) || 0;
+                var card = starsEl.closest('.favorite-card');
+                var errorEl = card.querySelector('.hr-error');
+
+                for (var i = 1; i <= 5; i++) {
+                    (function (value) {
+                        var star = document.createElement('button');
+                        star.type = 'button';
+                        star.className = 'live-star';
+                        star.setAttribute('aria-label', value + ' 星');
+                        star.addEventListener('mouseenter', function () {
+                            paintStars(starsEl, value);
+                        });
+                        star.addEventListener('mouseleave', function () {
+                            paintStars(starsEl, Number(starsEl.getAttribute('data-rating')) || 0);
+                        });
+                        star.addEventListener('click', function () {
+                            submitRating(placeId, value, starsEl, card, errorEl);
+                        });
+                        starsEl.appendChild(star);
+                    })(i);
+                }
+                paintStars(starsEl, current);
+            }
+
+            function submitRating(placeId, rating, starsEl, card, errorEl) {
+                errorEl.hidden = true;
+                fetch(rateUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                    body: JSON.stringify({ placeId: placeId, rating: rating }),
+                })
+                    .then(function (response) {
+                        return response.json().then(function (data) {
+                            if (!response.ok) throw new Error(data.error || '評分送出失敗');
+                            return data;
+                        });
+                    })
+                    .then(function () {
+                        if (rating < HIGH_THRESHOLD) {
+                            // 低於門檻，退出高星清單
+                            card.remove();
+                            if (!document.querySelector('.favorite-card')) {
+                                window.location.reload();
+                            }
+                            return;
+                        }
+                        starsEl.setAttribute('data-rating', rating);
+                        paintStars(starsEl, rating);
+                    })
+                    .catch(function (error) {
+                        errorEl.hidden = false;
+                        errorEl.textContent = error.message || '評分送出失敗，請稍後再試';
+                    });
+            }
+
+            document.querySelectorAll('.hr-stars').forEach(buildStars);
+        })();
+    </script>
+{% endblock %}
