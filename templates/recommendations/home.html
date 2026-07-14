@@ -22,7 +22,7 @@
 
     <form id="live-csrf-form" hidden>{% csrf_token %}</form>
 
-    <div id="live-app" class="live-app" data-sorry-img="{% static 'recommendations/img/sorry.jpg' %}">
+    <div id="live-app" class="live-app" data-sorry-img="{% static 'recommendations/img/sorry.jpg' %}" data-username="{{ request.user.username }}">
         <p id="live-error" class="live-error" hidden></p>
 
         <!-- Step: home -->
@@ -52,7 +52,7 @@
                 <div class="live-form-row">
                     <label class="live-field">
                         <span>年齡（選填）</span>
-                        <input type="number" id="live-profile-age" min="1" max="120">
+                        <input type="number" id="live-profile-age" min="1" max="100">
                     </label>
                     <label class="live-field">
                         <span>性別（選填）</span>
@@ -64,6 +64,7 @@
                         </select>
                     </label>
                 </div>
+                <p id="live-age-error" class="live-warning-text" hidden>數值錯誤請重新輸入</p>
 
                 <div class="live-field-group">
                     <span>健康管理方向</span>
@@ -78,9 +79,9 @@
                 <div class="live-field-group">
                     <span>飲食限制（可複選）</span>
                     <div class="live-toggle-grid live-toggle-grid-2" id="live-dietary-group">
-                        <button type="button" class="live-toggle" data-value="vegan">全素</button>
-                        <button type="button" class="live-toggle" data-value="egg_dairy_vegetarian">奶蛋素</button>
-                        <button type="button" class="live-toggle" data-value="five_pungent_free">五辛素</button>
+                        <button type="button" class="live-toggle" data-value="vegan" data-exclusive-group="veg-type">全素</button>
+                        <button type="button" class="live-toggle" data-value="egg_dairy_vegetarian" data-exclusive-group="veg-type">奶蛋素</button>
+                        <button type="button" class="live-toggle" data-value="five_pungent_free" data-exclusive-group="veg-type">五辛素</button>
                         <button type="button" class="live-toggle" data-value="halal">清真</button>
                         <button type="button" class="live-toggle" data-value="seafood_allergy">海鮮過敏</button>
                         <button type="button" class="live-toggle" data-value="nut_allergy">堅果過敏</button>
@@ -106,31 +107,6 @@
                     <p>本功能依您提供的設定，提供非醫療的餐廳選擇建議，點餐及享用美食請遵守專業醫療建議。</p>
                     <button type="button" id="live-allergy-modal-ok" class="live-btn live-btn-dark">我已了解</button>
                 </div>
-            </div>
-        </section>
-
-        <!-- Step: returning-prompt -->
-        <section id="live-step-returning" class="live-step" hidden>
-            <div class="live-form-card">
-                <h1>歡迎回來</h1>
-
-                <div id="live-satisfaction-group" class="live-field-group" hidden>
-                    <span>上次推薦的餐廳，你吃得滿意嗎？</span>
-                    <div class="live-toggle-row" id="live-satisfaction-buttons">
-                        <button type="button" class="live-toggle live-toggle-flex" data-value="true">滿意</button>
-                        <button type="button" class="live-toggle live-toggle-flex" data-value="false">不滿意</button>
-                    </div>
-                </div>
-
-                <div class="live-field-group">
-                    <span>這次要避開上次推薦過的餐廳嗎？</span>
-                    <div class="live-toggle-row" id="live-avoid-buttons">
-                        <button type="button" class="live-toggle live-toggle-flex" data-value="true">避開</button>
-                        <button type="button" class="live-toggle live-toggle-flex live-toggle-selected" data-value="false">不避開</button>
-                    </div>
-                </div>
-
-                <button type="button" id="live-returning-continue" class="live-btn live-btn-dark">繼續</button>
             </div>
         </section>
 

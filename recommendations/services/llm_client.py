@@ -58,6 +58,7 @@ def generate_reply(
     mood_label: str,
     motivation_label: str,
     restaurants: list[RestaurantCard],
+    profile: Profile,
 ) -> tuple[str, dict[str, str]]:
     if not restaurants:
         return '附近暫時找不到符合條件的餐廳，要不要放寬一下距離或價位範圍再試一次？', {}
@@ -65,24 +66,26 @@ def generate_reply(
     restaurant_list = '\n'.join(
         f'- placeId: {r.place_id}｜名稱: {r.name}｜距離約 {r.distance_km:.1f} 公里' for r in restaurants
     )
+    dietary_labels = [DIETARY_RESTRICTION_INFO[r]['label'] for r in profile.dietary_restrictions]
 
     prompt = f"""你現在是使用者的專屬「用餐選擇小幫手」。你的任務是根據使用者當下的心理狀態與客觀條件，給予最貼心、最符合需求的餐廳推薦。
 
 【使用者當前參數】
 當下心情：{mood_label}
 用餐動機：{motivation_label}
+飲食限制（提到食物或營養素時必須避開這些類別）：{'、'.join(dietary_labels) if dietary_labels else '無'}
 
 【候選餐廳】
 {restaurant_list}
 
 【輸出要求】
 請輸出一個 JSON 物件，格式為：
-{{"opening": "一句充滿同理心與溫度的話語，承接使用者的心情（不要提到任何餐廳名稱）", "reasons": [{{"placeId": "必須完全複製候選清單中的 placeId", "reason": "用 2-3 句話說明該餐廳為何能滿足使用者當下的心情與動機"}}]}}
+{{"opening": "2-3 句話。第一句承接使用者當下的心情，展現同理心與溫度（不要提到任何餐廳名稱）；接著用 1-2 句分享跟這個心情有關的營養科普小知識，需點出具體食物或營養素名稱，語氣像朋友間的分享、不是醫療建議，且不能提到使用者飲食限制中列出的類別", "reasons": [{{"placeId": "必須完全複製候選清單中的 placeId", "reason": "用 2-3 句話說明該餐廳為何能滿足使用者當下的心情與動機"}}]}}
 reasons 陣列針對上面每一間餐廳各一筆。只輸出 JSON，不要加其他說明文字。"""
 
     response = _get_client().chat.completions.create(
         model=MODEL,
-        max_completion_tokens=1024,
+        max_completion_tokens=1200,
         messages=[{'role': 'user', 'content': prompt}],
         response_format={'type': 'json_object'},
     )

@@ -291,8 +291,8 @@ def _favorite_place_ids(user, restaurants):
     )
 
 
-def _restaurants_with_reasons(user, restaurants, mood_label, motivation_label):
-    opening, reasons = llm_client.generate_reply(mood_label, motivation_label, restaurants)
+def _restaurants_with_reasons(user, restaurants, mood_label, motivation_label, profile):
+    opening, reasons = llm_client.generate_reply(mood_label, motivation_label, restaurants, profile)
     favorite_place_ids = _favorite_place_ids(user, restaurants)
     payload = []
     for restaurant in restaurants:
@@ -487,7 +487,7 @@ def recommend_api(request):
                 mood, motivation, profile, lat, lng, distance_km, price_level, preferred_categories,
             )
             opening, restaurants_payload = _restaurants_with_reasons(
-                request.user, restaurants, mood_label, motivation_label
+                request.user, restaurants, mood_label, motivation_label, profile
             )
 
             if rescued and not restaurants:
@@ -507,7 +507,7 @@ def recommend_api(request):
             preferred_categories,
         )
         opening, restaurants_payload = _restaurants_with_reasons(
-            request.user, restaurants, mood_label, motivation_label
+            request.user, restaurants, mood_label, motivation_label, profile
         )
 
         return JsonResponse({
@@ -559,7 +559,7 @@ def recommend_widen_api(request):
             preferred_categories,
         )
         _opening, restaurants_payload = _restaurants_with_reasons(
-            request.user, restaurants, MOOD_LABELS[mood], MOTIVATION_LABELS[motivation]
+            request.user, restaurants, MOOD_LABELS[mood], MOTIVATION_LABELS[motivation], profile
         )
         return JsonResponse({'restaurants': restaurants_payload})
     except Exception as error:  # noqa: BLE001 - external API boundary, mirrors source project's catch-all

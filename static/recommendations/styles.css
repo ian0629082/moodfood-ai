@@ -865,10 +865,6 @@ button:hover {
     cursor: pointer;
 }
 
-.live-toggle-flex {
-    flex: 1;
-}
-
 .live-toggle-selected {
     background: var(--teal);
     border-color: var(--teal-strong);

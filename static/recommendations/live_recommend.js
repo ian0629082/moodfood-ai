@@ -9,6 +9,8 @@
     var PENDING_RATINGS_URL = scriptEl.getAttribute('data-pending-ratings-url');
     var RATE_MEAL_URL = scriptEl.getAttribute('data-rate-meal-url');
     var SORRY_IMG_URL = document.getElementById('live-app').getAttribute('data-sorry-img');
+    var USERNAME = document.getElementById('live-app').getAttribute('data-username');
+    var PROFILE_STORAGE_KEY = 'dining-helper.profile.' + USERNAME;
     var CSRF_TOKEN = document.querySelector('#live-csrf-form [name=csrfmiddlewaretoken]').value;
 
     var DEFAULT_PROFILE = {
@@ -20,10 +22,23 @@
         excludedPlaceIds: [],
     };
 
+    function loadStoredProfile() {
+        var raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (!raw) return null;
+        try {
+            return Object.assign({}, DEFAULT_PROFILE, JSON.parse(raw));
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveStoredProfile(profile) {
+        window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    }
+
     var state = {
         location: null,
-        profile: null,
-        history: [],
+        profile: loadStoredProfile(),
         queryInput: null,
         round1: null,
         round2: null,
@@ -31,7 +46,6 @@
     };
 
     var profileDraft = null;
-    var returningDraft = { avoidPrevious: false, satisfaction: null };
     var queryDraft = { mood: null, motivation: null, priceLevel: 2, distanceKm: 2 };
     var homeLocation = null;
 
@@ -93,16 +107,6 @@
         });
     }
 
-    function setupMultiSelect(groupId, onToggle) {
-        var buttons = el(groupId).querySelectorAll('.live-toggle');
-        buttons.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var selected = btn.classList.toggle('live-toggle-selected');
-                onToggle(btn.getAttribute('data-value'), selected);
-            });
-        });
-    }
-
     // ---- Home step ----
 
     el('live-locate-btn').addEventListener('click', function () {
@@ -137,13 +141,7 @@
     el('live-start-btn').addEventListener('click', function () {
         if (!homeLocation) return;
         state.location = homeLocation;
-        if (!state.profile) {
-            showStep('profile');
-        } else if (state.history.length > 0) {
-            enterReturningStep();
-        } else {
-            showStep('query');
-        }
+        showStep(state.profile ? 'query' : 'profile');
     });
 
     // ---- Profile-setup step ----
@@ -154,7 +152,21 @@
     resetProfileDraft();
 
     el('live-profile-age').addEventListener('input', function (e) {
-        profileDraft.age = e.target.value ? Number(e.target.value) : null;
+        var raw = e.target.value;
+        var errorEl = el('live-age-error');
+        if (!raw) {
+            profileDraft.age = null;
+            errorEl.hidden = true;
+            return;
+        }
+        var value = Number(raw);
+        if (value < 1 || value > 100) {
+            errorEl.hidden = false;
+            profileDraft.age = null;
+            return;
+        }
+        errorEl.hidden = true;
+        profileDraft.age = value;
     });
     el('live-profile-gender').addEventListener('change', function (e) {
         profileDraft.gender = e.target.value || null;
@@ -165,20 +177,51 @@
     setupSingleSelect('live-spicy-group', function (value) {
         profileDraft.spicyLevel = Number(value);
     });
-    setupMultiSelect('live-dietary-group', function (value, selected) {
-        if (selected) {
-            profileDraft.dietaryRestrictions.push(value);
-            if (value === 'seafood_allergy' || value === 'nut_allergy') {
-                el('live-allergy-modal').hidden = false;
-            }
-        } else {
-            profileDraft.dietaryRestrictions = profileDraft.dietaryRestrictions.filter(function (v) {
-                return v !== value;
-            });
-        }
+    function updateAllergyWarning() {
         var hasAllergy = profileDraft.dietaryRestrictions.indexOf('seafood_allergy') >= 0 ||
             profileDraft.dietaryRestrictions.indexOf('nut_allergy') >= 0;
         el('live-allergy-warning').hidden = !hasAllergy;
+    }
+
+    el('live-dietary-group').querySelectorAll('.live-toggle').forEach(function (btn) {
+        var value = btn.getAttribute('data-value');
+        var exclusiveGroup = btn.getAttribute('data-exclusive-group');
+
+        if (exclusiveGroup) {
+            btn.addEventListener('click', function () {
+                var wasSelected = btn.classList.contains('live-toggle-selected');
+                var groupButtons = el('live-dietary-group').querySelectorAll('[data-exclusive-group="' + exclusiveGroup + '"]');
+                var groupValues = Array.prototype.map.call(groupButtons, function (b) {
+                    return b.getAttribute('data-value');
+                });
+                groupButtons.forEach(function (b) {
+                    b.classList.remove('live-toggle-selected');
+                });
+                profileDraft.dietaryRestrictions = profileDraft.dietaryRestrictions.filter(function (v) {
+                    return groupValues.indexOf(v) === -1;
+                });
+                if (!wasSelected) {
+                    btn.classList.add('live-toggle-selected');
+                    profileDraft.dietaryRestrictions.push(value);
+                }
+                updateAllergyWarning();
+            });
+        } else {
+            btn.addEventListener('click', function () {
+                var selected = btn.classList.toggle('live-toggle-selected');
+                if (selected) {
+                    profileDraft.dietaryRestrictions.push(value);
+                    if (value === 'seafood_allergy' || value === 'nut_allergy') {
+                        el('live-allergy-modal').hidden = false;
+                    }
+                } else {
+                    profileDraft.dietaryRestrictions = profileDraft.dietaryRestrictions.filter(function (v) {
+                        return v !== value;
+                    });
+                }
+                updateAllergyWarning();
+            });
+        }
     });
     el('live-allergy-modal-ok').addEventListener('click', function () {
         el('live-allergy-modal').hidden = true;
@@ -187,50 +230,7 @@
     el('live-profile-form').addEventListener('submit', function (e) {
         e.preventDefault();
         state.profile = profileDraft;
-        if (state.history.length > 0) {
-            enterReturningStep();
-        } else {
-            showStep('query');
-        }
-    });
-
-    // ---- Returning-prompt step ----
-
-    setupSingleSelect('live-satisfaction-buttons', function (value) {
-        returningDraft.satisfaction = value === 'true';
-    });
-    setupSingleSelect('live-avoid-buttons', function (value) {
-        returningDraft.avoidPrevious = value === 'true';
-    });
-
-    function enterReturningStep() {
-        var last = state.history[state.history.length - 1];
-        returningDraft = { avoidPrevious: false, satisfaction: null };
-
-        el('live-satisfaction-group').hidden = !last.selected;
-        el('live-satisfaction-buttons').querySelectorAll('.live-toggle').forEach(function (b) {
-            b.classList.remove('live-toggle-selected');
-        });
-        el('live-avoid-buttons').querySelectorAll('.live-toggle').forEach(function (b) {
-            b.classList.remove('live-toggle-selected');
-        });
-        el('live-avoid-buttons').querySelector('[data-value="false"]').classList.add('live-toggle-selected');
-
-        showStep('returning');
-    }
-
-    el('live-returning-continue').addEventListener('click', function () {
-        var last = state.history[state.history.length - 1];
-        if (returningDraft.satisfaction !== null) {
-            last.satisfaction = returningDraft.satisfaction;
-        }
-        if (returningDraft.avoidPrevious && state.profile) {
-            var merged = state.profile.excludedPlaceIds.slice();
-            last.recommended.forEach(function (placeId) {
-                if (merged.indexOf(placeId) === -1) merged.push(placeId);
-            });
-            state.profile.excludedPlaceIds = merged;
-        }
+        saveStoredProfile(profileDraft);
         showStep('query');
     });
 
@@ -296,16 +296,6 @@
         try {
             var result = await callRecommend(1, []);
             state.round1 = result;
-            state.history.push({
-                mood: state.queryInput.mood,
-                motivation: state.queryInput.motivation,
-                priceLevel: state.queryInput.priceLevel,
-                distanceKm: state.queryInput.distanceKm,
-                round: 1,
-                recommended: result.restaurants.map(function (r) { return r.placeId; }),
-                selected: null,
-                satisfaction: null,
-            });
             showStep('results');
             renderResults();
         } catch (error) {
@@ -485,8 +475,6 @@
 
     function onSelectRestaurant(placeId) {
         state.selectedPlaceId = placeId;
-        var last = state.history[state.history.length - 1];
-        if (last) last.selected = placeId;
         logSelection(findRestaurant(placeId));
         renderResults();
     }
@@ -556,16 +544,6 @@
             var excludeIds = state.round1.restaurants.map(function (r) { return r.placeId; });
             var result = await callRecommend(2, excludeIds, state.round1.tierQueries);
             state.round2 = result;
-            state.history.push({
-                mood: state.queryInput.mood,
-                motivation: state.queryInput.motivation,
-                priceLevel: state.queryInput.priceLevel,
-                distanceKm: state.queryInput.distanceKm,
-                round: 2,
-                recommended: result.restaurants.map(function (r) { return r.placeId; }),
-                selected: null,
-                satisfaction: null,
-            });
             renderResults();
         } catch (error) {
             showError(error.message || '發生未知錯誤');
