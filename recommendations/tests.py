@@ -959,3 +959,70 @@ class DiversityTests(TestCase):
         cards = [self._card('p1', '日式', 0.1), self._card('p2', '日式', 0.2), self._card('p3', '日式', 0.3)]
         selected = _select_with_diversity(cards, 3, preferred_categories={'日式'})
         self.assertEqual(len(selected), 3)
+
+
+class HighRatingsPageTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='hifan', password='testpass123')
+        self.other = User.objects.create_user(username='hiother', password='testpass123')
+        self.client = Client()
+        self.client.force_login(self.user)
+
+    def _feedback(self, place_id, name, rating, category='拉麵', **kw):
+        return MealFeedback.objects.create(
+            user=kw.pop('user', self.user), place_id=place_id, name=name, category=category,
+            address='台中市西區', lat=24.1, lng=120.6, rating=rating, rated_at=timezone.now(), **kw,
+        )
+
+    def test_lists_only_high_ratings_for_user_sorted(self):
+        self._feedback('p5', '五星店', 5)
+        self._feedback('p4', '四星店', 4)
+        self._feedback('p3', '三星店', 3)               # < 門檻，不該出現
+        self._feedback('px', '別人的五星', 5, user=self.other)
+
+        response = self.client.get(reverse('recommendations:high_ratings'))
+        self.assertEqual(response.status_code, 200)
+        cards = response.context['high_rated_restaurants']
+        names = [c.name for c in cards]
+        self.assertEqual(names, ['五星店', '四星店'])     # 依星數高→低，排除 3 星與他人
+        self.assertContains(response, '五星店')
+        self.assertNotContains(response, '三星店')
+        self.assertNotContains(response, '別人的五星')
+
+    def test_external_links_built(self):
+        self._feedback('p5', '五星店', 5)
+        response = self.client.get(reverse('recommendations:high_ratings'))
+        card = response.context['high_rated_restaurants'][0]
+        self.assertIn('uberEatsSearch', card.external_links)
+        self.assertIn('foodpandaSearch', card.external_links)
+        self.assertIn('reservationSearch', card.external_links)
+
+    def test_rerating_below_threshold_drops_from_list(self):
+        self._feedback('p4', '四星店', 4)
+        # 重新評分為 3 星（沿用既有 rate_meal API）
+        rate = self.client.post(
+            reverse('recommendations:rate_meal'),
+            data=json.dumps({'placeId': 'p4', 'rating': 3}),
+            content_type='application/json',
+        )
+        self.assertEqual(rate.status_code, 200)
+        response = self.client.get(reverse('recommendations:high_ratings'))
+        self.assertEqual(list(response.context['high_rated_restaurants']), [])
+
+    def test_requires_login(self):
+        self.client.logout()
+        response = self.client.get(reverse('recommendations:high_ratings'))
+        self.assertEqual(response.status_code, 302)
+
+    def test_selection_logs_lat_lng(self):
+        response = self.client.post(
+            reverse('recommendations:log_selection'),
+            data=json.dumps({'restaurant': {
+                'placeId': 'geo1', 'name': '座標店', 'lat': 24.15, 'lng': 120.65,
+            }}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        row = MealFeedback.objects.get(user=self.user, place_id='geo1')
+        self.assertEqual(row.lat, 24.15)
+        self.assertEqual(row.lng, 120.65)

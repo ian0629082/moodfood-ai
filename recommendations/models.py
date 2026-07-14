@@ -68,6 +68,8 @@ class MealFeedback(models.Model):
     place_id = models.CharField('Google Place ID', max_length=255)
     name = models.CharField('餐廳名稱', max_length=255)
     address = models.CharField('地址', max_length=500, blank=True)
+    lat = models.FloatField('緯度', null=True, blank=True)
+    lng = models.FloatField('經度', null=True, blank=True)
     category = models.CharField('分類', max_length=255, blank=True)
     photo_url = models.CharField('照片代理網址', max_length=1000, blank=True)
     navigation_url = models.URLField('導航網址', max_length=1000, blank=True)

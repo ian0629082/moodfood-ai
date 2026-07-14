@@ -31,6 +31,7 @@ DEFAULT_REASON = '這間餐廳也符合你目前設定的條件，值得一試�
 PHOTO_NAME_PATTERN = re.compile(r'^places/[^/]+/photos/[^/]+$')
 MAX_FAVORITE_TEXT_LENGTH = 1000
 PENDING_RATINGS_LIMIT = 20
+HIGH_RATING_THRESHOLD = 4
 PASSWORD_RESET_CODE_MINUTES = 10
 PASSWORD_RESET_MAX_ATTEMPTS = 5
 PASSWORD_RESET_RESEND_SECONDS = 60
@@ -263,6 +264,23 @@ def favorites(request):
     )
 
 
+@login_required(login_url='recommendations:login')
+def high_ratings(request):
+    feedbacks = list(
+        MealFeedback.objects.filter(user=request.user, rating__gte=HIGH_RATING_THRESHOLD)
+        .order_by('-rating', '-rated_at')
+    )
+    for feedback in feedbacks:
+        feedback.external_links = places_client.build_external_links(
+            feedback.name, feedback.address, feedback.lat, feedback.lng,
+        )
+    return render(
+        request,
+        'recommendations/high_ratings.html',
+        {'high_rated_restaurants': feedbacks},
+    )
+
+
 def _favorite_place_ids(user, restaurants):
     place_ids = [restaurant.place_id for restaurant in restaurants]
     if not place_ids:
@@ -373,6 +391,8 @@ def log_selection_api(request):
         defaults={
             'name': name,
             'address': _text(restaurant.get('address'), 500),
+            'lat': _float_or_none(restaurant.get('lat')),
+            'lng': _float_or_none(restaurant.get('lng')),
             'category': _text(restaurant.get('category'), 255),
             'photo_url': _text(restaurant.get('photoUrl')),
             'navigation_url': _text(restaurant.get('navigationUrl')),

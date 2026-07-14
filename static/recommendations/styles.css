@@ -1367,3 +1367,23 @@ button:hover {
 .live-pending-card-done {
     opacity: 0.7;
 }
+
+/* ---- High ratings page ---- */
+
+.hr-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.hr-rating-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.hr-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}

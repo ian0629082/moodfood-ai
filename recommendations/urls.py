@@ -10,6 +10,7 @@ urlpatterns = [
     path('register/', views.register, name='register'),
     path('favorites/', views.favorites, name='favorites'),
     path('favorites/toggle/', views.toggle_favorite_api, name='toggle_favorite'),
+    path('high-ratings/', views.high_ratings, name='high_ratings'),
     path('recommend/', views.recommend_api, name='recommend'),
     path('recommend/widen/', views.recommend_widen_api, name='recommend_widen'),
     path('recommend/select/', views.log_selection_api, name='log_selection'),
