@@ -402,6 +402,11 @@ def log_selection_api(request):
             'selected_at': timezone.now(),
         },
     )
+    # 選了新餐廳代表放棄上一家的評分，清掉其他未評分紀錄，只留最新這筆待評分，
+    # 避免使用者一直不評分就再推薦導致待評分清單越積越多。
+    MealFeedback.objects.filter(
+        user=request.user, rating__isnull=True
+    ).exclude(place_id=place_id).delete()
     return JsonResponse({'placeId': place_id, 'logged': True})
 
 

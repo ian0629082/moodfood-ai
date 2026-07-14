@@ -743,6 +743,25 @@ class LogSelectionApiTests(TestCase):
         self._post({"restaurant": {"placeId": "places/abc", "name": "A"}})
         self.assertEqual(MealFeedback.objects.filter(user=self.user, place_id="places/abc").count(), 1)
 
+    def test_new_selection_drops_previous_unrated(self):
+        self._post({"restaurant": {"placeId": "places/a", "name": "A"}})
+        self._post({"restaurant": {"placeId": "places/b", "name": "B"}})
+        place_ids = set(
+            MealFeedback.objects.filter(user=self.user).values_list("place_id", flat=True)
+        )
+        # 未評分只留最新一筆，前一筆未評分被清掉
+        self.assertEqual(place_ids, {"places/b"})
+
+    def test_new_selection_keeps_rated_feedback(self):
+        self._post({"restaurant": {"placeId": "places/a", "name": "A"}})
+        MealFeedback.objects.filter(user=self.user, place_id="places/a").update(rating=5)
+        self._post({"restaurant": {"placeId": "places/b", "name": "B"}})
+        # 已評分的紀錄不受影響，仍保留
+        self.assertTrue(
+            MealFeedback.objects.filter(user=self.user, place_id="places/a", rating=5).exists()
+        )
+        self.assertTrue(MealFeedback.objects.filter(user=self.user, place_id="places/b").exists())
+
     def test_missing_name_rejected(self):
         response = self._post({"restaurant": {"placeId": "places/abc"}})
         self.assertEqual(response.status_code, 400)
