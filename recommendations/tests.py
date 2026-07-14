@@ -226,6 +226,30 @@ class FavoriteRestaurantTests(TestCase):
         self.assertTrue(restaurants[0]['isFavorite'])
         self.assertFalse(restaurants[1]['isFavorite'])
 
+    @patch('recommendations.views.llm_client.generate_reply')
+    @patch('recommendations.views.recommend_engine.get_round1_recommendations')
+    def test_new_round_clears_unrated_but_keeps_rated(self, mock_recommend, mock_reply):
+        mock_recommend.return_value = ([], False, TierQueries('a', None, 'b'))
+        mock_reply.return_value = ('開場白', {})
+        # 上一輪殘留：一筆未評分、一筆已評分（低分）
+        MealFeedback.objects.create(user=self.user, place_id='old-unrated', name='未評分店')
+        MealFeedback.objects.create(user=self.user, place_id='old-rated', name='低分店', rating=2)
+        self.client.login(username='mooduser', password='testpass123')
+
+        response = self.client.post(
+            reverse('recommendations:recommend'),
+            data=json.dumps({
+                'lat': 24.1, 'lng': 120.6, 'mood': 'happy', 'motivation': 'simple',
+                'priceLevel': 2, 'distanceKm': 2, 'round': 1, 'profile': {},
+            }),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        # 未評分被清掉，已評分（含低分）保留
+        self.assertFalse(MealFeedback.objects.filter(user=self.user, place_id='old-unrated').exists())
+        self.assertTrue(MealFeedback.objects.filter(user=self.user, place_id='old-rated').exists())
+
 
 @override_settings(
     EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
@@ -743,24 +767,15 @@ class LogSelectionApiTests(TestCase):
         self._post({"restaurant": {"placeId": "places/abc", "name": "A"}})
         self.assertEqual(MealFeedback.objects.filter(user=self.user, place_id="places/abc").count(), 1)
 
-    def test_new_selection_drops_previous_unrated(self):
+    def test_multiple_selections_all_kept(self):
+        # 同一輪可累積多筆待評分，全部保留（下一輪推薦才清除）
         self._post({"restaurant": {"placeId": "places/a", "name": "A"}})
         self._post({"restaurant": {"placeId": "places/b", "name": "B"}})
+        self._post({"restaurant": {"placeId": "places/c", "name": "C"}})
         place_ids = set(
             MealFeedback.objects.filter(user=self.user).values_list("place_id", flat=True)
         )
-        # 未評分只留最新一筆，前一筆未評分被清掉
-        self.assertEqual(place_ids, {"places/b"})
-
-    def test_new_selection_keeps_rated_feedback(self):
-        self._post({"restaurant": {"placeId": "places/a", "name": "A"}})
-        MealFeedback.objects.filter(user=self.user, place_id="places/a").update(rating=5)
-        self._post({"restaurant": {"placeId": "places/b", "name": "B"}})
-        # 已評分的紀錄不受影響，仍保留
-        self.assertTrue(
-            MealFeedback.objects.filter(user=self.user, place_id="places/a", rating=5).exists()
-        )
-        self.assertTrue(MealFeedback.objects.filter(user=self.user, place_id="places/b").exists())
+        self.assertEqual(place_ids, {"places/a", "places/b", "places/c"})
 
     def test_missing_name_rejected(self):
         response = self._post({"restaurant": {"placeId": "places/abc"}})
