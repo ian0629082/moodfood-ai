@@ -271,8 +271,9 @@ def high_ratings(request):
         .order_by('-rating', '-rated_at')
     )
     for feedback in feedbacks:
+        # 高星頁不 gate 外送（B 方案）：一律提供 Google 地圖點餐入口
         feedback.external_links = places_client.build_external_links(
-            feedback.name, feedback.address, feedback.lat, feedback.lng,
+            feedback.name, feedback.address, feedback.place_id, supports_order=True,
         )
     return render(
         request,

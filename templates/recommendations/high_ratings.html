@@ -66,11 +66,8 @@
                                 {% endif %}
                                 {% if restaurant.external_links %}
                                     <div class="live-external-links">
-                                        {% if restaurant.external_links.uberEatsSearch %}
-                                            <a href="{{ restaurant.external_links.uberEatsSearch }}" target="_blank" rel="noopener noreferrer" class="live-external-link">Uber Eats 搜尋</a>
-                                        {% endif %}
-                                        {% if restaurant.external_links.foodpandaSearch %}
-                                            <a href="{{ restaurant.external_links.foodpandaSearch }}" target="_blank" rel="noopener noreferrer" class="live-external-link">Foodpanda 搜尋</a>
+                                        {% if restaurant.external_links.googleMapsOrder %}
+                                            <a href="{{ restaurant.external_links.googleMapsOrder }}" target="_blank" rel="noopener noreferrer" class="live-external-link">查看外送／點餐</a>
                                         {% endif %}
                                         {% if restaurant.external_links.reservationSearch %}
                                             <a href="{{ restaurant.external_links.reservationSearch }}" target="_blank" rel="noopener noreferrer" class="live-external-link">查詢訂位</a>

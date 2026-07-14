@@ -50,6 +50,7 @@ class PlaceCandidate:
     types: list[str]
     category: Optional[str]
     photo_name: Optional[str]
+    supports_order: bool = False
 
 
 @dataclass

@@ -352,8 +352,7 @@
         if (!links) return '';
 
         var items = [
-            { href: links.uberEatsSearch, label: 'Uber Eats 搜尋' },
-            { href: links.foodpandaSearch, label: 'Foodpanda 搜尋' },
+            { href: links.googleMapsOrder, label: '查看外送／點餐' },
             { href: links.reservationSearch, label: '查詢訂位' },
         ].filter(function (item) {
             return item.href;
