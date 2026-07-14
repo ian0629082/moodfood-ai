@@ -19,19 +19,28 @@ from .services.types import RestaurantCard, TierQueries
 
 
 class ExternalLinksTests(TestCase):
-    def test_build_external_links_uses_name_and_address_queries(self):
-        links = build_external_links('萬月樓', '403台中市西區自立街95巷1號', 24.14, 120.67)
+    def test_order_link_uses_place_id_when_supported(self):
+        links = build_external_links('萬月樓', '403台中市西區自立街95巷1號', 'PLACE123', supports_order=True)
 
-        uber_query = parse_qs(urlparse(links['uberEatsSearch']).query)
-        foodpanda_query = parse_qs(urlparse(links['foodpandaSearch']).query)
+        order = urlparse(links['googleMapsOrder'])
+        order_query = parse_qs(order.query)
         reservation_query = parse_qs(urlparse(links['reservationSearch']).query)
 
-        self.assertEqual(uber_query['q'], ['萬月樓 403台中市西區自立街95巷1號'])
-        self.assertEqual(foodpanda_query['query'], ['萬月樓 403台中市西區自立街95巷1號'])
-        self.assertEqual(foodpanda_query['q'], ['萬月樓 403台中市西區自立街95巷1號'])
-        self.assertEqual(foodpanda_query['lat'], ['24.14'])
-        self.assertEqual(foodpanda_query['lng'], ['120.67'])
+        # 點餐入口用 place_id 精準指向該店的 Google 地圖頁
+        self.assertEqual(order.path, '/maps/search/')
+        self.assertEqual(order_query['query'], ['萬月樓'])
+        self.assertEqual(order_query['query_place_id'], ['PLACE123'])
+        # 訂位搜尋維持店名＋地址，方便區分同名店
         self.assertEqual(reservation_query['q'], ['萬月樓 403台中市西區自立街95巷1號 訂位'])
+
+    def test_order_link_hidden_when_not_supported(self):
+        links = build_external_links('萬月樓', '台中市', 'PLACE123', supports_order=False)
+        self.assertNotIn('googleMapsOrder', links)
+        self.assertIn('reservationSearch', links)
+
+    def test_order_link_hidden_without_place_id(self):
+        links = build_external_links('萬月樓', '台中市', None, supports_order=True)
+        self.assertNotIn('googleMapsOrder', links)
 
 
 class HomeViewTests(TestCase):
@@ -734,6 +743,25 @@ class LogSelectionApiTests(TestCase):
         self._post({"restaurant": {"placeId": "places/abc", "name": "A"}})
         self.assertEqual(MealFeedback.objects.filter(user=self.user, place_id="places/abc").count(), 1)
 
+    def test_new_selection_drops_previous_unrated(self):
+        self._post({"restaurant": {"placeId": "places/a", "name": "A"}})
+        self._post({"restaurant": {"placeId": "places/b", "name": "B"}})
+        place_ids = set(
+            MealFeedback.objects.filter(user=self.user).values_list("place_id", flat=True)
+        )
+        # 未評分只留最新一筆，前一筆未評分被清掉
+        self.assertEqual(place_ids, {"places/b"})
+
+    def test_new_selection_keeps_rated_feedback(self):
+        self._post({"restaurant": {"placeId": "places/a", "name": "A"}})
+        MealFeedback.objects.filter(user=self.user, place_id="places/a").update(rating=5)
+        self._post({"restaurant": {"placeId": "places/b", "name": "B"}})
+        # 已評分的紀錄不受影響，仍保留
+        self.assertTrue(
+            MealFeedback.objects.filter(user=self.user, place_id="places/a", rating=5).exists()
+        )
+        self.assertTrue(MealFeedback.objects.filter(user=self.user, place_id="places/b").exists())
+
     def test_missing_name_rejected(self):
         response = self._post({"restaurant": {"placeId": "places/abc"}})
         self.assertEqual(response.status_code, 400)
@@ -993,8 +1021,8 @@ class HighRatingsPageTests(TestCase):
         self._feedback('p5', '五星店', 5)
         response = self.client.get(reverse('recommendations:high_ratings'))
         card = response.context['high_rated_restaurants'][0]
-        self.assertIn('uberEatsSearch', card.external_links)
-        self.assertIn('foodpandaSearch', card.external_links)
+        # 高星頁一律提供點餐入口（B 方案不 gate）
+        self.assertIn('googleMapsOrder', card.external_links)
         self.assertIn('reservationSearch', card.external_links)
 
     def test_rerating_below_threshold_drops_from_list(self):

@@ -55,7 +55,7 @@ def _rank_candidates(
             category=c.category,
             reason='',
             photo_url=f'/photo/?name={quote(c.photo_name)}' if c.photo_name else None,
-            external_links=build_external_links(c.name, c.address, c.lat, c.lng),
+            external_links=build_external_links(c.name, c.address, c.place_id, c.supports_order),
         ))
 
     def sort_key(card: RestaurantCard):

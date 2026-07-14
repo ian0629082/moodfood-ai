@@ -1,5 +1,6 @@
 {% extends "recommendations/base.html" %}
 {% load static %}
+{% load static_version %}
 
 {% block title %}用餐選擇小幫手{% endblock %}
 
@@ -204,7 +205,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
-    <script src="{% static 'recommendations/live_recommend.js' %}"
+    <script src="{% versioned_static 'recommendations/live_recommend.js' %}"
             data-recommend-url="{% url 'recommendations:recommend' %}"
             data-recommend-widen-url="{% url 'recommendations:recommend_widen' %}"
             data-favorite-toggle-url="{% url 'recommendations:toggle_favorite' %}"
