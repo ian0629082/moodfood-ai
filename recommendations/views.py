@@ -23,7 +23,7 @@ from .forms import (
 )
 from .models import DailyMoodRecord, FavoriteRestaurant, MealFeedback, MealPhoto, PasswordResetCode
 from .rate_limit import check_recommend_rate_limit
-from .services import llm_client, mood_record_service, places_client, preference, recommend_engine
+from .services import calorie_client, llm_client, mood_record_service, places_client, preference, recommend_engine
 from .services.dictionary import MOOD_LABELS, MOTIVATION_LABELS
 from .services.types import Profile, TierQueries
 
@@ -518,6 +518,9 @@ def upload_meal_photo_api(request):
         image=upload,
         status=MealPhoto.Status.PENDING,
     )
+
+    _analyze_meal_photo_calories(photo, upload.content_type)
+
     return JsonResponse(
         {
             'id': photo.id,
@@ -525,9 +528,27 @@ def upload_meal_photo_api(request):
             'imageUrl': photo.image.url,
             'status': photo.status,
             'calories': photo.calories,
+            'result': photo.ai_result,
         },
         status=201,
     )
+
+
+def _analyze_meal_photo_calories(photo, content_type):
+    """呼叫 OpenAI 估計卡路里並回填結果；失敗時將狀態標記為 failed，不影響照片已存檔。"""
+    try:
+        with photo.image.open('rb') as image_file:
+            image_bytes = image_file.read()
+        result = calorie_client.estimate_calories(image_bytes, content_type or 'image/jpeg')
+    except Exception:  # noqa: BLE001 - 分析失敗不應讓已成功的上傳整個失敗
+        photo.status = MealPhoto.Status.FAILED
+        photo.save(update_fields=['status', 'updated_at'])
+        return
+
+    photo.calories = result['calories'] or None
+    photo.ai_result = result
+    photo.status = MealPhoto.Status.DONE
+    photo.save(update_fields=['calories', 'ai_result', 'status', 'updated_at'])
 
 
 def _apply_blocklist(user, profile):
