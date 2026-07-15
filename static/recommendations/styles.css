@@ -1513,6 +1513,31 @@ button:hover {
     flex-wrap: wrap;
 }
 
+.mp-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    margin-top: 0.3rem;
+}
+
+.mp-retake {
+    font-size: 0.85rem;
+}
+
+.mp-delete {
+    width: auto;
+    padding: 0.5rem 1rem;
+    background: rgba(190, 18, 60, 0.14);
+    border-color: rgba(251, 113, 133, 0.34);
+    color: var(--rose);
+    font-size: 0.85rem;
+}
+
+.mp-delete:hover {
+    background: rgba(190, 18, 60, 0.22);
+    color: #fecdd3;
+}
+
 /* ---- High ratings page ---- */
 
 .hr-rating {

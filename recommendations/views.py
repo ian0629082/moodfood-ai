@@ -529,6 +529,7 @@ def meal_photos(request):
         result = photo.ai_result or {}
         records.append(
             {
+                'id': photo.id,
                 'image_url': photo.image.url if photo.image else '',
                 'name': name,
                 'calories': photo.calories,
@@ -538,6 +539,61 @@ def meal_photos(request):
             }
         )
     return render(request, 'recommendations/meal_photos.html', {'meal_photos': records})
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def retake_meal_photo_api(request, photo_id):
+    """重新拍攝某一筆卡路里紀錄：以新照片取代原圖並重新估算熱量。"""
+    photo = MealPhoto.objects.filter(user=request.user, id=photo_id).first()
+    if photo is None:
+        return JsonResponse({'error': '找不到這筆紀錄'}, status=404)
+
+    upload = request.FILES.get('image')
+    if upload is None:
+        return JsonResponse({'error': '缺少照片檔案'}, status=400)
+    if upload.size > MEAL_PHOTO_MAX_BYTES:
+        return JsonResponse({'error': '照片檔案過大，請上傳 10MB 以內的圖片'}, status=400)
+    if upload.content_type not in MEAL_PHOTO_ALLOWED_CONTENT_TYPES:
+        return JsonResponse({'error': '不支援的檔案格式，請上傳圖片'}, status=400)
+
+    old_name = photo.image.name
+    old_storage = photo.image.storage
+    photo.image = upload
+    photo.status = MealPhoto.Status.PENDING
+    photo.calories = None
+    photo.ai_result = {}
+    photo.save(update_fields=['image', 'status', 'calories', 'ai_result', 'updated_at'])
+
+    _analyze_meal_photo_calories(photo, upload.content_type)
+
+    # 刪除舊圖檔（用 storage 直接刪，避免動到已換上的新 image）
+    if old_name and old_name != photo.image.name:
+        old_storage.delete(old_name)
+
+    return JsonResponse(
+        {
+            'id': photo.id,
+            'imageUrl': photo.image.url,
+            'status': photo.status,
+            'calories': photo.calories,
+            'result': photo.ai_result,
+        }
+    )
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def delete_meal_photo_api(request, photo_id):
+    """刪除某一筆卡路里紀錄與其照片檔案。"""
+    photo = MealPhoto.objects.filter(user=request.user, id=photo_id).first()
+    if photo is None:
+        return JsonResponse({'error': '找不到這筆紀錄'}, status=404)
+
+    if photo.image:
+        photo.image.delete(save=False)
+    photo.delete()
+    return JsonResponse({'id': photo_id, 'deleted': True})
 
 
 @login_required(login_url='recommendations:login')
