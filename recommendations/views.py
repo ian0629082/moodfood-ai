@@ -21,7 +21,7 @@ from .forms import (
     PasswordResetVerifyForm,
     PreferenceRegistrationForm,
 )
-from .models import DailyMoodRecord, FavoriteRestaurant, MealFeedback, PasswordResetCode
+from .models import DailyMoodRecord, FavoriteRestaurant, MealFeedback, MealPhoto, PasswordResetCode
 from .rate_limit import check_recommend_rate_limit
 from .services import llm_client, mood_record_service, places_client, preference, recommend_engine
 from .services.dictionary import MOOD_LABELS, MOTIVATION_LABELS
@@ -32,6 +32,8 @@ PHOTO_NAME_PATTERN = re.compile(r'^places/[^/]+/photos/[^/]+$')
 MAX_FAVORITE_TEXT_LENGTH = 1000
 PENDING_RATINGS_LIMIT = 20
 HIGH_RATING_THRESHOLD = 4
+MEAL_PHOTO_MAX_BYTES = 10 * 1024 * 1024
+MEAL_PHOTO_ALLOWED_CONTENT_TYPES = {'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'}
 PASSWORD_RESET_CODE_MINUTES = 10
 PASSWORD_RESET_MAX_ATTEMPTS = 5
 PASSWORD_RESET_RESEND_SECONDS = 60
@@ -487,6 +489,45 @@ def rate_meal_api(request):
     feedback.rated_at = timezone.now()
     feedback.save(update_fields=['rating', 'rated_at', 'updated_at'])
     return JsonResponse({'placeId': place_id, 'rating': rating})
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def upload_meal_photo_api(request):
+    """接收使用者到餐廳用餐時自行拍攝的照片並存到該使用者的紀錄。
+
+    此階段只負責存檔（status 維持 pending），卡路里分析於後續串接。
+    """
+    upload = request.FILES.get('image')
+    if upload is None:
+        return JsonResponse({'error': '缺少照片檔案'}, status=400)
+    if upload.size > MEAL_PHOTO_MAX_BYTES:
+        return JsonResponse({'error': '照片檔案過大，請上傳 10MB 以內的圖片'}, status=400)
+    if upload.content_type not in MEAL_PHOTO_ALLOWED_CONTENT_TYPES:
+        return JsonResponse({'error': '不支援的檔案格式，請上傳圖片'}, status=400)
+
+    place_id = _text(request.POST.get('placeId') or request.POST.get('place_id'), 255)
+    feedback = None
+    if place_id:
+        feedback = MealFeedback.objects.filter(user=request.user, place_id=place_id).first()
+
+    photo = MealPhoto.objects.create(
+        user=request.user,
+        meal_feedback=feedback,
+        place_id=place_id,
+        image=upload,
+        status=MealPhoto.Status.PENDING,
+    )
+    return JsonResponse(
+        {
+            'id': photo.id,
+            'placeId': place_id,
+            'imageUrl': photo.image.url,
+            'status': photo.status,
+            'calories': photo.calories,
+        },
+        status=201,
+    )
 
 
 def _apply_blocklist(user, profile):

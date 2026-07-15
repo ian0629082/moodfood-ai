@@ -18,6 +18,7 @@ urlpatterns = [
     path('recommend/select/', views.log_selection_api, name='log_selection'),
     path('feedback/pending/', views.pending_ratings_api, name='pending_ratings'),
     path('feedback/rate/', views.rate_meal_api, name='rate_meal'),
+    path('meal-photo/upload/', views.upload_meal_photo_api, name='upload_meal_photo'),
     path('photo/', views.photo_proxy, name='photo'),
     path('password-reset/', views.password_reset_request, name='password_reset_request'),
     path('password-reset/verify/', views.password_reset_verify, name='password_reset_verify'),
