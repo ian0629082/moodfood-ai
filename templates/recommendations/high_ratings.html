@@ -9,6 +9,7 @@
         </div>
         <div class="nav-actions">
             <a href="{% url 'recommendations:home' %}">回首頁</a>
+            <a href="{% url 'recommendations:weekly_moods' %}">本週心情</a>
             <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
             <span class="account-name">{{ request.user.username }}</span>
             <form method="post" action="{% url 'recommendations:logout' %}">

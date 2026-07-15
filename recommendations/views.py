@@ -1,7 +1,7 @@
 import json
 import re
 import secrets
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib import messages
@@ -21,9 +21,9 @@ from .forms import (
     PasswordResetVerifyForm,
     PreferenceRegistrationForm,
 )
-from .models import FavoriteRestaurant, MealFeedback, PasswordResetCode
+from .models import DailyMoodRecord, FavoriteRestaurant, MealFeedback, PasswordResetCode
 from .rate_limit import check_recommend_rate_limit
-from .services import llm_client, places_client, preference, recommend_engine
+from .services import llm_client, mood_record_service, places_client, preference, recommend_engine
 from .services.dictionary import MOOD_LABELS, MOTIVATION_LABELS
 from .services.types import Profile, TierQueries
 
@@ -282,6 +282,57 @@ def high_ratings(request):
     )
 
 
+def _requested_mood_date(request):
+    raw_date = request.GET.get('date')
+    if not raw_date:
+        return timezone.localdate()
+    try:
+        return date.fromisoformat(raw_date)
+    except (TypeError, ValueError) as error:
+        raise ValueError('日期格式必須為 YYYY-MM-DD。') from error
+
+
+@login_required(login_url='recommendations:login')
+def weekly_moods(request):
+    try:
+        target_date = _requested_mood_date(request)
+    except ValueError:
+        target_date = timezone.localdate()
+
+    summary = mood_record_service.get_weekly_mood_summary(request.user, target_date)
+    icon_map = {
+        'stressed': '🌧️', 'sad': '💧', 'happy': '☀️',
+        'tired': '🌿', 'angry': '🔥', 'bored': '☁️',
+    }
+    for day in summary['days']:
+        day['icon'] = icon_map.get(day['mood'], '·')
+
+    reminder = llm_client.generate_mood_reminder(summary['items']) if summary['total_days'] else ''
+    start = date.fromisoformat(summary['week']['start'])
+    end = date.fromisoformat(summary['week']['end'])
+    return render(request, 'recommendations/weekly_moods.html', {
+        'summary': summary,
+        'chart_items': summary['items'],
+        'reminder': reminder,
+        'week_start_display': start.strftime('%Y/%m/%d'),
+        'week_end_display': end.strftime('%Y/%m/%d'),
+        'previous_week': (start - timedelta(days=7)).isoformat(),
+        'next_week': (end + timedelta(days=1)).isoformat(),
+    })
+
+
+@login_required(login_url='recommendations:login')
+def weekly_moods_api(request):
+    try:
+        target_date = _requested_mood_date(request)
+    except ValueError as error:
+        return JsonResponse({'ok': False, 'error': str(error)}, status=400)
+
+    summary = mood_record_service.get_weekly_mood_summary(request.user, target_date)
+    summary.pop('days', None)
+    return JsonResponse(summary)
+
+
 def _favorite_place_ids(user, restaurants):
     place_ids = [restaurant.place_id for restaurant in restaurants]
     if not place_ids:
@@ -461,6 +512,8 @@ def recommend_api(request):
 
     mood = body.get('mood')
     motivation = body.get('motivation')
+    if mood not in MOOD_LABELS or motivation not in MOTIVATION_LABELS:
+        return JsonResponse({'error': '缺少或不支援的心情／用餐動機'}, status=400)
     price_level = body.get('priceLevel')
     distance_km = body.get('distanceKm')
     round_ = body.get('round')
@@ -474,6 +527,10 @@ def recommend_api(request):
     rate_limit_response = check_recommend_rate_limit(request.user)
     if rate_limit_response is not None:
         return rate_limit_response
+
+    if round_ == 1:
+        # 通過必要欄位與限流後先保存；即使外部餐廳服務暫時失敗，仍保留這次心情。
+        mood_record_service.save_daily_mood(request.user, mood)
 
     preferred_categories = preference.get_preferred_categories(request.user)
 

@@ -12,8 +12,9 @@ from django.test import Client, TestCase, override_settings
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
-from .models import FavoriteRestaurant, MealFeedback, PasswordResetCode
+from .models import DailyMoodRecord, FavoriteRestaurant, MealFeedback, PasswordResetCode
 from .rate_limit import COOLDOWN_SECONDS, DAILY_LIMIT, check_recommend_rate_limit
+from .services.mood_record_service import get_weekly_mood_summary, save_daily_mood
 from .services.places_client import build_external_links
 from .services.types import RestaurantCard, TierQueries
 
@@ -63,6 +64,71 @@ class HomeViewTests(TestCase):
         self.assertContains(response, '幫我推薦餐廳')
         self.assertContains(response, '收藏清單')
         self.assertNotContains(response, '心情選食物')
+
+
+class DailyMoodRecordTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='weekly-mood-user', password='testpass123')
+        self.other_user = User.objects.create_user(username='other-mood-user', password='testpass123')
+
+    @patch('recommendations.services.mood_record_service.timezone.localdate', return_value=date(2026, 7, 15))
+    def test_same_day_search_updates_one_row_and_latest_mood(self, _mock_today):
+        first = save_daily_mood(self.user, 'stressed')
+        second = save_daily_mood(self.user, 'happy')
+
+        self.assertEqual(first.pk, second.pk)
+        self.assertEqual(DailyMoodRecord.objects.filter(user=self.user).count(), 1)
+        self.assertEqual(second.mood, 'happy')
+        self.assertEqual(second.search_count, 2)
+
+    def test_week_runs_monday_to_sunday_and_only_reads_current_user(self):
+        DailyMoodRecord.objects.create(user=self.user, mood='stressed', record_date=date(2026, 7, 13))
+        DailyMoodRecord.objects.create(user=self.user, mood='happy', record_date=date(2026, 7, 19))
+        DailyMoodRecord.objects.create(user=self.other_user, mood='angry', record_date=date(2026, 7, 14))
+
+        summary = get_weekly_mood_summary(self.user, date(2026, 7, 15))
+
+        self.assertEqual(summary['week'], {'start': '2026-07-13', 'end': '2026-07-19'})
+        self.assertEqual(summary['total_days'], 2)
+        self.assertEqual([item['mood'] for item in summary['timeline']], ['stressed', 'happy'])
+        self.assertEqual(next(item['count'] for item in summary['items'] if item['mood'] == 'angry'), 0)
+
+    def test_weekly_api_requires_login(self):
+        response = self.client.get(reverse('recommendations:weekly_moods_api'))
+        self.assertEqual(response.status_code, 302)
+
+    def test_weekly_api_rejects_invalid_date(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('recommendations:weekly_moods_api'), {'date': '15-07-2026'})
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json()['ok'])
+
+    @patch('recommendations.views.llm_client.generate_mood_reminder', return_value='溫柔提醒')
+    def test_weekly_page_has_empty_state_and_chart_state(self, _mock_reminder):
+        self.client.force_login(self.user)
+        empty_response = self.client.get(reverse('recommendations:weekly_moods'), {'date': '2026-07-15'})
+        self.assertContains(empty_response, '本週還沒有心情紀錄')
+        self.assertNotContains(empty_response, 'weeklyMoodChart')
+
+        DailyMoodRecord.objects.create(user=self.user, mood='tired', record_date=date(2026, 7, 15))
+        chart_response = self.client.get(reverse('recommendations:weekly_moods'), {'date': '2026-07-15'})
+        self.assertContains(chart_response, 'weeklyMoodChart')
+        self.assertContains(chart_response, '溫柔提醒')
+
+    @patch('recommendations.views.check_recommend_rate_limit', return_value=None)
+    @patch('recommendations.views.recommend_engine.get_round1_recommendations', side_effect=RuntimeError('Places unavailable'))
+    def test_valid_search_is_recorded_when_places_fails(self, _mock_recommend, _mock_rate_limit):
+        self.client.force_login(self.user)
+        payload = {
+            'lat': 24.1, 'lng': 120.6, 'mood': 'sad', 'motivation': 'simple',
+            'priceLevel': 2, 'distanceKm': 2, 'round': 1, 'profile': {},
+        }
+        response = self.client.post(
+            reverse('recommendations:recommend'), data=json.dumps(payload), content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertTrue(DailyMoodRecord.objects.filter(user=self.user, mood='sad').exists())
 
 
 class RegistrationTests(TestCase):

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import FavoriteRestaurant, MealFeedback
+from .models import DailyMoodRecord, FavoriteRestaurant, MealFeedback
 
 
 @admin.register(FavoriteRestaurant)
@@ -15,3 +15,10 @@ class MealFeedbackAdmin(admin.ModelAdmin):
     list_display = ('user', 'name', 'category', 'rating', 'selected_at', 'rated_at')
     search_fields = ('user__username', 'name', 'place_id', 'category')
     list_filter = ('rating', 'selected_at', 'rated_at')
+
+
+@admin.register(DailyMoodRecord)
+class DailyMoodRecordAdmin(admin.ModelAdmin):
+    list_display = ('user', 'record_date', 'mood', 'search_count', 'last_searched_at')
+    search_fields = ('user__username',)
+    list_filter = ('mood', 'record_date')
