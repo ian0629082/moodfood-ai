@@ -4,10 +4,21 @@
 
 {% block title %}用餐選擇小幫手{% endblock %}
 
+{% block extra_head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="{% versioned_static 'recommendations/sweetalert2-theme.css' %}">
+{% endblock %}
+
 {% block content %}
     <nav class="top-nav" aria-label="使用者選單">
         <div class="nav-brand">
             <span>用餐選擇小幫手</span>
+            <button type="button" id="live-clear-btn" class="live-clear-btn">
+                <svg class="live-clear-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7"></path>
+                </svg>
+                重設偏好
+            </button>
         </div>
         <div class="nav-actions">
             <a href="{% url 'recommendations:weekly_moods' %}">本週心情</a>
@@ -30,7 +41,6 @@
         <section id="live-step-home" class="live-step">
             <div class="live-step-home">
                 <img src="{% static 'recommendations/img/resdecbgpic.jpg' %}" alt="" class="live-hero-bg">
-                <button type="button" id="live-clear-btn" class="live-clear-btn">清除紀錄</button>
                 <div class="live-home-actions">
                     <p id="live-location-status" class="live-location-status" hidden>已取得目前位置</p>
                     <button type="button" id="live-locate-btn" class="live-btn live-btn-light">取得目前位置</button>
@@ -104,12 +114,6 @@
                 <button type="submit" class="live-btn live-btn-dark">儲存並開始使用</button>
             </form>
 
-            <div id="live-allergy-modal" class="live-modal-overlay" hidden>
-                <div class="live-modal">
-                    <p>本功能依您提供的設定，提供非醫療的餐廳選擇建議，點餐及享用美食請遵守專業醫療建議。</p>
-                    <button type="button" id="live-allergy-modal-ok" class="live-btn live-btn-dark">我已了解</button>
-                </div>
-            </div>
         </section>
 
         <!-- Step: query -->
@@ -183,6 +187,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.all.min.js"></script>
     <script src="{% versioned_static 'recommendations/live_recommend.js' %}"
             data-recommend-url="{% url 'recommendations:recommend' %}"
             data-recommend-widen-url="{% url 'recommendations:recommend_widen' %}"

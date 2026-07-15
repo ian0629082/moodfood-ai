@@ -53,6 +53,21 @@
         return document.getElementById(id);
     }
 
+    function showSweetAlert(options) {
+        return window.Swal.fire(Object.assign({
+            buttonsStyling: false,
+            customClass: {
+                container: 'dining-swal-container',
+                popup: 'dining-swal-popup',
+                title: 'dining-swal-title',
+                htmlContainer: 'dining-swal-content',
+                actions: 'dining-swal-actions',
+                confirmButton: 'dining-swal-confirm',
+                cancelButton: 'dining-swal-cancel',
+            },
+        }, options));
+    }
+
     function escapeHtml(value) {
         var div = document.createElement('div');
         div.textContent = value === null || value === undefined ? '' : String(value);
@@ -110,9 +125,20 @@
     // ---- Home step ----
 
     el('live-clear-btn').addEventListener('click', function () {
-        if (!window.confirm('確定要清空本機儲存的會員資料嗎？')) return;
-        window.localStorage.removeItem(PROFILE_STORAGE_KEY);
-        window.location.reload();
+        showSweetAlert({
+            icon: 'warning',
+            title: '確定要重設偏好嗎？',
+            text: '這將會清除您在此頁面的喜好選擇與暫存設定，需要重新輸入。',
+            showCancelButton: true,
+            confirmButtonText: '重設偏好',
+            cancelButtonText: '先保留',
+            focusCancel: true,
+            reverseButtons: true,
+        }).then(function (result) {
+            if (!result.isConfirmed) return;
+            window.localStorage.removeItem(PROFILE_STORAGE_KEY);
+            window.location.reload();
+        });
     });
 
     el('live-locate-btn').addEventListener('click', function () {
@@ -218,7 +244,12 @@
                 if (selected) {
                     profileDraft.dietaryRestrictions.push(value);
                     if (value === 'seafood_allergy' || value === 'nut_allergy') {
-                        el('live-allergy-modal').hidden = false;
+                        showSweetAlert({
+                            icon: 'info',
+                            title: '飲食過敏提醒',
+                            text: '本功能依您提供的設定，提供非醫療的餐廳選擇建議，點餐及享用美食請遵守專業醫療建議。',
+                            confirmButtonText: '我已了解',
+                        });
                     }
                 } else {
                     profileDraft.dietaryRestrictions = profileDraft.dietaryRestrictions.filter(function (v) {
@@ -228,9 +259,6 @@
                 updateAllergyWarning();
             });
         }
-    });
-    el('live-allergy-modal-ok').addEventListener('click', function () {
-        el('live-allergy-modal').hidden = true;
     });
 
     el('live-profile-form').addEventListener('submit', function (e) {

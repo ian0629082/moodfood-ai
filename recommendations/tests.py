@@ -63,6 +63,12 @@ class HomeViewTests(TestCase):
         self.assertContains(response, '取得目前位置')
         self.assertContains(response, '幫我推薦餐廳')
         self.assertContains(response, '收藏清單')
+        self.assertContains(response, '重設偏好')
+        self.assertNotContains(response, '>清除紀錄</button>')
+        self.assertContains(response, 'sweetalert2@11.26.25/dist/sweetalert2.min.css')
+        self.assertContains(response, 'sweetalert2@11.26.25/dist/sweetalert2.all.min.js')
+        self.assertContains(response, 'recommendations/sweetalert2-theme.css')
+        self.assertNotContains(response, 'live-allergy-modal')
         self.assertNotContains(response, '心情選食物')
 
 
