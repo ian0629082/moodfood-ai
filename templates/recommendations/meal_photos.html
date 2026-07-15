@@ -1,0 +1,61 @@
+{% extends "recommendations/base.html" %}
+
+{% block title %}卡路里紀錄｜用餐選擇小幫手{% endblock %}
+
+{% block content %}
+    <nav class="top-nav" aria-label="使用者選單">
+        <div class="nav-brand">
+            <span>用餐選擇小幫手</span>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'recommendations:home' %}">回首頁</a>
+            <a href="{% url 'recommendations:weekly_moods' %}">本週心情</a>
+            <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
+            <a href="{% url 'recommendations:high_ratings' %}">我的高星評價</a>
+            <span class="account-name">{{ request.user.username }}</span>
+            <form method="post" action="{% url 'recommendations:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="link-button">登出</button>
+            </form>
+        </div>
+    </nav>
+
+    <section class="favorites-page panel">
+        <div class="favorites-heading">
+            <p class="eyebrow">Calories</p>
+            <h1>卡路里紀錄</h1>
+            <p class="favorite-address">你在餐廳拍過的餐點與估計熱量都會留在這裡。數字為 AI 估計值，份量與烹調方式誤差大，僅供參考。</p>
+        </div>
+
+        {% if meal_photos %}
+            <div class="favorite-list">
+                {% for photo in meal_photos %}
+                    <article class="favorite-card">
+                        {% if photo.image_url %}
+                            <img src="{{ photo.image_url }}" alt="" class="favorite-photo" loading="lazy">
+                        {% else %}
+                            <div class="favorite-photo favorite-photo-empty">沒有照片</div>
+                        {% endif %}
+                        <div class="favorite-body">
+                            <div class="favorite-topline">
+                                <h2>{{ photo.name }}</h2>
+                            </div>
+                            <div class="live-card-meta">
+                                {% if photo.dish %}
+                                    <span class="live-pill">{{ photo.dish }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="live-meal-photo-kcal">🍽 約 {{ photo.calories }} kcal</p>
+                            <p class="favorite-address">拍攝於 {{ photo.created_at|date:"Y/m/d H:i" }}</p>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>還沒有卡路里紀錄</h3>
+                <p>在首頁「卡路里」區塊拍下你的餐點，估算結果就會出現在這裡。</p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
