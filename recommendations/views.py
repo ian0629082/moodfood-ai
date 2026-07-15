@@ -31,6 +31,7 @@ DEFAULT_REASON = '這間餐廳也符合你目前設定的條件，值得一試�
 PHOTO_NAME_PATTERN = re.compile(r'^places/[^/]+/photos/[^/]+$')
 MAX_FAVORITE_TEXT_LENGTH = 1000
 PENDING_RATINGS_LIMIT = 20
+RECENT_MEALS_LIMIT = 10
 HIGH_RATING_THRESHOLD = 4
 MEAL_PHOTO_MAX_BYTES = 10 * 1024 * 1024
 MEAL_PHOTO_ALLOWED_CONTENT_TYPES = {'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'}
@@ -465,6 +466,76 @@ def pending_ratings_api(request):
 
     pending = MealFeedback.objects.filter(user=request.user, rating__isnull=True)[:PENDING_RATINGS_LIMIT]
     return JsonResponse({'pending': [feedback.to_pending_dict() for feedback in pending]})
+
+
+@login_required(login_url='recommendations:login')
+def recent_meals_api(request):
+    """回傳使用者最近選擇的餐廳與其對應的卡路里拍照紀錄，供首頁「卡路里」區塊使用。"""
+    if request.method != 'GET':
+        return JsonResponse({'error': '僅支援 GET'}, status=405)
+
+    meals = list(MealFeedback.objects.filter(user=request.user)[:RECENT_MEALS_LIMIT])
+
+    latest_photo_by_place = {}
+    place_ids = [meal.place_id for meal in meals]
+    photos = (
+        MealPhoto.objects.filter(user=request.user, place_id__in=place_ids)
+        .order_by('place_id', '-created_at')
+    )
+    for photo in photos:
+        latest_photo_by_place.setdefault(photo.place_id, photo)
+
+    records = []
+    for meal in meals:
+        photo = latest_photo_by_place.get(meal.place_id)
+        records.append(
+            {
+                'placeId': meal.place_id,
+                'name': meal.name,
+                'category': meal.category,
+                'photoUrl': meal.photo_url,
+                'selectedAt': meal.selected_at.isoformat(),
+                'calories': photo.calories if photo else None,
+                'photoStatus': photo.status if photo else None,
+                'takenPhotoUrl': photo.image.url if photo and photo.image else None,
+                'result': photo.ai_result if photo else {},
+            }
+        )
+    return JsonResponse({'meals': records})
+
+
+@login_required(login_url='recommendations:login')
+def meal_photos(request):
+    """卡路里紀錄頁：列出使用者拍過並成功估算的餐點照片與熱量。"""
+    photos = list(
+        MealPhoto.objects.filter(user=request.user, status=MealPhoto.Status.DONE)
+        .select_related('meal_feedback')
+    )
+
+    missing_place_ids = [p.place_id for p in photos if not p.meal_feedback_id and p.place_id]
+    name_by_place = {}
+    if missing_place_ids:
+        for meal in MealFeedback.objects.filter(user=request.user, place_id__in=missing_place_ids):
+            name_by_place.setdefault(meal.place_id, meal.name)
+
+    records = []
+    for photo in photos:
+        if photo.meal_feedback_id and photo.meal_feedback:
+            name = photo.meal_feedback.name
+        else:
+            name = name_by_place.get(photo.place_id) or '未知餐廳'
+        result = photo.ai_result or {}
+        records.append(
+            {
+                'image_url': photo.image.url if photo.image else '',
+                'name': name,
+                'calories': photo.calories,
+                'dish': result.get('dish', ''),
+                'confidence': result.get('confidence', ''),
+                'created_at': photo.created_at,
+            }
+        )
+    return render(request, 'recommendations/meal_photos.html', {'meal_photos': records})
 
 
 @login_required(login_url='recommendations:login')

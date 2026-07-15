@@ -13,6 +13,7 @@
             <a href="{% url 'recommendations:weekly_moods' %}">本週心情</a>
             <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
             <a href="{% url 'recommendations:high_ratings' %}">我的高星評價</a>
+            <a href="{% url 'recommendations:meal_photos' %}">卡路里紀錄</a>
             <span class="account-name">{{ request.user.username }}</span>
             <form method="post" action="{% url 'recommendations:logout' %}">
                 {% csrf_token %}
@@ -42,6 +43,12 @@
             <div id="live-pending" class="live-pending" hidden>
                 <h2 class="live-pending-title">你最近選過的餐廳，吃得如何？</h2>
                 <div id="live-pending-list" class="live-pending-list"></div>
+            </div>
+
+            <div id="live-calorie" class="live-calorie" hidden>
+                <h2 class="live-calorie-title">卡路里</h2>
+                <p class="live-calorie-subtitle">在餐廳用餐時拍下餐點，記錄估計熱量。</p>
+                <div id="live-calorie-list" class="live-calorie-list"></div>
             </div>
         </section>
 
@@ -190,5 +197,6 @@
             data-log-selection-url="{% url 'recommendations:log_selection' %}"
             data-pending-ratings-url="{% url 'recommendations:pending_ratings' %}"
             data-rate-meal-url="{% url 'recommendations:rate_meal' %}"
-            data-upload-meal-photo-url="{% url 'recommendations:upload_meal_photo' %}"></script>
+            data-upload-meal-photo-url="{% url 'recommendations:upload_meal_photo' %}"
+            data-recent-meals-url="{% url 'recommendations:recent_meals' %}"></script>
 {% endblock %}

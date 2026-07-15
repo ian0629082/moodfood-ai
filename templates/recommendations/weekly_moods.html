@@ -11,6 +11,7 @@
     <div class="nav-actions">
         <a href="{% url 'recommendations:home' %}">回首頁</a>
         <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
+        <a href="{% url 'recommendations:meal_photos' %}">卡路里紀錄</a>
         <span class="account-name">{{ request.user.username }}</span>
         <form method="post" action="{% url 'recommendations:logout' %}">
             {% csrf_token %}<button type="submit" class="link-button">登出</button>
