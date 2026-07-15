@@ -109,6 +109,12 @@
 
     // ---- Home step ----
 
+    el('live-clear-btn').addEventListener('click', function () {
+        if (!window.confirm('確定要清空本機儲存的會員資料嗎？')) return;
+        window.localStorage.removeItem(PROFILE_STORAGE_KEY);
+        window.location.reload();
+    });
+
     el('live-locate-btn').addEventListener('click', function () {
         var btn = this;
         var errorEl = el('live-location-error');
