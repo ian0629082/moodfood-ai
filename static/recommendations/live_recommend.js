@@ -453,7 +453,7 @@
         });
     }
 
-    function renderResultSection(containerEl, result, title) {
+    function renderResultSection(containerEl, result, title, showOpening) {
         containerEl.innerHTML = '';
 
         if (title) {
@@ -463,10 +463,12 @@
             containerEl.appendChild(heading);
         }
 
-        var opening = document.createElement('p');
-        opening.className = 'live-opening';
-        opening.textContent = result.opening;
-        containerEl.appendChild(opening);
+        if (showOpening) {
+            var opening = document.createElement('p');
+            opening.className = 'live-opening';
+            opening.textContent = result.opening;
+            containerEl.appendChild(opening);
+        }
 
         if (result.relaxed) {
             var relaxedNote = document.createElement('p');
@@ -514,7 +516,7 @@
     }
 
     function renderResults() {
-        renderResultSection(el('live-round1'), state.round1, null);
+        renderResultSection(el('live-round1'), state.round1, null, true);
 
         var showRescue = state.round1.rescued && !state.selectedPlaceId;
         var foundNothing = state.round1.restaurants.length === 0;
@@ -527,7 +529,7 @@
         var round2El = el('live-round2');
         if (state.round2) {
             round2El.hidden = false;
-            renderResultSection(round2El, state.round2, '次輪推薦');
+            renderResultSection(round2El, state.round2, '次輪推薦', false);
             round2El.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
             round2El.hidden = true;
