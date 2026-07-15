@@ -8,6 +8,7 @@
     var LOG_SELECTION_URL = scriptEl.getAttribute('data-log-selection-url');
     var PENDING_RATINGS_URL = scriptEl.getAttribute('data-pending-ratings-url');
     var RATE_MEAL_URL = scriptEl.getAttribute('data-rate-meal-url');
+    var UPLOAD_MEAL_PHOTO_URL = scriptEl.getAttribute('data-upload-meal-photo-url');
     var SORRY_IMG_URL = document.getElementById('live-app').getAttribute('data-sorry-img');
     var USERNAME = document.getElementById('live-app').getAttribute('data-username');
     var PROFILE_STORAGE_KEY = 'dining-helper.profile.' + USERNAME;
@@ -593,6 +594,86 @@
             });
     }
 
+    var CONFIDENCE_LABELS = { low: '低', medium: '中', high: '高' };
+
+    function buildMealPhotoUploader(container, placeId) {
+        if (!UPLOAD_MEAL_PHOTO_URL) return;
+
+        var input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.setAttribute('capture', 'environment');
+        input.hidden = true;
+
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'live-btn live-meal-photo-btn';
+        button.textContent = '📷 拍照記錄卡路里';
+
+        var status = document.createElement('div');
+        status.className = 'live-meal-photo-status';
+        status.hidden = true;
+
+        button.addEventListener('click', function () {
+            input.click();
+        });
+        input.addEventListener('change', function () {
+            var file = input.files && input.files[0];
+            if (file) uploadMealPhoto(placeId, file, button, status);
+            input.value = '';
+        });
+
+        container.appendChild(button);
+        container.appendChild(input);
+        container.appendChild(status);
+    }
+
+    function uploadMealPhoto(placeId, file, button, status) {
+        button.disabled = true;
+        button.textContent = '分析中…';
+        status.hidden = false;
+        status.className = 'live-meal-photo-status live-meal-photo-loading';
+        status.textContent = '正在辨識餐點並估算熱量，請稍候…';
+
+        var formData = new FormData();
+        formData.append('image', file);
+        formData.append('placeId', placeId);
+
+        fetch(UPLOAD_MEAL_PHOTO_URL, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF_TOKEN },
+            body: formData,
+        })
+            .then(parseJsonResponse)
+            .then(function (data) {
+                button.disabled = false;
+                button.textContent = '📷 重新拍照';
+                renderMealPhotoResult(status, data);
+            })
+            .catch(function (error) {
+                button.disabled = false;
+                button.textContent = '📷 重新拍照';
+                status.className = 'live-meal-photo-status live-meal-photo-failed';
+                status.textContent = error.message || '上傳失敗，請稍後再試';
+            });
+    }
+
+    function renderMealPhotoResult(status, data) {
+        var result = data && data.result ? data.result : {};
+        if (data.status !== 'done' || !data.calories) {
+            status.className = 'live-meal-photo-status live-meal-photo-failed';
+            status.textContent = '這張照片無法估算熱量，換一張更清楚的餐點照片再試試。';
+            return;
+        }
+        var confidence = CONFIDENCE_LABELS[result.confidence] || '低';
+        var dish = result.dish ? escapeHtml(result.dish) + '｜' : '';
+        status.className = 'live-meal-photo-status live-meal-photo-done';
+        status.innerHTML =
+            '<span class="live-meal-photo-kcal">🍽 ' + dish + '約 ' + escapeHtml(data.calories) + ' kcal</span>' +
+            '<span class="live-meal-photo-confidence">信心：' + escapeHtml(confidence) + '</span>' +
+            '<span class="live-meal-photo-note">AI 估計值，份量與烹調方式誤差大，僅供參考。</span>';
+    }
+
     function renderPendingCard(item) {
         var card = document.createElement('div');
         card.className = 'live-pending-card';
@@ -608,11 +689,13 @@
             '<span class="live-pending-name">' + escapeHtml(item.name) + '</span>' +
             '<div class="live-pending-meta">' + categoryHtml + '</div>' +
             '<div class="live-pending-stars" role="group" aria-label="評分"></div>' +
+            '<div class="live-meal-photo"></div>' +
             '<p class="live-pending-error" hidden></p>' +
             '</div>';
 
         var starsEl = card.querySelector('.live-pending-stars');
         var errorEl = card.querySelector('.live-pending-error');
+        buildMealPhotoUploader(card.querySelector('.live-meal-photo'), item.placeId);
         for (var i = 1; i <= 5; i++) {
             (function (value) {
                 var star = document.createElement('button');

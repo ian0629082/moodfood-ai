@@ -1381,6 +1381,52 @@ button:hover {
     opacity: 0.7;
 }
 
+.live-meal-photo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.live-meal-photo-btn {
+    align-self: flex-start;
+    font-size: 0.85rem;
+    padding: 0.35rem 0.7rem;
+}
+
+.live-meal-photo-status {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.live-meal-photo-loading {
+    color: var(--muted);
+}
+
+.live-meal-photo-failed {
+    color: var(--rose);
+}
+
+.live-meal-photo-done {
+    color: var(--teal);
+}
+
+.live-meal-photo-kcal {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.live-meal-photo-confidence {
+    color: var(--muted);
+}
+
+.live-meal-photo-note {
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
 /* ---- High ratings page ---- */
 
 .hr-rating {
