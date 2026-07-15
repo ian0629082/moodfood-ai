@@ -254,6 +254,8 @@ git push origin feature/your-feature-name
 - `/`：心情選餐廳首頁，定位→會員資料→心情/動機/價位/距離→即時推薦結果（需登入）
 - `/recommend/`：即時推薦 API（POST），處理首輪與「換一批」（需登入）
 - `/recommend/widen/`：保底不足時的「放寬搜尋」補足 API（POST，需登入）
+- `/moods/weekly/`：每週心情圓餅圖、七天時間軸與 AI 心情提醒（GET，需登入）
+- `/api/moods/weekly/`：指定日期所在週的個人心情統計 API（GET，需登入，可使用 `?date=YYYY-MM-DD`）
 - `/photo/`：Google Places 商家照片代理（GET，需登入，金鑰不落前端）
 - `/favorites/`：使用者收藏餐廳清單（需登入）
 - `/favorites/toggle/`：收藏/取消收藏餐廳 API（POST，需登入）

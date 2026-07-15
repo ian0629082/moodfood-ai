@@ -150,3 +150,44 @@ class PasswordResetCode(models.Model):
     def mark_used(self):
         self.used_at = timezone.now()
         self.save(update_fields=['used_at'])
+
+
+class DailyMoodRecord(models.Model):
+    """每位使用者每天最多一筆心情紀錄。"""
+
+    class Mood(models.TextChoices):
+        STRESSED = 'stressed', '壓力大、焦慮'
+        SAD = 'sad', '悲傷、低落'
+        HAPPY = 'happy', '開心、想慶祝'
+        TIRED = 'tired', '疲勞、需要專注'
+        ANGRY = 'angry', '生氣、煩躁'
+        BORED = 'bored', '無聊、沒有特別感覺'
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='daily_mood_records',
+        verbose_name='使用者',
+    )
+    mood = models.CharField('心情', max_length=20, choices=Mood.choices)
+    record_date = models.DateField('紀錄日期', default=timezone.localdate)
+    search_count = models.PositiveIntegerField('當日搜尋次數', default=1)
+    first_searched_at = models.DateTimeField('當日首次搜尋時間', auto_now_add=True)
+    last_searched_at = models.DateTimeField('當日最後搜尋時間', auto_now=True)
+    created_at = models.DateTimeField('建立時間', auto_now_add=True)
+    updated_at = models.DateTimeField('更新時間', auto_now=True)
+
+    class Meta:
+        db_table = 'daily_mood_records'
+        ordering = ['-record_date']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'record_date'],
+                name='unique_user_daily_mood',
+            ),
+        ]
+        verbose_name = '每日心情紀錄'
+        verbose_name_plural = '每日心情紀錄'
+
+    def __str__(self):
+        return f'{self.user}｜{self.record_date}｜{self.get_mood_display()}'

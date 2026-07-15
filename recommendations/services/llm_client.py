@@ -99,3 +99,35 @@ reasons 陣列針對上面每一間餐廳各一筆。只輸出 JSON，不要加�
         raise RuntimeError('OpenAI API 回傳的推薦內容格式錯誤') from error
 
     return opening, reasons
+
+
+def generate_mood_reminder(items: list[dict]) -> str:
+    """產生不含診斷與醫療宣稱的每週心情提醒，失敗時使用安全的本機文案。"""
+    active_items = [item for item in items if item['count'] > 0]
+    if not active_items:
+        return ''
+
+    fallback = '謝謝你記下這週的感受。保留讓自己舒服的時刻，忙碌之餘也安排短暫休息，照著適合自己的節奏前進。'
+    statistics = '\n'.join(f"{item['label']}：{item['count']}天" for item in items)
+    prompt = f"""你是一位溫柔、支持性的心理陪伴助理，不進行醫療診斷，也不宣稱治療效果。
+
+使用者本週心情統計如下：
+{statistics}
+
+請只輸出一段 80 個繁體中文字以內的心情小提醒。語氣溫柔穩定、不說教；肯定正向情緒，並可對壓力與疲勞提供一般性的休息建議。不得診斷疾病，不得使用「治療」或「療效」等醫療字眼。"""
+    try:
+        response = _get_client().chat.completions.create(
+            model=MODEL,
+            max_completion_tokens=160,
+            messages=[{'role': 'user', 'content': prompt}],
+        )
+        content = response.choices[0].message.content
+        if not content:
+            return fallback
+        reminder = content.strip().strip('"')
+        forbidden_terms = ('治療', '療效', '憂鬱症', '焦慮症', '診斷')
+        if any(term in reminder for term in forbidden_terms):
+            return fallback
+        return reminder[:80]
+    except Exception:  # noqa: BLE001 - the dashboard must work when the optional AI service is unavailable
+        return fallback

@@ -1,0 +1,91 @@
+{% extends "recommendations/base.html" %}
+{% load static %}
+{% load static_version %}
+
+{% block title %}本週心情｜用餐選擇小幫手{% endblock %}
+{% block shell_class %} mood-page-shell{% endblock %}
+
+{% block content %}
+<nav class="top-nav" aria-label="使用者選單">
+    <div class="nav-brand"><span>用餐選擇小幫手</span></div>
+    <div class="nav-actions">
+        <a href="{% url 'recommendations:home' %}">回首頁</a>
+        <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
+        <span class="account-name">{{ request.user.username }}</span>
+        <form method="post" action="{% url 'recommendations:logout' %}">
+            {% csrf_token %}<button type="submit" class="link-button">登出</button>
+        </form>
+    </div>
+</nav>
+
+<section class="mood-dashboard" aria-labelledby="weekly-mood-title">
+    <header class="mood-dashboard-header">
+        <div>
+            <p class="mood-eyebrow">Weekly mood</p>
+            <h1 id="weekly-mood-title" class="mood-title">🌿 本週心情圓餅圖</h1>
+            <p class="mood-subtitle">{{ week_start_display }} ～ {{ week_end_display }}</p>
+        </div>
+        <div class="mood-week-nav" aria-label="切換週次">
+            <a href="?date={{ previous_week }}" aria-label="上一週">‹</a>
+            <a class="mood-today-link" href="{% url 'recommendations:weekly_moods' %}">本週</a>
+            <a href="?date={{ next_week }}" aria-label="下一週">›</a>
+        </div>
+    </header>
+
+    {% if summary.total_days %}
+        <div class="mood-overview-grid">
+            <article class="mood-card mood-chart-card">
+                <h2>心情分布比例</h2>
+                <div class="mood-chart-wrapper">
+                    <canvas id="weeklyMoodChart" aria-label="本週心情分布圓餅圖"></canvas>
+                </div>
+            </article>
+            <article class="mood-card">
+                <h2>心情分類統計</h2>
+                <ul class="mood-summary-list">
+                    {% for item in summary.items %}
+                    <li data-mood="{{ item.mood }}">
+                        <span class="mood-summary-dot" aria-hidden="true"></span>
+                        <span>{{ item.label }}</span><strong>{{ item.count }} 天</strong>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </article>
+        </div>
+
+        <article class="mood-card mood-timeline-card">
+            <h2>七天心情時間軸</h2>
+            <ol class="mood-timeline">
+                {% for day in summary.days %}
+                <li class="{% if not day.mood %}is-empty{% endif %}" title="{{ day.date }}｜{{ day.label }}">
+                    <span class="mood-weekday">{{ day.weekday }}</span>
+                    <span class="mood-day-icon" aria-hidden="true">{{ day.icon }}</span>
+                    <span class="mood-day-label">{{ day.label }}</span>
+                </li>
+                {% endfor %}
+            </ol>
+        </article>
+
+        <article class="ai-reminder-card">
+            <h2>🌱 AI 心情小提醒</h2>
+            <p>{{ reminder }}</p>
+            <small>心情紀錄僅供個人回顧與生活觀察，不作為醫療診斷或治療依據。</small>
+        </article>
+    {% else %}
+        <div class="mood-empty-state mood-card">
+            <span aria-hidden="true">🌱</span>
+            <h2>本週還沒有心情紀錄</h2>
+            <p>完成一次心情選餐後，這裡就會開始記錄你的每週心情變化。</p>
+            <a class="live-btn live-btn-dark" href="{% url 'recommendations:home' %}">前往心情選餐</a>
+        </div>
+    {% endif %}
+</section>
+{{ chart_items|json_script:"weekly-mood-data" }}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if summary.total_days %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script src="{% versioned_static 'recommendations/weekly_moods.js' %}"></script>
+{% endif %}
+{% endblock %}
