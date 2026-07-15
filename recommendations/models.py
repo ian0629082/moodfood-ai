@@ -209,13 +209,14 @@ class MealPhoto(models.Model):
     )
     meal_feedback = models.ForeignKey(
         MealFeedback,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         related_name='photos',
         null=True,
         blank=True,
         verbose_name='對應用餐紀錄',
     )
     place_id = models.CharField('Google Place ID', max_length=255, blank=True)
+    name = models.CharField('餐廳名稱', max_length=255, blank=True)
     image = models.ImageField('餐點照片', upload_to='meal_photos/%Y/%m/')
     calories = models.PositiveIntegerField('估計卡路里', null=True, blank=True)
     ai_result = models.JSONField('AI 分析結果', default=dict, blank=True)

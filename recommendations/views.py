@@ -512,7 +512,8 @@ def meal_photos(request):
         .select_related('meal_feedback')
     )
 
-    missing_place_ids = [p.place_id for p in photos if not p.meal_feedback_id and p.place_id]
+    # 舊資料可能沒有 name（在新增欄位前拍的），退回用關聯紀錄或店家清單補名稱。
+    missing_place_ids = [p.place_id for p in photos if not p.name and p.place_id]
     name_by_place = {}
     if missing_place_ids:
         for meal in MealFeedback.objects.filter(user=request.user, place_id__in=missing_place_ids):
@@ -520,9 +521,10 @@ def meal_photos(request):
 
     records = []
     for photo in photos:
-        if photo.meal_feedback_id and photo.meal_feedback:
+        name = photo.name
+        if not name and photo.meal_feedback_id and photo.meal_feedback:
             name = photo.meal_feedback.name
-        else:
+        if not name:
             name = name_by_place.get(photo.place_id) or '未知餐廳'
         result = photo.ai_result or {}
         records.append(
@@ -582,10 +584,14 @@ def upload_meal_photo_api(request):
     if place_id:
         feedback = MealFeedback.objects.filter(user=request.user, place_id=place_id).first()
 
+    # 把餐廳名稱一併存進照片，讓紀錄在對應用餐紀錄被清除後仍保有店名。
+    name = feedback.name if feedback else _text(request.POST.get('name'), 255)
+
     photo = MealPhoto.objects.create(
         user=request.user,
         meal_feedback=feedback,
         place_id=place_id,
+        name=name,
         image=upload,
         status=MealPhoto.Status.PENDING,
     )
