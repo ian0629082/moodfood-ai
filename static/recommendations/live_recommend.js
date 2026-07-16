@@ -8,6 +8,8 @@
     var LOG_SELECTION_URL = scriptEl.getAttribute('data-log-selection-url');
     var PENDING_RATINGS_URL = scriptEl.getAttribute('data-pending-ratings-url');
     var RATE_MEAL_URL = scriptEl.getAttribute('data-rate-meal-url');
+    var UPLOAD_MEAL_PHOTO_URL = scriptEl.getAttribute('data-upload-meal-photo-url');
+    var RECENT_MEALS_URL = scriptEl.getAttribute('data-recent-meals-url');
     var SORRY_IMG_URL = document.getElementById('live-app').getAttribute('data-sorry-img');
     var USERNAME = document.getElementById('live-app').getAttribute('data-username');
     var PROFILE_STORAGE_KEY = 'dining-helper.profile.' + USERNAME;
@@ -433,7 +435,10 @@
             var isSelected = state.selectedPlaceId === r.placeId;
             var externalLinksHtml = isSelected ? renderExternalLinks(r.externalLinks) : '';
             var actionHtml = isSelected
-                ? '<a href="' + escapeHtml(r.navigationUrl) + '" target="_blank" rel="noopener noreferrer" class="live-btn live-btn-nav">開始導航</a>'
+                ? '<div class="live-selected-actions">' +
+                      '<a href="' + escapeHtml(r.navigationUrl) + '" target="_blank" rel="noopener noreferrer" class="live-btn live-btn-nav">開始導航</a>' +
+                  '</div>' +
+                  '<div class="live-photo-status-host"></div>'
                 : '<button type="button" class="live-btn live-btn-select" data-place-id="' + escapeHtml(r.placeId) + '">就選這家</button>';
             var favoriteText = r.isFavorite ? '♥' : '♡';
             var favoriteLabel = r.isFavorite ? '取消收藏' : '加入收藏';
@@ -453,6 +458,14 @@
                 '</div>';
 
             containerEl.appendChild(card);
+            if (isSelected) {
+                buildMealPhotoUploader(
+                    card.querySelector('.live-selected-actions'),
+                    r.placeId,
+                    undefined,
+                    card.querySelector('.live-photo-status-host')
+                );
+            }
         });
 
         containerEl.querySelectorAll('.live-btn-select').forEach(function (btn) {
@@ -471,7 +484,7 @@
         });
     }
 
-    function renderResultSection(containerEl, result, title) {
+    function renderResultSection(containerEl, result, title, showOpening) {
         containerEl.innerHTML = '';
 
         if (title) {
@@ -481,10 +494,12 @@
             containerEl.appendChild(heading);
         }
 
-        var opening = document.createElement('p');
-        opening.className = 'live-opening';
-        opening.textContent = result.opening;
-        containerEl.appendChild(opening);
+        if (showOpening) {
+            var opening = document.createElement('p');
+            opening.className = 'live-opening';
+            opening.textContent = result.opening;
+            containerEl.appendChild(opening);
+        }
 
         if (result.relaxed) {
             var relaxedNote = document.createElement('p');
@@ -532,7 +547,7 @@
     }
 
     function renderResults() {
-        renderResultSection(el('live-round1'), state.round1, null);
+        renderResultSection(el('live-round1'), state.round1, null, true);
 
         var showRescue = state.round1.rescued && !state.selectedPlaceId;
         var foundNothing = state.round1.restaurants.length === 0;
@@ -545,7 +560,7 @@
         var round2El = el('live-round2');
         if (state.round2) {
             round2El.hidden = false;
-            renderResultSection(round2El, state.round2, '次輪推薦');
+            renderResultSection(round2El, state.round2, '次輪推薦', false);
             round2El.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
             round2El.hidden = true;
@@ -639,6 +654,95 @@
             });
     }
 
+    var CONFIDENCE_LABELS = { low: '低', medium: '中', high: '高' };
+
+    function buildMealPhotoUploader(container, placeId, existing, statusContainer) {
+        if (!UPLOAD_MEAL_PHOTO_URL) return;
+
+        var statusHost = statusContainer || container;
+
+        var hasResult = existing && existing.status === 'done' && existing.calories;
+
+        var input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.setAttribute('capture', 'environment');
+        input.hidden = true;
+
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'live-btn live-meal-photo-btn';
+        button.textContent = hasResult ? '📷 重新拍照' : '📷 拍照記錄卡路里';
+
+        var status = document.createElement('div');
+        status.className = 'live-meal-photo-status';
+        status.hidden = true;
+
+        if (hasResult) {
+            status.hidden = false;
+            renderMealPhotoResult(status, existing);
+        }
+
+        button.addEventListener('click', function () {
+            input.click();
+        });
+        input.addEventListener('change', function () {
+            var file = input.files && input.files[0];
+            if (file) uploadMealPhoto(placeId, file, button, status);
+            input.value = '';
+        });
+
+        container.appendChild(button);
+        container.appendChild(input);
+        statusHost.appendChild(status);
+    }
+
+    function uploadMealPhoto(placeId, file, button, status) {
+        button.disabled = true;
+        button.textContent = '分析中…';
+        status.hidden = false;
+        status.className = 'live-meal-photo-status live-meal-photo-loading';
+        status.textContent = '正在辨識餐點並估算熱量，請稍候…';
+
+        var formData = new FormData();
+        formData.append('image', file);
+        formData.append('placeId', placeId);
+
+        fetch(UPLOAD_MEAL_PHOTO_URL, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF_TOKEN },
+            body: formData,
+        })
+            .then(parseJsonResponse)
+            .then(function (data) {
+                button.disabled = false;
+                button.textContent = '📷 重新拍照';
+                renderMealPhotoResult(status, data);
+            })
+            .catch(function (error) {
+                button.disabled = false;
+                button.textContent = '📷 重新拍照';
+                status.className = 'live-meal-photo-status live-meal-photo-failed';
+                status.textContent = error.message || '上傳失敗，請稍後再試';
+            });
+    }
+
+    function renderMealPhotoResult(status, data) {
+        var result = data && data.result ? data.result : {};
+        if (data.status !== 'done' || !data.calories) {
+            status.className = 'live-meal-photo-status live-meal-photo-failed';
+            status.textContent = '這張照片無法估算熱量，換一張更清楚的餐點照片再試試。';
+            return;
+        }
+        var confidence = CONFIDENCE_LABELS[result.confidence] || '低';
+        var dish = result.dish ? escapeHtml(result.dish) + '｜' : '';
+        status.className = 'live-meal-photo-status live-meal-photo-done';
+        status.innerHTML =
+            '<span class="live-meal-photo-kcal">🍽 ' + dish + '約 ' + escapeHtml(data.calories) + ' kcal</span>' +
+            '<span class="live-meal-photo-confidence">信心：' + escapeHtml(confidence) + '</span>' +
+            '<span class="live-meal-photo-note">AI 估計值，份量與烹調方式誤差大，僅供參考。</span>';
+    }
+
     function renderPendingCard(item) {
         var card = document.createElement('div');
         card.className = 'live-pending-card';
@@ -711,4 +815,51 @@
     }
 
     loadPendingRatings();
+
+    // ---- Calorie section (photo + calorie record) ----
+
+    function renderCalorieCard(item) {
+        var card = document.createElement('div');
+        card.className = 'live-calorie-card';
+
+        var thumbUrl = item.takenPhotoUrl || item.photoUrl;
+        var photoHtml = thumbUrl
+            ? '<img src="' + escapeHtml(thumbUrl) + '" alt="" class="live-calorie-photo" loading="lazy">'
+            : '<div class="live-calorie-photo live-calorie-photo-empty">沒有商家照片</div>';
+        var categoryHtml = item.category ? '<span class="live-pill">' + escapeHtml(item.category) + '</span>' : '';
+
+        card.innerHTML =
+            photoHtml +
+            '<div class="live-calorie-body">' +
+            '<span class="live-calorie-name">' + escapeHtml(item.name) + '</span>' +
+            '<div class="live-calorie-meta">' + categoryHtml + '</div>' +
+            '<div class="live-meal-photo"></div>' +
+            '</div>';
+
+        buildMealPhotoUploader(card.querySelector('.live-meal-photo'), item.placeId, {
+            status: item.photoStatus,
+            calories: item.calories,
+            result: item.result || {},
+        });
+        return card;
+    }
+
+    function loadRecentMeals() {
+        if (!RECENT_MEALS_URL) return;
+        fetch(RECENT_MEALS_URL, { headers: { 'X-CSRFToken': CSRF_TOKEN } })
+            .then(parseJsonResponse)
+            .then(function (data) {
+                var items = (data && data.meals) || [];
+                if (items.length === 0) return;
+                var listEl = el('live-calorie-list');
+                listEl.innerHTML = '';
+                items.forEach(function (item) {
+                    listEl.appendChild(renderCalorieCard(item));
+                });
+                el('live-calorie').hidden = false;
+            })
+            .catch(function () {});
+    }
+
+    loadRecentMeals();
 })();

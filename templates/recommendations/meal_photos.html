@@ -1,0 +1,186 @@
+{% extends "recommendations/base.html" %}
+{% load static %}
+{% load static_version %}
+
+{% block title %}卡路里紀錄｜用餐選擇小幫手{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="{% versioned_static 'recommendations/sweetalert2-theme.css' %}">
+{% endblock %}
+
+{% block content %}
+    <nav class="top-nav" aria-label="使用者選單">
+        <div class="nav-brand">
+            <span>用餐選擇小幫手</span>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'recommendations:home' %}">回首頁</a>
+            <a href="{% url 'recommendations:weekly_moods' %}">本週心情</a>
+            <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
+            <a href="{% url 'recommendations:high_ratings' %}">我的高星評價</a>
+            <span class="account-name">{{ request.user.username }}</span>
+            <form method="post" action="{% url 'recommendations:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="link-button">登出</button>
+            </form>
+        </div>
+    </nav>
+
+    <form id="mp-csrf-form" hidden>{% csrf_token %}</form>
+
+    <section class="favorites-page panel">
+        <div class="favorites-heading">
+            <p class="eyebrow">Calories</p>
+            <h1>卡路里紀錄</h1>
+            <p class="favorite-address">你在餐廳拍過的餐點與估計熱量都會留在這裡。數字為 AI 估計值，份量與烹調方式誤差大，僅供參考。</p>
+        </div>
+
+        {% if meal_photos %}
+            <div class="favorite-list">
+                {% for photo in meal_photos %}
+                    <article class="favorite-card" data-photo-id="{{ photo.id }}"
+                             data-retake-url="{% url 'recommendations:retake_meal_photo' photo.id %}"
+                             data-delete-url="{% url 'recommendations:delete_meal_photo' photo.id %}">
+                        <img src="{{ photo.image_url }}" alt="" class="favorite-photo mp-photo" loading="lazy">
+                        <div class="favorite-body">
+                            <div class="favorite-topline">
+                                <h2>{{ photo.name }}</h2>
+                            </div>
+                            <div class="live-card-meta mp-dish">
+                                {% if photo.dish %}
+                                    <span class="live-pill">{{ photo.dish }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="live-meal-photo-kcal mp-kcal">🍽 約 {{ photo.calories }} kcal</p>
+                            <p class="favorite-address">拍攝於 {{ photo.created_at|date:"Y/m/d H:i" }}</p>
+                            <p class="mp-status live-meal-photo-status" hidden></p>
+                            <div class="mp-actions">
+                                <input type="file" accept="image/*" capture="environment" class="mp-file" hidden>
+                                <button type="button" class="live-btn live-btn-light mp-retake">📷 重新拍照</button>
+                                <button type="button" class="live-btn mp-delete">刪除</button>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>還沒有卡路里紀錄</h3>
+                <p>在首頁「卡路里」區塊拍下你的餐點，估算結果就會出現在這裡。</p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.all.min.js"></script>
+    <script>
+        (function () {
+            var csrfToken = document.querySelector('#mp-csrf-form [name=csrfmiddlewaretoken]').value;
+            var CONFIDENCE = { low: '低', medium: '中', high: '高' };
+
+            function showSweetAlert(options) {
+                return window.Swal.fire(Object.assign({
+                    buttonsStyling: false,
+                    customClass: {
+                        container: 'dining-swal-container',
+                        popup: 'dining-swal-popup',
+                        title: 'dining-swal-title',
+                        htmlContainer: 'dining-swal-content',
+                        actions: 'dining-swal-actions',
+                        confirmButton: 'dining-swal-confirm',
+                        cancelButton: 'dining-swal-cancel',
+                    },
+                }, options));
+            }
+
+            function setStatus(card, message, kind) {
+                var el = card.querySelector('.mp-status');
+                el.hidden = false;
+                el.className = 'mp-status live-meal-photo-status' + (kind ? ' live-meal-photo-' + kind : '');
+                el.textContent = message;
+            }
+
+            function retake(card, file) {
+                var retakeBtn = card.querySelector('.mp-retake');
+                retakeBtn.disabled = true;
+                var original = retakeBtn.textContent;
+                retakeBtn.textContent = '分析中…';
+                setStatus(card, '正在辨識餐點並重新估算熱量，請稍候…', 'loading');
+
+                var formData = new FormData();
+                formData.append('image', file);
+
+                fetch(card.getAttribute('data-retake-url'), {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrfToken },
+                    body: formData,
+                })
+                    .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || '重新拍照失敗'); return d; }); })
+                    .then(function (data) {
+                        retakeBtn.disabled = false;
+                        retakeBtn.textContent = original;
+                        if (data.status !== 'done' || !data.calories) {
+                            setStatus(card, '這張照片無法估算熱量，換一張更清楚的餐點照片再試試。', 'failed');
+                            return;
+                        }
+                        var result = data.result || {};
+                        card.querySelector('.mp-photo').src = data.imageUrl + '?t=' + Date.now();
+                        card.querySelector('.mp-kcal').textContent = '🍽 約 ' + data.calories + ' kcal';
+                        var dishEl = card.querySelector('.mp-dish');
+                        dishEl.innerHTML = result.dish ? '<span class="live-pill">' + result.dish + '</span>' : '';
+                        setStatus(card, '已更新（信心：' + (CONFIDENCE[result.confidence] || '低') + '）', 'done');
+                    })
+                    .catch(function (error) {
+                        retakeBtn.disabled = false;
+                        retakeBtn.textContent = original;
+                        setStatus(card, error.message || '重新拍照失敗，請稍後再試', 'failed');
+                    });
+            }
+
+            function remove(card) {
+                showSweetAlert({
+                    icon: 'warning',
+                    title: '確定要刪除這筆卡路里紀錄嗎？',
+                    text: '刪除後這張餐點照片與估計熱量將無法復原。',
+                    showCancelButton: true,
+                    confirmButtonText: '刪除',
+                    cancelButtonText: '先保留',
+                    focusCancel: true,
+                    reverseButtons: true,
+                }).then(function (result) {
+                    if (!result.isConfirmed) return;
+                    var delBtn = card.querySelector('.mp-delete');
+                    delBtn.disabled = true;
+                    fetch(card.getAttribute('data-delete-url'), {
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': csrfToken },
+                    })
+                        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || '刪除失敗'); return d; }); })
+                        .then(function () {
+                            card.remove();
+                            if (!document.querySelector('.favorite-card')) {
+                                window.location.reload();
+                            }
+                        })
+                        .catch(function (error) {
+                            delBtn.disabled = false;
+                            setStatus(card, error.message || '刪除失敗，請稍後再試', 'failed');
+                        });
+                });
+            }
+
+            document.querySelectorAll('.favorite-card').forEach(function (card) {
+                var fileInput = card.querySelector('.mp-file');
+                card.querySelector('.mp-retake').addEventListener('click', function () { fileInput.click(); });
+                fileInput.addEventListener('change', function () {
+                    var file = fileInput.files && fileInput.files[0];
+                    if (file) retake(card, file);
+                    fileInput.value = '';
+                });
+                card.querySelector('.mp-delete').addEventListener('click', function () { remove(card); });
+            });
+        })();
+    </script>
+{% endblock %}

@@ -164,6 +164,13 @@ if env_bool('USE_X_FORWARDED_PROTO', False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
+# Media files (使用者上傳的內容，例如用餐拍照)
+# https://docs.djangoproject.com/en/6.0/topics/files/
+
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
 # Local development prints email to the console; production can override with SMTP env vars.
 EMAIL_BACKEND = os.environ.get(
     'EMAIL_BACKEND',

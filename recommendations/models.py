@@ -191,3 +191,52 @@ class DailyMoodRecord(models.Model):
 
     def __str__(self):
         return f'{self.user}｜{self.record_date}｜{self.get_mood_display()}'
+
+
+class MealPhoto(models.Model):
+    """使用者到餐廳用餐時自行拍照的紀錄，並保存 AI 卡路里估計結果。"""
+
+    class Status(models.TextChoices):
+        PENDING = 'pending', '分析中'
+        DONE = 'done', '完成'
+        FAILED = 'failed', '失敗'
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='meal_photos',
+        verbose_name='使用者',
+    )
+    meal_feedback = models.ForeignKey(
+        MealFeedback,
+        on_delete=models.SET_NULL,
+        related_name='photos',
+        null=True,
+        blank=True,
+        verbose_name='對應用餐紀錄',
+    )
+    place_id = models.CharField('Google Place ID', max_length=255, blank=True)
+    name = models.CharField('餐廳名稱', max_length=255, blank=True)
+    image = models.ImageField('餐點照片', upload_to='meal_photos/%Y/%m/')
+    calories = models.PositiveIntegerField('估計卡路里', null=True, blank=True)
+    ai_result = models.JSONField('AI 分析結果', default=dict, blank=True)
+    status = models.CharField(
+        '分析狀態',
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    created_at = models.DateTimeField('建立時間', auto_now_add=True)
+    updated_at = models.DateTimeField('更新時間', auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['user', 'created_at']),
+            models.Index(fields=['user', 'place_id']),
+        ]
+        verbose_name = '用餐拍照'
+        verbose_name_plural = '用餐拍照'
+
+    def __str__(self):
+        return f'{self.user}｜{self.place_id or "無店家"}｜{self.calories or "未估"} kcal'

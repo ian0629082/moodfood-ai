@@ -39,6 +39,9 @@
             <a href="{% url 'recommendations:high_ratings' %}">高星評價</a>
             <span class="moodfood-account" title="目前使用者">{{ request.user.username }}</span>
             <button type="button" id="live-clear-btn" class="moodfood-text-button">清除個人偏好設定</button>
+            <a href="{% url 'recommendations:high_ratings' %}">我的高星評價</a>
+            <a href="{% url 'recommendations:meal_photos' %}">卡路里紀錄</a>
+            <span class="account-name">{{ request.user.username }}</span>
             <form method="post" action="{% url 'recommendations:logout' %}">
                 {% csrf_token %}
                 <button type="submit" class="moodfood-ghost-button">登出</button>
@@ -149,6 +152,12 @@
                     <h2 class="live-pending-title">你最近選過的餐廳，吃得如何？</h2>
                 </div>
                 <div id="live-pending-list" class="live-pending-list"></div>
+            </div>
+
+            <div id="live-calorie" class="live-calorie" hidden>
+                <h2 class="live-calorie-title">卡路里</h2>
+                <p class="live-calorie-subtitle">在餐廳用餐時拍下餐點，記錄估計熱量。</p>
+                <div id="live-calorie-list" class="live-calorie-list"></div>
             </div>
         </section>
 
@@ -362,4 +371,7 @@
             data-pending-ratings-url="{% url 'recommendations:pending_ratings' %}"
             data-rate-meal-url="{% url 'recommendations:rate_meal' %}"></script>
     <script src="{% versioned_static 'recommendations/moodfood_ui.js' %}"></script>
+            data-rate-meal-url="{% url 'recommendations:rate_meal' %}"
+            data-upload-meal-photo-url="{% url 'recommendations:upload_meal_photo' %}"
+            data-recent-meals-url="{% url 'recommendations:recent_meals' %}"></script>
 {% endblock %}
