@@ -50,6 +50,7 @@
     var profileDraft = null;
     var queryDraft = { mood: null, motivation: null, priceLevel: 2, distanceKm: 2 };
     var homeLocation = null;
+    var continueAfterLocation = false;
 
     function el(id) {
         return document.getElementById(id);
@@ -146,26 +147,39 @@
     el('live-locate-btn').addEventListener('click', function () {
         var btn = this;
         var errorEl = el('live-location-error');
+        var statusEl = el('live-location-status');
         errorEl.hidden = true;
 
         if (!navigator.geolocation) {
+            continueAfterLocation = false;
             errorEl.hidden = false;
             errorEl.textContent = '這個瀏覽器不支援定位功能，無法使用本服務。';
             return;
         }
 
         btn.disabled = true;
-        btn.textContent = '定位中...';
+        btn.setAttribute('aria-busy', 'true');
+        statusEl.textContent = '定位中…';
+        statusEl.hidden = false;
         navigator.geolocation.getCurrentPosition(
             function (pos) {
                 homeLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
                 btn.hidden = true;
-                el('live-location-status').hidden = false;
+                btn.removeAttribute('aria-busy');
+                statusEl.textContent = '已取得目前位置';
+                statusEl.hidden = false;
                 el('live-start-btn').disabled = false;
+                if (continueAfterLocation) {
+                    continueAfterLocation = false;
+                    state.location = homeLocation;
+                    showStep(state.profile ? 'query' : 'profile');
+                }
             },
             function () {
+                continueAfterLocation = false;
                 btn.disabled = false;
-                btn.textContent = '取得目前位置';
+                btn.removeAttribute('aria-busy');
+                statusEl.hidden = true;
                 errorEl.hidden = false;
                 errorEl.textContent = '無法取得你的位置授權，這個功能需要定位權限才能使用。';
             }
@@ -173,7 +187,11 @@
     });
 
     el('live-start-btn').addEventListener('click', function () {
-        if (!homeLocation) return;
+        if (!homeLocation) {
+            continueAfterLocation = true;
+            el('live-locate-btn').click();
+            return;
+        }
         state.location = homeLocation;
         showStep(state.profile ? 'query' : 'profile');
     });

@@ -2,56 +2,155 @@
 {% load static %}
 {% load static_version %}
 
-{% block title %}用餐選擇小幫手{% endblock %}
+{% block title %}心情選餐 MoodFood AI{% endblock %}
+{% block shell_class %} moodfood-shell{% endblock %}
 
 {% block extra_head %}
+    <link rel="stylesheet" href="{% versioned_static 'recommendations/moodfood.css' %}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="{% versioned_static 'recommendations/sweetalert2-theme.css' %}">
 {% endblock %}
 
 {% block content %}
-    <nav class="top-nav" aria-label="使用者選單">
-        <div class="nav-brand">
-            <span>用餐選擇小幫手</span>
-            <button type="button" id="live-clear-btn" class="live-clear-btn">
-                <svg class="live-clear-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7"></path>
-                </svg>
-                重設偏好
-            </button>
-        </div>
-        <div class="nav-actions">
+<div class="moodfood-page" id="moodfood-page" data-theme="morning">
+    <nav class="moodfood-nav container-fluid" aria-label="使用者選單">
+        <a class="moodfood-brand" href="{% url 'recommendations:home' %}" aria-label="心情選餐首頁">
+            <span class="brand-sprout" aria-hidden="true">
+                <i></i><i></i><b></b>
+            </span>
+            <span>心情選餐 <strong>MoodFood AI</strong></span>
+        </a>
+
+        <button class="moodfood-menu-button" id="moodfood-menu-button" type="button"
+                aria-controls="moodfood-nav-actions" aria-expanded="false" aria-label="開啟選單">
+            <span></span><span></span><span></span>
+        </button>
+
+        <a class="moodfood-notification" href="{% url 'recommendations:weekly_moods' %}"
+           aria-label="查看本週心情">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>
+            </svg>
+        </a>
+
+        <div class="moodfood-nav-actions" id="moodfood-nav-actions">
             <a href="{% url 'recommendations:weekly_moods' %}">本週心情</a>
             <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
+            <a href="{% url 'recommendations:high_ratings' %}">高星評價</a>
+            <span class="moodfood-account" title="目前使用者">{{ request.user.username }}</span>
+            <button type="button" id="live-clear-btn" class="moodfood-text-button">清除個人偏好設定</button>
             <a href="{% url 'recommendations:high_ratings' %}">我的高星評價</a>
             <a href="{% url 'recommendations:meal_photos' %}">卡路里紀錄</a>
             <span class="account-name">{{ request.user.username }}</span>
             <form method="post" action="{% url 'recommendations:logout' %}">
                 {% csrf_token %}
-                <button type="submit" class="link-button">登出</button>
+                <button type="submit" class="moodfood-ghost-button">登出</button>
             </form>
         </div>
     </nav>
 
+    <div class="moodfood-timebar container-xl" aria-label="時段主題預覽">
+        <p><span class="timebar-dot"></span><b>一天四種心情</b><small>主題會依時間自動變化</small></p>
+        <div class="timebar-options" role="group" aria-label="切換時段主題">
+            <button type="button" class="timebar-chip is-active" data-theme="morning">☀ <span>早晨</span></button>
+            <button type="button" class="timebar-chip" data-theme="afternoon">☼ <span>午後</span></button>
+            <button type="button" class="timebar-chip" data-theme="evening">◒ <span>黃昏</span></button>
+            <button type="button" class="timebar-chip" data-theme="night">☾ <span>夜晚</span></button>
+        </div>
+    </div>
+
+    <div class="moodfood-progress container-xl" aria-label="選餐進度">
+        <div class="progress-line" aria-hidden="true"><span id="moodfood-progress-fill"></span></div>
+        <ol>
+            <li class="is-current" data-stage="home"><b>1</b><span>開始推薦</span></li>
+            <li data-stage="profile"><b>2</b><span>個人偏好</span></li>
+            <li data-stage="query"><b>3</b><span>心情選擇</span></li>
+            <li data-stage="results"><b>4</b><span>推薦結果</span></li>
+        </ol>
+    </div>
+
     <form id="live-csrf-form" hidden>{% csrf_token %}</form>
 
-    <div id="live-app" class="live-app" data-sorry-img="{% static 'recommendations/img/sorry.jpg' %}" data-username="{{ request.user.username }}">
-        <p id="live-error" class="live-error" hidden></p>
+    <div id="live-app" class="live-app moodfood-workspace container-xl"
+         data-sorry-img="{% static 'recommendations/img/sorry.jpg' %}"
+         data-username="{{ request.user.username }}">
+        <p id="live-error" class="live-error moodfood-alert" hidden></p>
 
         <!-- Step: home -->
-        <section id="live-step-home" class="live-step">
-            <div class="live-step-home">
-                <img src="{% static 'recommendations/img/resdecbgpic.jpg' %}" alt="" class="live-hero-bg">
-                <div class="live-home-actions">
-                    <p id="live-location-status" class="live-location-status" hidden>已取得目前位置</p>
-                    <button type="button" id="live-locate-btn" class="live-btn live-btn-light">取得目前位置</button>
-                    <p id="live-location-error" class="live-location-error" hidden></p>
-                    <button type="button" id="live-start-btn" class="live-btn live-btn-dark" disabled>開始推薦</button>
+        <section id="live-step-home" class="live-step moodfood-stage moodfood-home-stage">
+            <div class="moodfood-home-canvas">
+                <div class="moodfood-hero">
+                <img id="moodfood-hero-image"
+                     src="{% versioned_static 'recommendations/img/mood-morning.png' %}"
+                     data-morning-src="{% versioned_static 'recommendations/img/mood-morning.png' %}"
+                     data-afternoon-src="{% versioned_static 'recommendations/img/mood-afternoon.png' %}"
+                     data-evening-src="{% versioned_static 'recommendations/img/mood-evening.png' %}"
+                     data-night-src="{% versioned_static 'recommendations/img/mood-night.png' %}"
+                     alt="" class="moodfood-hero-image">
+                <div class="moodfood-hero-tint"></div>
+                <div class="moodfood-sun" aria-hidden="true"></div>
+                <div class="moodfood-leaf moodfood-leaf-left" aria-hidden="true">❆</div>
+                <div class="moodfood-leaf moodfood-leaf-right" aria-hidden="true">❆</div>
+
+                <div class="moodfood-greeting">
+                    <span class="moodfood-kicker" id="moodfood-time-label">GOOD MORNING</span>
+                    <h1 id="moodfood-greeting">Good Morning<br>{{ request.user.username }} <i>☀</i></h1>
+                    <p id="moodfood-subtitle">今天想吃什麼呢？</p>
                 </div>
+                </div>
+
+                <div class="moodfood-location-card">
+                <div class="location-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+                    </svg>
+                </div>
+                <div class="location-copy">
+                    <strong>取得位置</strong>
+                    <p class="location-description">自動偵測附近美食</p>
+                    <p id="live-location-status" class="live-location-status" hidden>已取得目前位置</p>
+                    <p id="live-location-error" class="live-location-error" hidden></p>
+                </div>
+                <button type="button" id="live-locate-btn" class="live-btn live-btn-light">
+                    <span class="moodfood-visually-hidden">取得位置</span>
+                    <svg class="moodfood-locate-target" viewBox="0 0 32 32" aria-hidden="true">
+                        <path d="M16 2v4M16 26v4M2 16h4M26 16h4" />
+                        <circle cx="16" cy="16" r="9" />
+                        <circle cx="16" cy="16" r="3.5" class="target-dot" />
+                    </svg>
+                </button>
+                </div>
+
+                <aside class="moodfood-start-panel">
+                <div class="moodfood-ai-card-copy">
+                    <span class="moodfood-ai-pot" aria-hidden="true">
+                        <svg viewBox="0 0 64 72">
+                            <path class="plant-stem" d="M32 47C31 34 31 21 34 9M32 35c-7-8-12-12-18-14M33 27c7-7 11-10 17-11M32 43c-6-5-9-7-14-8" />
+                            <path class="plant-leaf plant-leaf-a" d="M33 18c-7-3-9-8-6-13 7 2 10 7 6 13ZM34 27c3-8 8-12 15-11-1 8-7 12-15 11Z" />
+                            <path class="plant-leaf plant-leaf-b" d="M29 34c-8 0-13-4-14-11 8-1 13 3 14 11ZM31 43c-7 1-11-2-13-8 7-1 12 2 13 8Z" />
+                            <path class="plant-rim" d="M13 46h38l-3 8H16l-3-8Z" />
+                            <path class="plant-pot" d="M17 53h30l-5 15H22l-5-15Z" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h2>AI 今天幫你選</h2>
+                        <p>不知道吃什麼？<br>讓 AI 根據你的心情推薦！</p>
+                    </div>
+                </div>
+
+                <span class="moodfood-ai-arrow" aria-hidden="true">→</span>
+
+                <button type="button" id="live-start-btn" class="live-btn live-btn-dark moodfood-primary">
+                    <span>開始推薦 ✨</span>
+                </button>
+                </aside>
             </div>
 
-            <div id="live-pending" class="live-pending" hidden>
-                <h2 class="live-pending-title">你最近選過的餐廳，吃得如何？</h2>
+            <div id="live-pending" class="live-pending moodfood-pending" hidden>
+                <div class="pending-heading">
+                    <span class="moodfood-kicker">YOUR RECENT MEALS</span>
+                    <h2 class="live-pending-title">你最近選過的餐廳，吃得如何？</h2>
+                </div>
                 <div id="live-pending-list" class="live-pending-list"></div>
             </div>
 
@@ -63,18 +162,33 @@
         </section>
 
         <!-- Step: profile-setup -->
-        <section id="live-step-profile" class="live-step live-card-bg" hidden>
-            <img src="{% static 'recommendations/img/selectfoodbg.jpg' %}" alt="" class="live-card-bg-img">
-            <form id="live-profile-form" class="live-form-card">
-                <h1>先設定你的用餐偏好</h1>
+        <section id="live-step-profile" class="live-step moodfood-stage moodfood-form-stage" hidden>
+            <aside class="moodfood-stage-aside">
+                <div class="moodfood-bot" aria-hidden="true">
+                    <span class="bot-antenna"></span>
+                    <div class="bot-screen"><i></i><i></i><b></b></div>
+                </div>
+                <span class="moodfood-kicker">STEP 2 · 個人偏好</span>
+                <h2>先讓 AI<br>多了解你一點</h2>
+                <p>這些設定只會儲存在你的瀏覽器，之後可以隨時清除。</p>
+            </aside>
+
+            <form id="live-profile-form" class="live-form-card moodfood-card">
+                <div class="moodfood-card-heading">
+                    <span class="moodfood-step-number">2 / 4</span>
+                    <div>
+                        <h1>設定你的用餐偏好</h1>
+                        <p>你可以跳過選填項目，其他偏好之後都能重新設定。</p>
+                    </div>
+                </div>
 
                 <div class="live-form-row">
                     <label class="live-field">
-                        <span>年齡（選填）</span>
-                        <input type="number" id="live-profile-age" min="1" max="100">
+                        <span>年齡 <small>選填</small></span>
+                        <input type="number" id="live-profile-age" min="1" max="100" placeholder="例如 28">
                     </label>
                     <label class="live-field">
-                        <span>性別（選填）</span>
+                        <span>性別 <small>選填</small></span>
                         <select id="live-profile-gender">
                             <option value="">不透露</option>
                             <option value="female">女</option>
@@ -86,7 +200,7 @@
                 <p id="live-age-error" class="live-warning-text" hidden>數值錯誤請重新輸入</p>
 
                 <div class="live-field-group">
-                    <span>健康管理方向</span>
+                    <span class="moodfood-field-title"><i>♡</i> 健康管理方向</span>
                     <div class="live-toggle-grid live-toggle-grid-2" id="live-health-goal-group">
                         <button type="button" class="live-toggle live-toggle-selected" data-value="none">沒有特別需求</button>
                         <button type="button" class="live-toggle" data-value="weight_loss">減重</button>
@@ -96,7 +210,7 @@
                 </div>
 
                 <div class="live-field-group">
-                    <span>飲食限制（可複選）</span>
+                    <span class="moodfood-field-title"><i>❆</i> 飲食限制 <small>可複選</small></span>
                     <div class="live-toggle-grid live-toggle-grid-2" id="live-dietary-group">
                         <button type="button" class="live-toggle" data-value="vegan" data-exclusive-group="veg-type">全素</button>
                         <button type="button" class="live-toggle" data-value="egg_dairy_vegetarian" data-exclusive-group="veg-type">奶蛋素</button>
@@ -109,7 +223,7 @@
                 </div>
 
                 <div class="live-field-group">
-                    <span>辣度接受度</span>
+                    <span class="moodfood-field-title"><i>✦</i> 辣度接受度</span>
                     <div class="live-toggle-grid live-toggle-grid-4" id="live-spicy-group">
                         <button type="button" class="live-toggle" data-value="0">不辣</button>
                         <button type="button" class="live-toggle live-toggle-selected" data-value="1">小辣</button>
@@ -118,31 +232,48 @@
                     </div>
                 </div>
 
-                <button type="submit" class="live-btn live-btn-dark">儲存並開始使用</button>
+                <button type="submit" class="live-btn live-btn-dark moodfood-primary">
+                    <span>儲存並開始使用</span><i aria-hidden="true">→</i>
+                </button>
             </form>
 
         </section>
 
         <!-- Step: query -->
-        <section id="live-step-query" class="live-step live-card-bg" hidden>
-            <img src="{% static 'recommendations/img/selectfoodbg.jpg' %}" alt="" class="live-card-bg-img">
-            <div class="live-form-card">
-                <h1>今天想怎麼吃？</h1>
+        <section id="live-step-query" class="live-step moodfood-stage moodfood-form-stage" hidden>
+            <aside class="moodfood-stage-aside">
+                <div class="moodfood-bot" aria-hidden="true">
+                    <span class="bot-antenna"></span>
+                    <div class="bot-screen"><i></i><i></i><b></b></div>
+                </div>
+                <span class="moodfood-kicker">STEP 3 · 心情選擇</span>
+                <h2>今天就交給<br>AI 幫你選吧</h2>
+                <p>沒有標準答案，選擇最貼近當下感受的項目就好。</p>
+            </aside>
 
-                <div class="live-field-group">
-                    <span>你現在的心情</span>
-                    <div class="live-toggle-grid live-toggle-grid-2" id="live-mood-group">
-                        <button type="button" class="live-toggle" data-value="stressed">壓力大、焦慮</button>
-                        <button type="button" class="live-toggle" data-value="sad">悲傷、低落</button>
-                        <button type="button" class="live-toggle" data-value="happy">開心、想慶祝</button>
-                        <button type="button" class="live-toggle" data-value="tired">疲勞、需要專注</button>
-                        <button type="button" class="live-toggle" data-value="angry">生氣、煩躁</button>
-                        <button type="button" class="live-toggle" data-value="bored">無聊、沒有特別感覺</button>
+            <div class="live-form-card moodfood-card">
+                <div class="moodfood-card-heading">
+                    <span class="moodfood-step-number">3 / 4</span>
+                    <div>
+                        <h1>今天想怎麼吃？</h1>
+                        <p>依心情、動機、價位與距離縮小選擇範圍。</p>
                     </div>
                 </div>
 
                 <div class="live-field-group">
-                    <span>用餐動機</span>
+                    <span class="moodfood-field-title"><i>☺</i> 你現在的心情</span>
+                    <div class="live-toggle-grid live-toggle-grid-2 mood-grid" id="live-mood-group">
+                        <button type="button" class="live-toggle" data-value="stressed"><i>🌧️</i><span>壓力大、焦慮</span></button>
+                        <button type="button" class="live-toggle" data-value="sad"><i>💧</i><span>悲傷、低落</span></button>
+                        <button type="button" class="live-toggle" data-value="happy"><i>☀️</i><span>開心、想慶祝</span></button>
+                        <button type="button" class="live-toggle" data-value="tired"><i>🌿</i><span>疲勞、需要專注</span></button>
+                        <button type="button" class="live-toggle" data-value="angry"><i>🔥</i><span>生氣、煩躁</span></button>
+                        <button type="button" class="live-toggle" data-value="bored"><i>☁️</i><span>無聊、沒特別感覺</span></button>
+                    </div>
+                </div>
+
+                <div class="live-field-group">
+                    <span class="moodfood-field-title"><i>♡</i> 用餐動機</span>
                     <div class="live-toggle-grid live-toggle-grid-2" id="live-motivation-group">
                         <button type="button" class="live-toggle" data-value="simple">簡單吃</button>
                         <button type="button" class="live-toggle" data-value="gathering">聚會聚餐</button>
@@ -152,28 +283,42 @@
                     </div>
                 </div>
 
-                <div class="live-field-group">
-                    <span>價位</span>
-                    <div class="live-toggle-grid live-toggle-grid-4" id="live-price-group">
-                        <button type="button" class="live-toggle" data-value="1">$</button>
-                        <button type="button" class="live-toggle live-toggle-selected" data-value="2">$$</button>
-                        <button type="button" class="live-toggle" data-value="3">$$$</button>
-                        <button type="button" class="live-toggle" data-value="4">$$$$</button>
+                <div class="moodfood-inline-fields">
+                    <div class="live-field-group">
+                        <span class="moodfood-field-title"><i>$</i> 價位</span>
+                        <div class="live-toggle-grid live-toggle-grid-4" id="live-price-group">
+                            <button type="button" class="live-toggle" data-value="1">$</button>
+                            <button type="button" class="live-toggle live-toggle-selected" data-value="2">$$</button>
+                            <button type="button" class="live-toggle" data-value="3">$$$</button>
+                            <button type="button" class="live-toggle" data-value="4">$$$$</button>
+                        </div>
+                    </div>
+
+                    <div class="live-field-group moodfood-distance">
+                        <span class="moodfood-field-title" id="live-distance-label"><i>⌖</i> 距離：2 公里</span>
+                        <input type="range" id="live-distance-range" min="1" max="10" step="0.5" value="2">
+                        <div class="range-hints"><span>近</span><span>10 公里</span></div>
                     </div>
                 </div>
 
-                <div class="live-field-group">
-                    <span id="live-distance-label">距離：2 公里</span>
-                    <input type="range" id="live-distance-range" min="1" max="10" step="0.5" value="2">
-                </div>
-
-                <button type="button" id="live-query-submit" class="live-btn live-btn-dark" disabled>幫我推薦餐廳</button>
+                <button type="button" id="live-query-submit" class="live-btn live-btn-dark moodfood-primary" disabled>
+                    <span>幫我推薦餐廳</span><i aria-hidden="true">✦</i>
+                </button>
             </div>
-            <p id="live-loading-results" class="live-loading-text" hidden>搜尋餐廳中...</p>
+            <p id="live-loading-results" class="live-loading-text moodfood-loading" hidden>
+                <span></span>AI 正在找尋適合你的餐廳…
+            </p>
         </section>
 
         <!-- Step: results -->
-        <section id="live-step-results" class="live-step" hidden>
+        <section id="live-step-results" class="live-step moodfood-stage moodfood-results-stage" hidden>
+            <header class="moodfood-results-heading">
+                <div>
+                    <h1>為你選好了</h1>
+                </div>
+                <span class="results-leaf" aria-hidden="true">❆</span>
+            </header>
+
             <div id="live-round1" class="live-result-section"></div>
 
             <div id="live-rescue-prompt" class="live-rescue-prompt" hidden>
@@ -184,13 +329,36 @@
                 </div>
             </div>
 
-            <button type="button" id="live-round2-btn" class="live-btn live-btn-light" hidden>都不喜歡，幫我換一批</button>
+            <button type="button" id="live-round2-btn" class="live-btn live-btn-light moodfood-more-button" hidden>
+                都不喜歡，幫我換一批
+            </button>
 
             <div id="live-round2" class="live-result-section live-round2-section" hidden></div>
-
             <button type="button" id="live-startover-link" class="live-link-btn" hidden>重新推薦</button>
         </section>
     </div>
+
+    <nav class="moodfood-bottom-nav" aria-label="主要導覽">
+        <a class="is-current" href="{% url 'recommendations:home' %}" aria-current="page">
+            <span aria-hidden="true">⌂</span><small>首頁</small>
+        </a>
+        <a href="{% url 'recommendations:favorites' %}">
+            <span aria-hidden="true">♡</span><small>收藏</small>
+        </a>
+        <a href="{% url 'recommendations:high_ratings' %}">
+            <span aria-hidden="true">◷</span><small>紀錄</small>
+        </a>
+        <button type="button" id="moodfood-bottom-menu" aria-controls="moodfood-nav-actions">
+            <span aria-hidden="true">♙</span><small>我的</small>
+        </button>
+    </nav>
+
+    <footer class="moodfood-footer container-xl">
+        <span aria-hidden="true">❆</span>
+        <p>像在大自然中被理解與陪伴，讓選餐變成一種療癒的日常體驗。</p>
+        <span aria-hidden="true">♡</span>
+    </footer>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -201,6 +369,8 @@
             data-favorite-toggle-url="{% url 'recommendations:toggle_favorite' %}"
             data-log-selection-url="{% url 'recommendations:log_selection' %}"
             data-pending-ratings-url="{% url 'recommendations:pending_ratings' %}"
+            data-rate-meal-url="{% url 'recommendations:rate_meal' %}"></script>
+    <script src="{% versioned_static 'recommendations/moodfood_ui.js' %}"></script>
             data-rate-meal-url="{% url 'recommendations:rate_meal' %}"
             data-upload-meal-photo-url="{% url 'recommendations:upload_meal_photo' %}"
             data-recent-meals-url="{% url 'recommendations:recent_meals' %}"></script>
