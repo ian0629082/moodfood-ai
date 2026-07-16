@@ -1,24 +1,16 @@
 {% extends "recommendations/base.html" %}
 
 {% block title %}我的高星評價｜用餐選擇小幫手{% endblock %}
+{% block shell_class %} moodfood-shell{% endblock %}
 
 {% block content %}
-    <nav class="top-nav" aria-label="使用者選單">
-        <div class="nav-brand">
-            <span>用餐選擇小幫手</span>
-        </div>
-        <div class="nav-actions">
-            <a href="{% url 'recommendations:home' %}">回首頁</a>
-            <a href="{% url 'recommendations:weekly_moods' %}">本週心情</a>
-            <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
-            <a href="{% url 'recommendations:meal_photos' %}">卡路里紀錄</a>
-            <span class="account-name">{{ request.user.username }}</span>
-            <form method="post" action="{% url 'recommendations:logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="link-button">登出</button>
-            </form>
-        </div>
-    </nav>
+<div class="moodfood-page moodfood-support-page moodfood-content-page" data-moodfood-shell data-theme="morning">
+    {% include "recommendations/partials/moodfood_nav.html" with active_page="ratings" %}
+    <main class="moodfood-support-main">
+        <header class="moodfood-page-heading">
+            <div><span class="moodfood-kicker">HIGH RATINGS</span><h1>我的高星評價</h1><p>把讓你想再吃一次的餐廳，整理成專屬口袋名單。</p></div>
+            <span class="moodfood-page-heading-icon" aria-hidden="true">☆</span>
+        </header>
 
     <form id="high-rating-csrf-form" hidden>{% csrf_token %}</form>
 
@@ -87,7 +79,11 @@
                 <p>在首頁選餐廳、吃完後給 4 星以上，餐廳就會出現在這裡。</p>
             </div>
         {% endif %}
-    </section>
+        </section>
+    </main>
+    {% include "recommendations/partials/moodfood_bottom_nav.html" with active_page="ratings" %}
+    <footer class="moodfood-support-footer"><span>❆</span><p>每一顆星星，都是你留給下次的提醒。</p><span>☆</span></footer>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}

@@ -1,13 +1,25 @@
 {% extends "recommendations/base.html" %}
 
 {% block title %}註冊｜心情選餐廳{% endblock %}
-{% block shell_class %} auth-shell{% endblock %}
+{% block shell_class %} moodfood-shell{% endblock %}
 
 {% block content %}
-    <section class="panel register-panel">
-        <p class="eyebrow">Mood Dining</p>
-        <h1>建立帳號</h1>
-        <p class="summary">建立帳號後即可使用心情、動機、價位與距離取得即時餐廳推薦。</p>
+<div class="moodfood-page moodfood-support-page moodfood-auth-page" data-moodfood-shell data-theme="morning">
+    <div class="moodfood-auth-wrap">
+        <a class="moodfood-auth-brand" href="{% url 'recommendations:login' %}">
+            <span class="brand-sprout" aria-hidden="true"><i></i><i></i><b></b></span>
+            <span>心情選餐 <strong>MoodFood AI</strong></span>
+        </a>
+        <div class="moodfood-auth-layout">
+            <aside class="moodfood-auth-aside">
+                <span class="moodfood-auth-aside-icon" aria-hidden="true">✿</span>
+                <h2>從今天開始，<br>好好照顧自己</h2>
+                <p>記住你的偏好，讓每一次選餐都更貼近你。</p>
+            </aside>
+            <section class="panel register-panel moodfood-auth-card">
+                <span class="moodfood-kicker">JOIN MOODFOOD</span>
+                <h1>建立帳號</h1>
+                <p class="summary">完成註冊後，就能使用心情與需求取得即時餐廳推薦。</p>
 
         {% if form.errors %}
             <div class="form-errors">
@@ -22,7 +34,7 @@
             </div>
         {% endif %}
 
-        <form class="filter-form" method="post">
+                <form class="filter-form" method="post">
             {% csrf_token %}
             <div class="account-grid">
                 <label>
@@ -44,11 +56,11 @@
             </div>
 
             <button type="submit">註冊並開始推薦</button>
-        </form>
+                </form>
 
-        <p class="auth-switch">
-            已經有帳號？
-            <a href="{% url 'recommendations:login' %}">前往登入</a>
-        </p>
-    </section>
+                <p class="auth-switch">已經有帳號？ <a href="{% url 'recommendations:login' %}">前往登入</a></p>
+            </section>
+        </div>
+    </div>
+</div>
 {% endblock %}

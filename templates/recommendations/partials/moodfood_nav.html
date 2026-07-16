@@ -1,0 +1,34 @@
+<nav class="moodfood-nav container-fluid" aria-label="使用者選單">
+    <a class="moodfood-brand" href="{% url 'recommendations:home' %}" aria-label="心情選餐首頁">
+        <span class="brand-sprout" aria-hidden="true"><i></i><i></i><b></b></span>
+        <span>心情選餐 <strong>MoodFood AI</strong></span>
+    </a>
+
+    <button class="moodfood-menu-button" id="moodfood-menu-button" type="button"
+            aria-controls="moodfood-nav-actions" aria-expanded="false" aria-label="開啟選單">
+        <span></span><span></span><span></span>
+    </button>
+
+    <a class="moodfood-notification{% if active_page == 'weekly' %} is-active{% endif %}"
+       href="{% url 'recommendations:weekly_moods' %}" aria-label="查看本週心情">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>
+        </svg>
+    </a>
+
+    <div class="moodfood-nav-actions" id="moodfood-nav-actions">
+        <a{% if active_page == 'home' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:home' %}">首頁</a>
+        <a{% if active_page == 'weekly' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:weekly_moods' %}">本週心情</a>
+        <a{% if active_page == 'favorites' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:favorites' %}">收藏清單</a>
+        <a{% if active_page == 'ratings' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:high_ratings' %}">高星評價</a>
+        <a{% if active_page == 'photos' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:meal_photos' %}">卡路里紀錄</a>
+        <span class="moodfood-account" title="目前使用者">{{ request.user.username }}</span>
+        {% if show_clear_preferences %}
+            <button type="button" id="live-clear-btn" class="moodfood-text-button">清除個人偏好設定</button>
+        {% endif %}
+        <form method="post" action="{% url 'recommendations:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="moodfood-ghost-button">登出</button>
+        </form>
+    </div>
+</nav>

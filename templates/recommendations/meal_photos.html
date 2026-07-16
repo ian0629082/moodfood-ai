@@ -3,6 +3,7 @@
 {% load static_version %}
 
 {% block title %}卡路里紀錄｜用餐選擇小幫手{% endblock %}
+{% block shell_class %} moodfood-shell{% endblock %}
 
 {% block extra_head %}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.min.css">
@@ -10,22 +11,13 @@
 {% endblock %}
 
 {% block content %}
-    <nav class="top-nav" aria-label="使用者選單">
-        <div class="nav-brand">
-            <span>用餐選擇小幫手</span>
-        </div>
-        <div class="nav-actions">
-            <a href="{% url 'recommendations:home' %}">回首頁</a>
-            <a href="{% url 'recommendations:weekly_moods' %}">本週心情</a>
-            <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
-            <a href="{% url 'recommendations:high_ratings' %}">我的高星評價</a>
-            <span class="account-name">{{ request.user.username }}</span>
-            <form method="post" action="{% url 'recommendations:logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="link-button">登出</button>
-            </form>
-        </div>
-    </nav>
+<div class="moodfood-page moodfood-support-page moodfood-content-page" data-moodfood-shell data-theme="morning">
+    {% include "recommendations/partials/moodfood_nav.html" with active_page="photos" %}
+    <main class="moodfood-support-main">
+        <header class="moodfood-page-heading">
+            <div><span class="moodfood-kicker">MEAL MEMORIES</span><h1>卡路里紀錄</h1><p>回顧拍下的餐點與 AI 估算熱量，輕鬆掌握自己的用餐節奏。</p></div>
+            <span class="moodfood-page-heading-icon" aria-hidden="true">▣</span>
+        </header>
 
     <form id="mp-csrf-form" hidden>{% csrf_token %}</form>
 
@@ -70,7 +62,11 @@
                 <p>在首頁「卡路里」區塊拍下你的餐點，估算結果就會出現在這裡。</p>
             </div>
         {% endif %}
-    </section>
+        </section>
+    </main>
+    {% include "recommendations/partials/moodfood_bottom_nav.html" with active_page="photos" %}
+    <footer class="moodfood-support-footer"><span>❆</span><p>每一張照片，都是照顧自己的一小步。</p><span>♡</span></footer>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}

@@ -6,8 +6,8 @@
     if (!dataElement || !canvas || typeof Chart === 'undefined') return;
 
     var colors = {
-        stressed: '#355C7D', sad: '#7A9EBB', happy: '#E9A23B',
-        tired: '#9DBF9E', angry: '#C96A5A', bored: '#E7E2D8'
+        stressed: '#5D7183', sad: '#8FA9BC', happy: '#DDA75E',
+        tired: '#9CAD75', angry: '#C96A5A', bored: '#D8D1C5'
     };
     var activeItems = JSON.parse(dataElement.textContent).filter(function (item) {
         return item.count > 0;
@@ -21,7 +21,7 @@
             var context = chart.ctx;
             context.save();
             context.textAlign = 'center';
-            context.fillStyle = '#40523b';
+            context.fillStyle = '#5D432B';
             context.font = '700 26px sans-serif';
             context.fillText(totalDays + ' 天', point.x, point.y - 2);
             context.fillStyle = '#766d60';
@@ -38,7 +38,7 @@
             datasets: [{
                 data: activeItems.map(function (item) { return item.count; }),
                 backgroundColor: activeItems.map(function (item) { return colors[item.mood]; }),
-                borderColor: '#FFFDF8', borderWidth: 4, hoverOffset: 12
+                borderColor: '#FFFDF8', borderWidth: 5, hoverOffset: 10
             }]
         },
         plugins: [centerText],

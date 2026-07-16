@@ -3,27 +3,22 @@
 {% load static_version %}
 
 {% block title %}本週心情｜用餐選擇小幫手{% endblock %}
-{% block shell_class %} mood-page-shell{% endblock %}
+{% block shell_class %} moodfood-shell{% endblock %}
 
 {% block content %}
-<nav class="top-nav" aria-label="使用者選單">
-    <div class="nav-brand"><span>用餐選擇小幫手</span></div>
-    <div class="nav-actions">
-        <a href="{% url 'recommendations:home' %}">回首頁</a>
-        <a href="{% url 'recommendations:favorites' %}">收藏清單</a>
-        <a href="{% url 'recommendations:meal_photos' %}">卡路里紀錄</a>
-        <span class="account-name">{{ request.user.username }}</span>
-        <form method="post" action="{% url 'recommendations:logout' %}">
-            {% csrf_token %}<button type="submit" class="link-button">登出</button>
-        </form>
-    </div>
-</nav>
+<div class="moodfood-page moodfood-support-page moodfood-content-page" data-moodfood-shell data-theme="morning">
+{% include "recommendations/partials/moodfood_nav.html" with active_page="weekly" %}
+<main class="moodfood-support-main">
+    <header class="moodfood-page-heading">
+        <div><span class="moodfood-kicker">WEEKLY MOOD</span><h1>本週心情</h1><p>看見一週的情緒軌跡，也給自己一點溫柔的提醒。</p></div>
+        <span class="moodfood-page-heading-icon" aria-hidden="true">☺</span>
+    </header>
 
 <section class="mood-dashboard" aria-labelledby="weekly-mood-title">
     <header class="mood-dashboard-header">
         <div>
-            <p class="mood-eyebrow">Weekly mood</p>
-            <h1 id="weekly-mood-title" class="mood-title">🌿 本週心情圓餅圖</h1>
+            <p class="mood-eyebrow">SELECTED WEEK</p>
+            <h2 id="weekly-mood-title" class="mood-title">心情回顧</h2>
             <p class="mood-subtitle">{{ week_start_display }} ～ {{ week_end_display }}</p>
         </div>
         <div class="mood-week-nav" aria-label="切換週次">
@@ -82,6 +77,10 @@
     {% endif %}
 </section>
 {{ chart_items|json_script:"weekly-mood-data" }}
+</main>
+{% include "recommendations/partials/moodfood_bottom_nav.html" with active_page="weekly" %}
+<footer class="moodfood-support-footer"><span>❆</span><p>理解心情，是照顧自己的開始。</p><span>♡</span></footer>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}

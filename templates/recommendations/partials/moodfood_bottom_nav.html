@@ -1,0 +1,17 @@
+<nav class="moodfood-bottom-nav moodfood-support-bottom-nav" aria-label="主要導覽">
+    <a{% if active_page == 'home' %} class="is-current" aria-current="page"{% endif %} href="{% url 'recommendations:home' %}">
+        <span aria-hidden="true">⌂</span><small>首頁</small>
+    </a>
+    <a{% if active_page == 'weekly' %} class="is-current" aria-current="page"{% endif %} href="{% url 'recommendations:weekly_moods' %}">
+        <span aria-hidden="true">◷</span><small>心情</small>
+    </a>
+    <a{% if active_page == 'favorites' %} class="is-current" aria-current="page"{% endif %} href="{% url 'recommendations:favorites' %}">
+        <span aria-hidden="true">♡</span><small>收藏</small>
+    </a>
+    <a{% if active_page == 'ratings' %} class="is-current" aria-current="page"{% endif %} href="{% url 'recommendations:high_ratings' %}">
+        <span aria-hidden="true">☆</span><small>評價</small>
+    </a>
+    <a{% if active_page == 'photos' %} class="is-current" aria-current="page"{% endif %} href="{% url 'recommendations:meal_photos' %}">
+        <span aria-hidden="true">▣</span><small>紀錄</small>
+    </a>
+</nav>

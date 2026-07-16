@@ -3052,6 +3052,730 @@
     }
 }
 
+/* Shared MoodFood pages --------------------------------------------------- */
+
+.moodfood-support-page {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
+    padding-bottom: 32px;
+    border: 0;
+    box-shadow: none;
+}
+
+.moodfood-support-page .moodfood-nav {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    width: min(calc(100% - 32px), 1280px);
+    min-height: 76px;
+    margin: 0 auto 24px;
+    pointer-events: auto;
+}
+
+.moodfood-support-page .moodfood-brand {
+    display: inline-flex;
+    min-width: 210px;
+}
+
+.moodfood-support-page .moodfood-menu-button,
+.moodfood-support-page .moodfood-notification {
+    display: none;
+}
+
+.moodfood-support-page .moodfood-nav-actions {
+    position: static;
+    display: flex;
+    min-width: 0;
+    margin-left: auto;
+    pointer-events: auto;
+}
+
+.moodfood-support-page .moodfood-nav-actions > a,
+.moodfood-support-page .moodfood-account,
+.moodfood-support-page .moodfood-ghost-button {
+    width: auto;
+    white-space: nowrap;
+}
+
+.moodfood-support-page img,
+.moodfood-support-page canvas {
+    max-width: 100%;
+}
+
+.moodfood-support-page .moodfood-nav-actions > a.is-active,
+.moodfood-support-page .moodfood-notification.is-active {
+    color: var(--mf-theme-strong);
+    background: var(--mf-theme-soft);
+}
+
+.moodfood-support-main {
+    width: min(calc(100% - 32px), 1120px);
+    margin-inline: auto;
+}
+
+.moodfood-page-heading {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 22px;
+    padding: 34px 38px;
+    overflow: hidden;
+    border: 1px solid rgb(231 226 216 / 84%);
+    border-radius: 30px;
+    background:
+        radial-gradient(circle at 92% 18%, var(--mf-theme-glow), transparent 13rem),
+        linear-gradient(135deg, rgb(255 253 248 / 97%), var(--mf-theme-soft));
+    box-shadow: var(--mf-shadow-md);
+}
+
+.moodfood-page-heading::after {
+    position: absolute;
+    right: 32px;
+    bottom: -34px;
+    color: rgb(255 255 255 / 64%);
+    font-size: 130px;
+    line-height: 1;
+    content: "❆";
+    transform: rotate(16deg);
+}
+
+.moodfood-page-heading > * {
+    position: relative;
+    z-index: 1;
+}
+
+.moodfood-page-heading .moodfood-kicker,
+.moodfood-auth-card .moodfood-kicker {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--mf-theme-strong);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.moodfood-page-heading h1 {
+    margin: 0;
+    color: var(--mf-primary-900);
+    font-family: Georgia, "Noto Serif TC", serif;
+    font-size: clamp(2rem, 4vw, 3.3rem);
+    font-weight: 700;
+    letter-spacing: -.04em;
+}
+
+.moodfood-page-heading p {
+    max-width: 680px;
+    margin: 9px 0 0;
+    color: var(--mf-neutral-700);
+}
+
+.moodfood-page-heading-icon {
+    display: grid;
+    width: 72px;
+    height: 72px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 72%);
+    border-radius: 24px;
+    color: var(--mf-theme-strong);
+    background: rgb(255 255 255 / 66%);
+    box-shadow: var(--mf-shadow-sm);
+    font-size: 34px;
+}
+
+.moodfood-content-surface {
+    padding: 30px;
+    border: 1px solid var(--mf-neutral-300);
+    border-radius: 28px;
+    background: rgb(255 253 248 / 92%);
+    box-shadow: var(--mf-shadow-md);
+}
+
+.moodfood-content-page .favorites-page.panel {
+    max-width: none;
+    margin: 0;
+    padding: 30px;
+    border: 1px solid var(--mf-neutral-300);
+    border-radius: 28px;
+    background: rgb(255 253 248 / 92%);
+    box-shadow: var(--mf-shadow-md);
+}
+
+.moodfood-content-page .favorites-heading {
+    margin-bottom: 24px;
+}
+
+.moodfood-content-page .favorites-heading .eyebrow {
+    margin-bottom: 6px;
+    color: var(--mf-theme-strong);
+    font-weight: 900;
+    letter-spacing: .15em;
+}
+
+.moodfood-content-page .favorite-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.moodfood-content-page .favorite-card {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: 180px minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--mf-neutral-300);
+    border-radius: 24px;
+    background: var(--mf-neutral-0);
+    box-shadow: var(--mf-shadow-sm);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.moodfood-content-page .favorite-card:hover {
+    border-color: var(--mf-primary-300);
+    box-shadow: var(--mf-shadow-md);
+    transform: translateY(-3px);
+}
+
+.moodfood-content-page .favorite-photo {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+.moodfood-content-page .favorite-photo-empty {
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    color: var(--mf-neutral-600);
+    background: var(--mf-primary-50);
+    text-align: center;
+}
+
+.moodfood-content-page .favorite-body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 22px;
+}
+
+.moodfood-content-page .favorite-topline h2 {
+    color: var(--mf-primary-900);
+    font-size: 1.25rem;
+    line-height: 1.35;
+}
+
+.moodfood-content-page .live-pill {
+    border: 1px solid var(--mf-primary-200);
+    color: var(--mf-primary-800);
+    background: var(--mf-primary-50);
+}
+
+.moodfood-content-page .favorite-address {
+    color: var(--mf-neutral-600);
+    line-height: 1.65;
+}
+
+.moodfood-content-page .favorite-remove-btn {
+    color: var(--mf-danger);
+    background: #fff4f1;
+}
+
+.moodfood-content-page .live-btn,
+.moodfood-content-page .mp-actions .live-btn {
+    min-height: 44px;
+    border-radius: 999px;
+    font-weight: 800;
+}
+
+.moodfood-content-page .live-btn-nav {
+    margin-top: auto;
+    color: #fff;
+    background: var(--mf-theme-strong);
+}
+
+.moodfood-content-page .empty-state,
+.moodfood-content-page .mood-empty-state {
+    padding: 54px 24px;
+    border: 1px dashed var(--mf-primary-300);
+    border-radius: 24px;
+    color: var(--mf-neutral-700);
+    background: var(--mf-primary-50);
+    text-align: center;
+}
+
+.moodfood-content-page .empty-state::before {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--mf-theme-strong);
+    font-size: 40px;
+    content: "✿";
+}
+
+.moodfood-support-bottom-nav {
+    display: none;
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.moodfood-support-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: min(calc(100% - 32px), 1120px);
+    margin: 28px auto 0;
+    color: var(--mf-neutral-600);
+    font-size: 13px;
+    text-align: center;
+}
+
+.moodfood-support-footer span {
+    color: var(--mf-theme-strong);
+}
+
+/* Authentication */
+
+.moodfood-auth-page {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 28px;
+}
+
+.moodfood-auth-wrap {
+    width: min(100%, 980px);
+    min-width: 0;
+    max-width: 100%;
+}
+
+.moodfood-auth-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    color: var(--mf-primary-900);
+    font-size: 19px;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+.moodfood-auth-layout {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    grid-template-columns: minmax(260px, .85fr) minmax(360px, 1.15fr);
+    overflow: hidden;
+    border: 1px solid var(--mf-neutral-300);
+    border-radius: 32px;
+    background: rgb(255 253 248 / 94%);
+    box-shadow: var(--mf-shadow-lg);
+}
+
+.moodfood-auth-aside {
+    display: flex;
+    min-height: 560px;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 42px;
+    color: #fff;
+    background:
+        radial-gradient(circle at 30% 20%, rgb(255 255 255 / 34%), transparent 10rem),
+        linear-gradient(150deg, var(--mf-theme-mid), var(--mf-theme-strong));
+}
+
+.moodfood-auth-aside-icon {
+    display: grid;
+    width: 76px;
+    height: 76px;
+    place-items: center;
+    margin-bottom: auto;
+    border: 1px solid rgb(255 255 255 / 48%);
+    border-radius: 25px;
+    background: rgb(255 255 255 / 18%);
+    font-size: 36px;
+}
+
+.moodfood-auth-aside h2 {
+    margin: 0 0 12px;
+    font-family: Georgia, "Noto Serif TC", serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.2;
+}
+
+.moodfood-auth-aside p {
+    margin: 0;
+    color: rgb(255 255 255 / 86%);
+}
+
+.moodfood-auth-card.panel,
+.moodfood-auth-card.register-panel {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 48px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.moodfood-auth-card h1 {
+    margin-bottom: 8px;
+    color: var(--mf-primary-900);
+    font-family: Georgia, "Noto Serif TC", serif;
+    font-size: 2.25rem;
+}
+
+.moodfood-auth-card .summary {
+    margin-bottom: 26px;
+    color: var(--mf-neutral-600);
+}
+
+.moodfood-auth-card .filter-form {
+    min-width: 0;
+    gap: 18px;
+}
+
+.moodfood-auth-card .filter-form label {
+    min-width: 0;
+    color: var(--mf-neutral-800);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.moodfood-auth-card .filter-form input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 50px;
+    margin-top: 7px;
+    border: 1px solid var(--mf-neutral-300);
+    border-radius: 14px;
+    color: var(--mf-neutral-900);
+    background: var(--mf-neutral-0);
+}
+
+.moodfood-auth-card .filter-form input:focus {
+    border-color: var(--mf-theme-strong);
+    box-shadow: 0 0 0 4px var(--mf-theme-glow);
+}
+
+.moodfood-auth-card .filter-form > button {
+    min-height: 52px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--mf-theme-strong);
+    box-shadow: 0 10px 22px var(--mf-theme-glow);
+    font-weight: 900;
+}
+
+.moodfood-auth-card .form-errors,
+.moodfood-auth-card .message-list {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border-radius: 14px;
+}
+
+.moodfood-auth-card .form-errors {
+    border: 1px solid rgb(163 70 58 / 24%);
+    color: var(--mf-danger);
+    background: #fff2ef;
+}
+
+.moodfood-auth-card .message-list {
+    border: 1px solid rgb(63 118 82 / 24%);
+    color: var(--mf-success);
+    background: #eff8f1;
+}
+
+.moodfood-auth-card .auth-switch {
+    color: var(--mf-neutral-600);
+}
+
+.moodfood-auth-card .auth-switch a {
+    color: var(--mf-theme-strong);
+    font-weight: 900;
+}
+
+.moodfood-auth-card .account-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Weekly mood */
+
+.moodfood-content-page .mood-dashboard {
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+.moodfood-content-page .mood-dashboard-header {
+    margin-bottom: 20px;
+    padding: 28px 30px;
+    border: 1px solid var(--mf-neutral-300);
+    border-radius: 28px;
+    background: rgb(255 253 248 / 92%);
+    box-shadow: var(--mf-shadow-md);
+}
+
+.moodfood-content-page .mood-title {
+    color: var(--mf-primary-900);
+    font-family: Georgia, "Noto Serif TC", serif;
+}
+
+.moodfood-content-page .mood-eyebrow {
+    color: var(--mf-theme-strong);
+}
+
+.moodfood-content-page .mood-week-nav a {
+    border-color: var(--mf-primary-200);
+    color: var(--mf-theme-strong);
+    background: var(--mf-primary-50);
+}
+
+.moodfood-content-page .mood-card,
+.moodfood-content-page .ai-reminder-card {
+    border: 1px solid var(--mf-neutral-300);
+    border-radius: 24px;
+    background: rgb(255 253 248 / 94%);
+    box-shadow: var(--mf-shadow-sm);
+}
+
+.moodfood-content-page .ai-reminder-card {
+    background: linear-gradient(135deg, var(--mf-theme-soft), var(--mf-neutral-0));
+}
+
+.moodfood-content-page .mood-timeline li {
+    border-color: var(--mf-primary-200);
+    background: var(--mf-primary-50);
+}
+
+/* Calorie records */
+
+.moodfood-content-page .mp-kcal {
+    display: inline-flex;
+    align-self: flex-start;
+    margin: 12px 0;
+    padding: 8px 12px;
+    border-radius: 999px;
+    color: var(--mf-theme-strong);
+    background: var(--mf-theme-soft);
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.moodfood-content-page .mp-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.moodfood-content-page .mp-delete {
+    border: 1px solid rgb(163 70 58 / 24%);
+    color: var(--mf-danger);
+    background: #fff2ef;
+}
+
+@media (max-width: 1023px) {
+    .moodfood-support-page .moodfood-nav-actions {
+        position: absolute;
+        top: 68px;
+        right: 0;
+        display: none;
+        width: min(320px, calc(100vw - 32px));
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 12px;
+        border: 1px solid var(--mf-neutral-300);
+        border-radius: 16px;
+        background: var(--mf-neutral-0);
+        box-shadow: var(--mf-shadow-lg);
+    }
+
+    .moodfood-support-page .moodfood-nav-actions.is-open {
+        display: flex;
+    }
+
+    .moodfood-support-page .moodfood-nav-actions > a,
+    .moodfood-support-page .moodfood-account,
+    .moodfood-support-page .moodfood-ghost-button {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .moodfood-support-page .moodfood-menu-button,
+    .moodfood-support-page .moodfood-notification {
+        display: grid;
+        position: static;
+        flex: 0 0 44px;
+        pointer-events: auto;
+    }
+
+    .moodfood-support-page .moodfood-menu-button {
+        margin-right: 0;
+        margin-left: auto;
+    }
+
+    .moodfood-support-page .moodfood-notification {
+        margin-left: 0;
+    }
+
+    .moodfood-content-page .favorite-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 767px) {
+    .moodfood-support-page {
+        padding-bottom: 0;
+    }
+
+    .moodfood-support-page .moodfood-nav {
+        width: calc(100% - 24px);
+        min-height: 64px;
+        margin: 0 auto 14px;
+    }
+
+    .moodfood-support-page .moodfood-nav-actions {
+        top: 58px;
+        width: min(300px, calc(100vw - 24px));
+    }
+
+    .moodfood-support-main {
+        width: min(calc(100% - 24px), 1120px);
+    }
+
+    .moodfood-page-heading {
+        align-items: flex-start;
+        padding: 26px 24px;
+        border-radius: 24px;
+    }
+
+    .moodfood-page-heading-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 18px;
+        font-size: 27px;
+    }
+
+    .moodfood-content-page .favorites-page.panel,
+    .moodfood-content-surface {
+        padding: 18px;
+        border-radius: 22px;
+    }
+
+    .moodfood-support-bottom-nav {
+        position: sticky;
+        display: grid;
+        margin-top: 24px;
+        grid-template-columns: repeat(5, 1fr);
+        border-radius: 22px 22px 0 0;
+    }
+
+    .moodfood-support-bottom-nav a > span {
+        font-size: 24px;
+    }
+
+    .moodfood-support-bottom-nav small {
+        font-size: 11px;
+    }
+
+    .moodfood-support-footer {
+        display: none;
+    }
+
+    .moodfood-auth-page {
+        display: block;
+        min-height: 100vh;
+        padding: 18px 12px;
+    }
+
+    .moodfood-auth-brand {
+        margin-left: 8px;
+    }
+
+    .moodfood-auth-layout {
+        display: block;
+        width: 100%;
+        border-radius: 26px;
+    }
+
+    .moodfood-auth-aside {
+        width: 100%;
+        max-width: 100%;
+        min-height: 230px;
+        padding: 28px;
+    }
+
+    .moodfood-auth-aside-icon {
+        width: 58px;
+        height: 58px;
+        margin-bottom: 32px;
+        border-radius: 19px;
+        font-size: 28px;
+    }
+
+    .moodfood-auth-aside h2 {
+        font-size: 2rem;
+    }
+
+    .moodfood-auth-card.panel,
+    .moodfood-auth-card.register-panel {
+        width: 100%;
+        max-width: 100%;
+        padding: 30px 24px;
+    }
+
+    .moodfood-auth-card .account-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .moodfood-content-page .mood-dashboard-header {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 560px) {
+    .moodfood-support-page .moodfood-brand {
+        min-width: 0;
+    }
+
+    .moodfood-support-page .moodfood-brand > span:last-child {
+        display: none;
+    }
+
+    .moodfood-page-heading-icon {
+        display: none;
+    }
+
+    .moodfood-content-page .favorite-card {
+        grid-template-columns: 1fr;
+    }
+
+    .moodfood-content-page .favorite-photo {
+        height: 210px;
+        min-height: 0;
+    }
+
+    .moodfood-content-page .mp-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+
 /* Fifth book · Mood and Needs production screen */
 #live-step-query {
     min-height: 0;

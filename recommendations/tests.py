@@ -9,6 +9,7 @@ from django.contrib.messages import get_messages
 from django.core import mail
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
+from django.template.loader import render_to_string
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
@@ -67,18 +68,44 @@ class HomeViewTests(TestCase):
         self.assertContains(response, 'id="moodfood-page"')
         self.assertContains(response, 'recommendations/moodfood.css')
         self.assertContains(response, 'recommendations/moodfood_ui.js')
+        self.assertContains(response, 'data-upload-meal-photo-url="/meal-photo/upload/"')
+        self.assertContains(response, 'data-recent-meals-url="/meals/recent/"')
         self.assertContains(response, 'recommendations/img/mood-morning.png')
         self.assertContains(response, 'recommendations/img/mood-afternoon.png')
         self.assertContains(response, 'recommendations/img/mood-evening.png')
         self.assertContains(response, 'recommendations/img/mood-night.png')
-        self.assertContains(response, 'class="moodfood-bottom-nav"')
-        self.assertContains(response, 'id="moodfood-bottom-menu"')
+        self.assertContains(response, 'class="moodfood-bottom-nav moodfood-support-bottom-nav"')
+        self.assertContains(response, '卡路里紀錄')
+        self.assertContains(response, 'recommendations/moodfood_shell.js')
         self.assertNotContains(response, '>清除紀錄</button>')
         self.assertContains(response, 'sweetalert2@11.26.25/dist/sweetalert2.min.css')
         self.assertContains(response, 'sweetalert2@11.26.25/dist/sweetalert2.all.min.js')
         self.assertContains(response, 'recommendations/sweetalert2-theme.css')
         self.assertNotContains(response, 'live-allergy-modal')
         self.assertNotContains(response, '心情選食物')
+
+
+class MoodFoodFrontendTemplatesTests(TestCase):
+    def test_every_supporting_frontend_uses_moodfood_shell(self):
+        templates = [
+            'recommendations/login.html',
+            'recommendations/register.html',
+            'recommendations/password_reset_request.html',
+            'recommendations/password_reset_verify.html',
+            'recommendations/password_reset_confirm.html',
+            'recommendations/password_reset_done.html',
+            'recommendations/favorites.html',
+            'recommendations/high_ratings.html',
+            'recommendations/weekly_moods.html',
+            'recommendations/meal_photos.html',
+        ]
+
+        for template_name in templates:
+            with self.subTest(template=template_name):
+                html = render_to_string(template_name)
+                self.assertIn('moodfood-page moodfood-support-page', html)
+                self.assertIn('recommendations/moodfood.css', html)
+                self.assertIn('recommendations/moodfood_shell.js', html)
 
 
 class DailyMoodRecordTests(TestCase):
