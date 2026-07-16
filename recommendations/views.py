@@ -21,9 +21,9 @@ from .forms import (
     PasswordResetVerifyForm,
     PreferenceRegistrationForm,
 )
-from .models import DailyMoodRecord, FavoriteRestaurant, MealFeedback, PasswordResetCode
+from .models import DailyMoodRecord, FavoriteRestaurant, MealFeedback, MealPhoto, PasswordResetCode
 from .rate_limit import check_recommend_rate_limit
-from .services import llm_client, mood_record_service, places_client, preference, recommend_engine
+from .services import calorie_client, llm_client, mood_record_service, places_client, preference, recommend_engine
 from .services.dictionary import MOOD_LABELS, MOTIVATION_LABELS
 from .services.types import Profile, TierQueries
 
@@ -31,7 +31,10 @@ DEFAULT_REASON = '這間餐廳也符合你目前設定的條件，值得一試�
 PHOTO_NAME_PATTERN = re.compile(r'^places/[^/]+/photos/[^/]+$')
 MAX_FAVORITE_TEXT_LENGTH = 1000
 PENDING_RATINGS_LIMIT = 20
+RECENT_MEALS_LIMIT = 10
 HIGH_RATING_THRESHOLD = 4
+MEAL_PHOTO_MAX_BYTES = 10 * 1024 * 1024
+MEAL_PHOTO_ALLOWED_CONTENT_TYPES = {'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'}
 PASSWORD_RESET_CODE_MINUTES = 10
 PASSWORD_RESET_MAX_ATTEMPTS = 5
 PASSWORD_RESET_RESEND_SECONDS = 60
@@ -342,8 +345,8 @@ def _favorite_place_ids(user, restaurants):
     )
 
 
-def _restaurants_with_reasons(user, restaurants, mood_label, motivation_label):
-    opening, reasons = llm_client.generate_reply(mood_label, motivation_label, restaurants)
+def _restaurants_with_reasons(user, restaurants, mood_label, motivation_label, profile):
+    opening, reasons = llm_client.generate_reply(mood_label, motivation_label, restaurants, profile)
     favorite_place_ids = _favorite_place_ids(user, restaurants)
     payload = []
     for restaurant in restaurants:
@@ -466,6 +469,134 @@ def pending_ratings_api(request):
 
 
 @login_required(login_url='recommendations:login')
+def recent_meals_api(request):
+    """回傳使用者最近選擇的餐廳與其對應的卡路里拍照紀錄，供首頁「卡路里」區塊使用。"""
+    if request.method != 'GET':
+        return JsonResponse({'error': '僅支援 GET'}, status=405)
+
+    meals = list(MealFeedback.objects.filter(user=request.user)[:RECENT_MEALS_LIMIT])
+
+    latest_photo_by_place = {}
+    place_ids = [meal.place_id for meal in meals]
+    photos = (
+        MealPhoto.objects.filter(user=request.user, place_id__in=place_ids)
+        .order_by('place_id', '-created_at')
+    )
+    for photo in photos:
+        latest_photo_by_place.setdefault(photo.place_id, photo)
+
+    records = []
+    for meal in meals:
+        photo = latest_photo_by_place.get(meal.place_id)
+        records.append(
+            {
+                'placeId': meal.place_id,
+                'name': meal.name,
+                'category': meal.category,
+                'photoUrl': meal.photo_url,
+                'selectedAt': meal.selected_at.isoformat(),
+                'calories': photo.calories if photo else None,
+                'photoStatus': photo.status if photo else None,
+                'takenPhotoUrl': photo.image.url if photo and photo.image else None,
+                'result': photo.ai_result if photo else {},
+            }
+        )
+    return JsonResponse({'meals': records})
+
+
+@login_required(login_url='recommendations:login')
+def meal_photos(request):
+    """卡路里紀錄頁：列出使用者拍過並成功估算的餐點照片與熱量。"""
+    photos = list(
+        MealPhoto.objects.filter(user=request.user, status=MealPhoto.Status.DONE)
+        .select_related('meal_feedback')
+    )
+
+    # 舊資料可能沒有 name（在新增欄位前拍的），退回用關聯紀錄或店家清單補名稱。
+    missing_place_ids = [p.place_id for p in photos if not p.name and p.place_id]
+    name_by_place = {}
+    if missing_place_ids:
+        for meal in MealFeedback.objects.filter(user=request.user, place_id__in=missing_place_ids):
+            name_by_place.setdefault(meal.place_id, meal.name)
+
+    records = []
+    for photo in photos:
+        name = photo.name
+        if not name and photo.meal_feedback_id and photo.meal_feedback:
+            name = photo.meal_feedback.name
+        if not name:
+            name = name_by_place.get(photo.place_id) or '未知餐廳'
+        result = photo.ai_result or {}
+        records.append(
+            {
+                'id': photo.id,
+                'image_url': photo.image.url if photo.image else '',
+                'name': name,
+                'calories': photo.calories,
+                'dish': result.get('dish', ''),
+                'confidence': result.get('confidence', ''),
+                'created_at': photo.created_at,
+            }
+        )
+    return render(request, 'recommendations/meal_photos.html', {'meal_photos': records})
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def retake_meal_photo_api(request, photo_id):
+    """重新拍攝某一筆卡路里紀錄：以新照片取代原圖並重新估算熱量。"""
+    photo = MealPhoto.objects.filter(user=request.user, id=photo_id).first()
+    if photo is None:
+        return JsonResponse({'error': '找不到這筆紀錄'}, status=404)
+
+    upload = request.FILES.get('image')
+    if upload is None:
+        return JsonResponse({'error': '缺少照片檔案'}, status=400)
+    if upload.size > MEAL_PHOTO_MAX_BYTES:
+        return JsonResponse({'error': '照片檔案過大，請上傳 10MB 以內的圖片'}, status=400)
+    if upload.content_type not in MEAL_PHOTO_ALLOWED_CONTENT_TYPES:
+        return JsonResponse({'error': '不支援的檔案格式，請上傳圖片'}, status=400)
+
+    old_name = photo.image.name
+    old_storage = photo.image.storage
+    photo.image = upload
+    photo.status = MealPhoto.Status.PENDING
+    photo.calories = None
+    photo.ai_result = {}
+    photo.save(update_fields=['image', 'status', 'calories', 'ai_result', 'updated_at'])
+
+    _analyze_meal_photo_calories(photo, upload.content_type)
+
+    # 刪除舊圖檔（用 storage 直接刪，避免動到已換上的新 image）
+    if old_name and old_name != photo.image.name:
+        old_storage.delete(old_name)
+
+    return JsonResponse(
+        {
+            'id': photo.id,
+            'imageUrl': photo.image.url,
+            'status': photo.status,
+            'calories': photo.calories,
+            'result': photo.ai_result,
+        }
+    )
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def delete_meal_photo_api(request, photo_id):
+    """刪除某一筆卡路里紀錄與其照片檔案。"""
+    photo = MealPhoto.objects.filter(user=request.user, id=photo_id).first()
+    if photo is None:
+        return JsonResponse({'error': '找不到這筆紀錄'}, status=404)
+
+    if photo.image:
+        photo.image.delete(save=False)
+    photo.delete()
+    return JsonResponse({'id': photo_id, 'deleted': True})
+
+
+@login_required(login_url='recommendations:login')
 @require_POST
 def rate_meal_api(request):
     body = _request_json(request)
@@ -487,6 +618,70 @@ def rate_meal_api(request):
     feedback.rated_at = timezone.now()
     feedback.save(update_fields=['rating', 'rated_at', 'updated_at'])
     return JsonResponse({'placeId': place_id, 'rating': rating})
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def upload_meal_photo_api(request):
+    """接收使用者到餐廳用餐時自行拍攝的照片並存到該使用者的紀錄。
+
+    此階段只負責存檔（status 維持 pending），卡路里分析於後續串接。
+    """
+    upload = request.FILES.get('image')
+    if upload is None:
+        return JsonResponse({'error': '缺少照片檔案'}, status=400)
+    if upload.size > MEAL_PHOTO_MAX_BYTES:
+        return JsonResponse({'error': '照片檔案過大，請上傳 10MB 以內的圖片'}, status=400)
+    if upload.content_type not in MEAL_PHOTO_ALLOWED_CONTENT_TYPES:
+        return JsonResponse({'error': '不支援的檔案格式，請上傳圖片'}, status=400)
+
+    place_id = _text(request.POST.get('placeId') or request.POST.get('place_id'), 255)
+    feedback = None
+    if place_id:
+        feedback = MealFeedback.objects.filter(user=request.user, place_id=place_id).first()
+
+    # 把餐廳名稱一併存進照片，讓紀錄在對應用餐紀錄被清除後仍保有店名。
+    name = feedback.name if feedback else _text(request.POST.get('name'), 255)
+
+    photo = MealPhoto.objects.create(
+        user=request.user,
+        meal_feedback=feedback,
+        place_id=place_id,
+        name=name,
+        image=upload,
+        status=MealPhoto.Status.PENDING,
+    )
+
+    _analyze_meal_photo_calories(photo, upload.content_type)
+
+    return JsonResponse(
+        {
+            'id': photo.id,
+            'placeId': place_id,
+            'imageUrl': photo.image.url,
+            'status': photo.status,
+            'calories': photo.calories,
+            'result': photo.ai_result,
+        },
+        status=201,
+    )
+
+
+def _analyze_meal_photo_calories(photo, content_type):
+    """呼叫 OpenAI 估計卡路里並回填結果；失敗時將狀態標記為 failed，不影響照片已存檔。"""
+    try:
+        with photo.image.open('rb') as image_file:
+            image_bytes = image_file.read()
+        result = calorie_client.estimate_calories(image_bytes, content_type or 'image/jpeg')
+    except Exception:  # noqa: BLE001 - 分析失敗不應讓已成功的上傳整個失敗
+        photo.status = MealPhoto.Status.FAILED
+        photo.save(update_fields=['status', 'updated_at'])
+        return
+
+    photo.calories = result['calories'] or None
+    photo.ai_result = result
+    photo.status = MealPhoto.Status.DONE
+    photo.save(update_fields=['calories', 'ai_result', 'status', 'updated_at'])
 
 
 def _apply_blocklist(user, profile):
@@ -544,7 +739,7 @@ def recommend_api(request):
                 mood, motivation, profile, lat, lng, distance_km, price_level, preferred_categories,
             )
             opening, restaurants_payload = _restaurants_with_reasons(
-                request.user, restaurants, mood_label, motivation_label
+                request.user, restaurants, mood_label, motivation_label, profile
             )
 
             if rescued and not restaurants:
@@ -564,7 +759,7 @@ def recommend_api(request):
             preferred_categories,
         )
         opening, restaurants_payload = _restaurants_with_reasons(
-            request.user, restaurants, mood_label, motivation_label
+            request.user, restaurants, mood_label, motivation_label, profile
         )
 
         return JsonResponse({
@@ -616,7 +811,7 @@ def recommend_widen_api(request):
             preferred_categories,
         )
         _opening, restaurants_payload = _restaurants_with_reasons(
-            request.user, restaurants, MOOD_LABELS[mood], MOTIVATION_LABELS[motivation]
+            request.user, restaurants, MOOD_LABELS[mood], MOTIVATION_LABELS[motivation], profile
         )
         return JsonResponse({'restaurants': restaurants_payload})
     except Exception as error:  # noqa: BLE001 - external API boundary, mirrors source project's catch-all

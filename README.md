@@ -323,7 +323,8 @@ EMAIL_USE_TLS
 - `Restaurant`、`FoodCategory`、`Mood`、`UserMoodFoodPreference` 已移除。
 - 會員註冊不再設定「心情對應食物分類」，也不建立食物分類綁餐廳資料。
 - `FavoriteRestaurant` 只保存使用者收藏的 Google Place snapshot，以 `user + place_id` 判斷是否已收藏。
-- Profile/History 只存在瀏覽器頁面載入期間的 JS 記憶體，不落地。
+- Profile 存於瀏覽器 `localStorage`，key 依登入的 `username` 區分（`dining-helper.profile.<username>`），不寫回後端資料庫；已有 Profile 時第二次進入首頁直接跳過設定步驟。
+- 沒有 History／returning-prompt（歡迎回來）步驟：上次推薦是否滿意與是否重複推薦，一律由 `MealFeedback` 星等評分機制處理（見「用餐回饋收集」）。
 
 暫不建立：
 
