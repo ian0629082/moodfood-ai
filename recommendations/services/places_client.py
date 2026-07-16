@@ -54,6 +54,7 @@ def search_places_text(query: str, lat: float, lng: float, radius_meters: float)
             'rankPreference': 'DISTANCE',
             'maxResultCount': 20,
             'languageCode': 'zh-TW',
+            'openNow': True,
         },
         timeout=10,
     )
