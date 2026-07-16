@@ -1,6 +1,13 @@
 {% extends "recommendations/base.html" %}
+{% load static %}
+{% load static_version %}
 
 {% block title %}卡路里紀錄｜用餐選擇小幫手{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="{% versioned_static 'recommendations/sweetalert2-theme.css' %}">
+{% endblock %}
 
 {% block content %}
     <nav class="top-nav" aria-label="使用者選單">
@@ -67,10 +74,26 @@
 {% endblock %}
 
 {% block extra_scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.all.min.js"></script>
     <script>
         (function () {
             var csrfToken = document.querySelector('#mp-csrf-form [name=csrfmiddlewaretoken]').value;
             var CONFIDENCE = { low: '低', medium: '中', high: '高' };
+
+            function showSweetAlert(options) {
+                return window.Swal.fire(Object.assign({
+                    buttonsStyling: false,
+                    customClass: {
+                        container: 'dining-swal-container',
+                        popup: 'dining-swal-popup',
+                        title: 'dining-swal-title',
+                        htmlContainer: 'dining-swal-content',
+                        actions: 'dining-swal-actions',
+                        confirmButton: 'dining-swal-confirm',
+                        cancelButton: 'dining-swal-cancel',
+                    },
+                }, options));
+            }
 
             function setStatus(card, message, kind) {
                 var el = card.querySelector('.mp-status');
@@ -117,24 +140,35 @@
             }
 
             function remove(card) {
-                if (!window.confirm('確定要刪除這筆卡路里紀錄嗎？')) return;
-                var delBtn = card.querySelector('.mp-delete');
-                delBtn.disabled = true;
-                fetch(card.getAttribute('data-delete-url'), {
-                    method: 'POST',
-                    headers: { 'X-CSRFToken': csrfToken },
-                })
-                    .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || '刪除失敗'); return d; }); })
-                    .then(function () {
-                        card.remove();
-                        if (!document.querySelector('.favorite-card')) {
-                            window.location.reload();
-                        }
+                showSweetAlert({
+                    icon: 'warning',
+                    title: '確定要刪除這筆卡路里紀錄嗎？',
+                    text: '刪除後這張餐點照片與估計熱量將無法復原。',
+                    showCancelButton: true,
+                    confirmButtonText: '刪除',
+                    cancelButtonText: '先保留',
+                    focusCancel: true,
+                    reverseButtons: true,
+                }).then(function (result) {
+                    if (!result.isConfirmed) return;
+                    var delBtn = card.querySelector('.mp-delete');
+                    delBtn.disabled = true;
+                    fetch(card.getAttribute('data-delete-url'), {
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': csrfToken },
                     })
-                    .catch(function (error) {
-                        delBtn.disabled = false;
-                        setStatus(card, error.message || '刪除失敗，請稍後再試', 'failed');
-                    });
+                        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || '刪除失敗'); return d; }); })
+                        .then(function () {
+                            card.remove();
+                            if (!document.querySelector('.favorite-card')) {
+                                window.location.reload();
+                            }
+                        })
+                        .catch(function (error) {
+                            delBtn.disabled = false;
+                            setStatus(card, error.message || '刪除失敗，請稍後再試', 'failed');
+                        });
+                });
             }
 
             document.querySelectorAll('.favorite-card').forEach(function (card) {
