@@ -93,7 +93,7 @@
             selectedFiles.push(file);
         });
         if (selectedFiles.length >= MAX_PHOTOS && files.length > 0) {
-            setStatus(addStatus, '最多只能選 ' + MAX_PHOTOS + ' 張照片，超過的部分已略過。', 'failed');
+            setStatus(addStatus, '最多只能選 ' + MAX_PHOTOS + ' 張照片，超過的部分不列入。', 'failed');
         } else {
             addStatus.hidden = true;
         }
