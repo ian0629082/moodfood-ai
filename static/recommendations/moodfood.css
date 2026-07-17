@@ -4075,16 +4075,23 @@
 
 /* ---- 命運扭蛋機（home.html gacha） ---- */
 
-/* 首頁入口小按鈕 */
+/* 首頁入口小按鈕：與「取得位置」卡片同一排，貼齊右側 */
 .moodfood-page .gacha-mini {
+    position: absolute;
+    z-index: 5;
+    right: 18px;
+    bottom: 250px;
+    width: calc(50% - 26px);
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-top: 14px;
-    padding: 10px 16px;
-    border: 1.5px dashed rgba(0, 0, 0, 0.25);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.5);
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid rgb(255 255 255 / 68%);
+    border-radius: 20px;
+    background: rgb(255 253 248 / 90%);
+    box-shadow: 0 10px 28px rgb(60 42 26 / 18%);
+    backdrop-filter: blur(12px);
     cursor: pointer;
     text-align: left;
     transition: transform 0.2s ease, background 0.2s ease;
@@ -4092,11 +4099,21 @@
 
 .moodfood-page .gacha-mini:hover {
     transform: translateY(-2px);
-    background: rgba(255, 255, 255, 0.8);
+    background: rgb(255 253 248 / 98%);
+}
+
+@media (max-width: 420px) {
+    .moodfood-page .gacha-mini {
+        right: 12px;
+        bottom: 290px;
+        width: calc(50% - 18px);
+        gap: 8px;
+        padding: 12px;
+    }
 }
 
 .moodfood-page .gacha-mini-machine {
-    width: 44px;
+    width: 38px;
     flex: none;
     animation: gacha-idle-wobble 3.2s ease-in-out infinite;
     transform-origin: 50% 90%;
