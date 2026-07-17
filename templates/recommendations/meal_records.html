@@ -2,7 +2,7 @@
 {% load static %}
 {% load static_version %}
 
-{% block title %}飲食紀錄｜用餐選擇小幫手{% endblock %}
+{% block title %}飲食紀錄｜MoodFood AI{% endblock %}
 {% block shell_class %} moodfood-shell{% endblock %}
 
 {% block extra_head %}
@@ -51,7 +51,10 @@
         <form id="mr-add-form" data-create-url="{% url 'recommendations:create_meal_record' %}">
             <div class="mr-photo-picker">
                 <input type="file" id="mr-add-files" accept="image/*" multiple hidden>
-                <button type="button" id="mr-add-photo-btn" class="live-btn live-btn-light">📷 選擇餐點照片</button>
+                <button type="button" id="mr-add-photo-btn" class="live-btn live-btn-light mr-icon-button">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14.5 4 16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3l1.5-2h5Z"/><circle cx="12" cy="13" r="3"/></svg>
+                    <span>選擇餐點照片</span>
+                </button>
                 <span class="mr-photo-hint" id="mr-photo-hint">尚未選擇照片（最多 {{ max_photos }} 張）</span>
             </div>
             <div class="mr-previews" id="mr-previews"></div>
@@ -99,12 +102,15 @@
                             {% for photo in record.photos %}
                                 <figure class="mr-photo-item" data-photo-id="{{ photo.id }}"
                                         data-retake-url="{% url 'recommendations:retake_meal_photo' photo.id %}">
-                                    <img src="{{ photo.imageUrl }}" alt="" class="mr-photo" loading="lazy">
+                                    <img src="{{ photo.imageUrl }}" alt="{{ photo.dish|default:record.restaurantName }}餐點照片" class="mr-photo" loading="lazy">
                                     <figcaption class="mr-photo-caption">
                                         {% if photo.calories %}{% if photo.dish %}{{ photo.dish }}・{% endif %}約 {{ photo.calories }} kcal{% else %}無法估算熱量{% endif %}
                                     </figcaption>
                                     <input type="file" accept="image/*" capture="environment" class="mr-retake-file" hidden>
-                                    <button type="button" class="mr-retake-btn" title="更換這張照片">📷 更換</button>
+                                    <button type="button" class="mr-retake-btn" title="更換這張照片">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14.5 4 16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3l1.5-2h5Z"/><circle cx="12" cy="13" r="3"/></svg>
+                                        <span>更換</span>
+                                    </button>
                                 </figure>
                             {% endfor %}
                         </div>
@@ -140,7 +146,10 @@
                             </form>
 
                             <div class="mp-actions mr-actions">
-                                <button type="button" class="live-btn live-btn-light mr-edit">✎ 編輯</button>
+                                <button type="button" class="live-btn live-btn-light mr-edit mr-icon-button">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                    <span>編輯</span>
+                                </button>
                                 <button type="button" class="live-btn mr-delete">刪除</button>
                             </div>
                         </div>

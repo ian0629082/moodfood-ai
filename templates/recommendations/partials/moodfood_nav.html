@@ -4,18 +4,6 @@
         <span>心情選餐 <strong>MoodFood AI</strong></span>
     </a>
 
-    <button class="moodfood-menu-button" id="moodfood-menu-button" type="button"
-            aria-controls="moodfood-nav-actions" aria-expanded="false" aria-label="開啟選單">
-        <span></span><span></span><span></span>
-    </button>
-
-    <a class="moodfood-notification{% if active_page == 'weekly' %} is-active{% endif %}"
-       href="{% url 'recommendations:weekly_moods' %}" aria-label="查看本週心情">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>
-        </svg>
-    </a>
-
     <div class="moodfood-nav-actions" id="moodfood-nav-actions">
         <a{% if active_page == 'home' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:home' %}">首頁</a>
         <a{% if active_page == 'weekly' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:weekly_moods' %}">本週心情</a>

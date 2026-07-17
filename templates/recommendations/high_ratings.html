@@ -12,6 +12,11 @@
             <span class="moodfood-page-heading-icon" aria-hidden="true">☆</span>
         </header>
 
+        <nav class="moodfood-collection-tabs" aria-label="收藏與高星評價">
+            <a href="{% url 'recommendations:favorites' %}">收藏餐廳</a>
+            <a class="is-current" aria-current="page" href="{% url 'recommendations:high_ratings' %}">高星評價</a>
+        </nav>
+
     <form id="high-rating-csrf-form" hidden>{% csrf_token %}</form>
 
     <section class="favorites-page panel">
