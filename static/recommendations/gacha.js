@@ -1,5 +1,5 @@
 // 命運扭蛋機：首頁入口按鈕 → 全螢幕彈窗 → 轉動抽選 5 公里內營業中的餐廳。
-// 每日次數由後端控管；排除類別勾選記在 localStorage。
+// 每日次數由後端控管；排除類別每次打開都回到預設（全不勾選）。
 (function () {
     var overlay = document.getElementById('gacha-overlay');
     var openBtn = document.getElementById('gacha-open-btn');
@@ -10,10 +10,6 @@
     var LOG_SELECTION_URL = overlay.getAttribute('data-log-selection-url');
     var FAVORITE_TOGGLE_URL = overlay.getAttribute('data-favorite-toggle-url');
     var CSRF_TOKEN = document.querySelector('#live-csrf-form [name=csrfmiddlewaretoken]').value;
-
-    var liveApp = document.getElementById('live-app');
-    var username = (liveApp && liveApp.getAttribute('data-username')) || 'anonymous';
-    var STORAGE_KEY = 'dining-helper.gacha.exclude.' + username;
 
     var machine = document.getElementById('gacha-machine');
     var eggBtn = document.getElementById('gacha-egg-btn');
@@ -30,7 +26,6 @@
     var remaining = null;
     var pendingRestaurant = null;
     var spinning = false;
-    var statusLoaded = false;
 
     function escapeHtml(value) {
         return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
@@ -71,21 +66,6 @@
 
     // ---- 排除類別 chips ----
 
-    function loadExcludeKeys() {
-        try {
-            var saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
-            return Array.isArray(saved) ? saved : [];
-        } catch (e) {
-            return [];
-        }
-    }
-
-    function saveExcludeKeys(keys) {
-        try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(keys));
-        } catch (e) { /* localStorage 不可用時忽略 */ }
-    }
-
     function selectedExcludeKeys() {
         return Array.prototype.map.call(
             chipsEl.querySelectorAll('.gacha-chip.is-selected'),
@@ -94,17 +74,16 @@
     }
 
     function renderChips(options) {
-        var saved = loadExcludeKeys();
+        // 每次打開都重新渲染，排除選項一律回到預設的「全不勾選」
         chipsEl.innerHTML = '';
         options.forEach(function (option) {
             var chip = document.createElement('button');
             chip.type = 'button';
-            chip.className = 'gacha-chip' + (saved.indexOf(option.key) >= 0 ? ' is-selected' : '');
+            chip.className = 'gacha-chip';
             chip.setAttribute('data-key', option.key);
             chip.textContent = option.label;
             chip.addEventListener('click', function () {
                 chip.classList.toggle('is-selected');
-                saveExcludeKeys(selectedExcludeKeys());
             });
             chipsEl.appendChild(chip);
         });
@@ -112,21 +91,30 @@
 
     // ---- 開關彈窗 ----
 
+    function resetStage() {
+        setMessage('');
+        resultEl.hidden = true;
+        resultEl.innerHTML = '';
+        eggBtn.hidden = true;
+        pendingRestaurant = null;
+        spinBtn.hidden = false;
+        spinBtn.disabled = false;
+        spinBtn.querySelector('span').textContent = '轉一下！🎰';
+    }
+
     function openOverlay() {
         overlay.hidden = false;
         document.body.classList.add('gacha-lock');
-        if (!statusLoaded) {
-            fetch(STATUS_URL, { headers: { 'X-CSRFToken': CSRF_TOKEN } })
-                .then(parseJsonResponse)
-                .then(function (data) {
-                    statusLoaded = true;
-                    renderChips(data.options || []);
-                    setRemaining(data.remaining);
-                })
-                .catch(function () {
-                    setMessage('無法載入扭蛋機狀態，請稍後再試。', 'failed');
-                });
-        }
+        resetStage();
+        fetch(STATUS_URL, { headers: { 'X-CSRFToken': CSRF_TOKEN } })
+            .then(parseJsonResponse)
+            .then(function (data) {
+                renderChips(data.options || []);
+                setRemaining(data.remaining);
+            })
+            .catch(function () {
+                setMessage('無法載入扭蛋機狀態，請稍後再試。', 'failed');
+            });
     }
 
     function closeOverlay() {
