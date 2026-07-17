@@ -4496,6 +4496,7 @@ body.gacha-lock {
 
 .gacha-result-body h3 {
     margin: 0;
+    color: #000;
     font-size: 1.05rem;
     overflow-wrap: anywhere;
 }
@@ -4508,6 +4509,7 @@ body.gacha-lock {
 
 .gacha-result-address {
     margin: 0;
+    color: #000;
     font-size: 0.8rem;
     opacity: 0.75;
     overflow-wrap: anywhere;
