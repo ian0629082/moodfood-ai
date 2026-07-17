@@ -18,6 +18,7 @@ from django.utils import timezone
 from .models import (
     DailyMoodRecord,
     FavoriteRestaurant,
+    GachaDraw,
     MealFeedback,
     MealPhoto,
     MealRecord,
@@ -1397,3 +1398,173 @@ class MealRecordApiTests(TestCase):
                 response = self.client.post(url) if 'create' in url else self.client.get(url)
                 self.assertEqual(response.status_code, 302)
                 self.assertIn(reverse('recommendations:login'), response['Location'])
+
+
+class GachaApiTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='gacha-user', password='testpass123')
+        self.other = User.objects.create_user(username='other-gacha-user', password='testpass123')
+        self.client.login(username='gacha-user', password='testpass123')
+
+    def _fake_restaurant(self, place_id='places/gacha1', name='命運小館'):
+        return {
+            'placeId': place_id,
+            'name': name,
+            'address': '台中市某區某路 1 號',
+            'lat': 24.15,
+            'lng': 120.65,
+            'priceLevel': 2,
+            'rating': 4.4,
+            'category': '台式料理',
+            'distanceKm': 1.2,
+            'navigationUrl': 'https://www.google.com/maps/dir/?api=1',
+            'photoUrl': '/photo/?name=places/x/photos/y',
+            'externalLinks': {},
+        }
+
+    def _draw(self, exclude=None):
+        return self.client.post(
+            reverse('recommendations:gacha_draw'),
+            json.dumps({'lat': 24.15, 'lng': 120.65, 'exclude': exclude or []}),
+            content_type='application/json',
+        )
+
+    def test_status_returns_limit_remaining_and_options(self):
+        GachaDraw.objects.create(user=self.user, place_id='p1', name='抽過的店')
+        GachaDraw.objects.create(user=self.other, place_id='p2', name='別人抽的')
+
+        response = self.client.get(reverse('recommendations:gacha_status'))
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['limit'], GachaDraw.DAILY_LIMIT)
+        self.assertEqual(data['remaining'], GachaDraw.DAILY_LIMIT - 1)
+        option_keys = [option['key'] for option in data['options']]
+        self.assertIn('bento', option_keys)
+        self.assertIn('noodles', option_keys)
+
+    @patch('recommendations.views.gacha.draw_restaurant')
+    def test_draw_creates_record_and_decrements_remaining(self, mock_draw):
+        mock_draw.return_value = self._fake_restaurant()
+
+        response = self._draw(exclude=['bento', 'noodles'])
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['restaurant']['name'], '命運小館')
+        self.assertEqual(data['remaining'], GachaDraw.DAILY_LIMIT - 1)
+        self.assertFalse(data['restaurant']['isFavorite'])
+        self.assertEqual(GachaDraw.objects.filter(user=self.user).count(), 1)
+
+        args = mock_draw.call_args[0]
+        self.assertEqual(args[2], {'bento', 'noodles'})
+
+    @patch('recommendations.views.gacha.draw_restaurant')
+    def test_draw_excludes_already_drawn_places_today(self, mock_draw):
+        GachaDraw.objects.create(user=self.user, place_id='places/old', name='抽過的店')
+        mock_draw.return_value = self._fake_restaurant()
+
+        self._draw()
+
+        excluded_place_ids = mock_draw.call_args[0][3]
+        self.assertIn('places/old', excluded_place_ids)
+
+    @patch('recommendations.views.gacha.draw_restaurant')
+    def test_draw_daily_limit_reached_returns_429(self, mock_draw):
+        for i in range(GachaDraw.DAILY_LIMIT):
+            GachaDraw.objects.create(user=self.user, place_id=f'p{i}', name=f'店{i}')
+
+        response = self._draw()
+
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.json()['remaining'], 0)
+        mock_draw.assert_not_called()
+
+    @patch('recommendations.views.gacha.draw_restaurant')
+    def test_draw_no_candidates_does_not_consume_quota(self, mock_draw):
+        mock_draw.return_value = None
+
+        response = self._draw()
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()['remaining'], GachaDraw.DAILY_LIMIT)
+        self.assertEqual(GachaDraw.objects.filter(user=self.user).count(), 0)
+
+    @patch('recommendations.views.gacha.draw_restaurant')
+    def test_draw_marks_favorite_restaurants(self, mock_draw):
+        mock_draw.return_value = self._fake_restaurant(place_id='places/fav')
+        FavoriteRestaurant.objects.create(user=self.user, place_id='places/fav', name='命運小館')
+
+        response = self._draw()
+
+        self.assertTrue(response.json()['restaurant']['isFavorite'])
+
+    def test_draw_requires_location(self):
+        response = self.client.post(
+            reverse('recommendations:gacha_draw'),
+            json.dumps({'exclude': []}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_gacha_apis_require_login(self):
+        self.client.logout()
+
+        status_response = self.client.get(reverse('recommendations:gacha_status'))
+        draw_response = self.client.post(reverse('recommendations:gacha_draw'))
+
+        for response in [status_response, draw_response]:
+            self.assertEqual(response.status_code, 302)
+            self.assertIn(reverse('recommendations:login'), response['Location'])
+
+
+class GachaServiceTests(TestCase):
+    def test_exclude_by_keyword_and_type(self):
+        from .services import gacha as gacha_service
+        from .services.types import PlaceCandidate
+
+        def make(name, category='餐廳', types=None, place_id='p'):
+            return PlaceCandidate(
+                place_id=place_id, name=name, address='', lat=24.15, lng=120.65,
+                price_level=None, rating=None, serves_vegetarian_food=None,
+                types=types or [], category=category, photo_name=None,
+            )
+
+        self.assertTrue(gacha_service._is_excluded(make('池上便當'), {'bento'}))
+        self.assertTrue(gacha_service._is_excluded(make('好吃牛肉麵'), {'noodles'}))
+        self.assertTrue(
+            gacha_service._is_excluded(make('速食店', types=['fast_food_restaurant']), {'fast_food'})
+        )
+        self.assertFalse(gacha_service._is_excluded(make('池上便當'), {'noodles'}))
+        self.assertFalse(gacha_service._is_excluded(make('好味壽司'), {'bento', 'noodles'}))
+
+    @patch('recommendations.services.gacha.search_places_text')
+    def test_draw_filters_distance_exclusions_and_drawn_places(self, mock_search):
+        from .services import gacha as gacha_service
+        from .services.types import PlaceCandidate
+
+        def make(place_id, name, lat=24.15, lng=120.65):
+            return PlaceCandidate(
+                place_id=place_id, name=name, address='', lat=lat, lng=lng,
+                price_level=None, rating=None, serves_vegetarian_food=None,
+                types=[], category='餐廳', photo_name=None,
+            )
+
+        mock_search.return_value = [
+            make('keep', '好味壽司'),
+            make('too-far', '遠方餐廳', lat=24.30),  # 超過 5 公里
+            make('noodle', '巷口麵店'),
+            make('drawn', '抽過的店'),
+        ]
+
+        result = gacha_service.draw_restaurant(24.15, 120.65, {'noodles'}, {'drawn'})
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result['placeId'], 'keep')
+
+    @patch('recommendations.services.gacha.search_places_text')
+    def test_draw_returns_none_when_pool_empty(self, mock_search):
+        from .services import gacha as gacha_service
+
+        mock_search.return_value = []
+        self.assertIsNone(gacha_service.draw_restaurant(24.15, 120.65, set(), set()))

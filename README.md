@@ -260,6 +260,8 @@ git push origin feature/your-feature-name
 - `/meal-records/<id>/delete/`：刪除飲食紀錄與照片檔案 API（POST，需登入）
 - `/meal-records/stats/`：每週（週一～週日）消費金額與卡路里統計 API（GET，需登入，可用 `?offset=-N` 查前 N 週）
 - `/meal-photos/<id>/retake/`：更換飲食紀錄中的單張照片並重新估算熱量 API（POST，需登入）
+- `/gacha/status/`：扭蛋機狀態 API，回傳今日剩餘次數與可排除的類別選項（GET，需登入）
+- `/gacha/draw/`：扭蛋抽選 API，5 公里內排除指定類別與今日抽過的店後隨機抽一家，每日限 3 次（POST，需登入）
 - `/register/`：使用者註冊
 - `/login/`：使用者登入
 - `/logout/`：使用者登出（POST）

@@ -108,6 +108,28 @@
                 <button type="button" id="live-start-btn" class="live-btn live-btn-dark moodfood-primary">
                     <span>開始推薦 ✨</span>
                 </button>
+
+                <button type="button" id="gacha-open-btn" class="gacha-mini" aria-label="打開命運扭蛋機">
+                    <span class="gacha-mini-machine" aria-hidden="true">
+                        <svg viewBox="0 0 120 168">
+                            <circle class="g-dome" cx="60" cy="52" r="40" />
+                            <ellipse class="g-egg g-egg-1" cx="44" cy="66" rx="12" ry="14" />
+                            <ellipse class="g-egg g-egg-2" cx="68" cy="70" rx="12" ry="14" />
+                            <ellipse class="g-egg g-egg-3" cx="58" cy="48" rx="11" ry="13" />
+                            <path class="g-dome-shine" d="M34 32c4-8 12-14 21-16" />
+                            <rect class="g-body" x="20" y="90" width="80" height="62" rx="12" />
+                            <circle class="g-knob" cx="46" cy="118" r="13" />
+                            <rect class="g-knob-bar" x="35" y="115" width="22" height="6" rx="3" />
+                            <rect class="g-slot" x="70" y="124" width="22" height="16" rx="4" />
+                            <rect class="g-foot" x="26" y="152" width="18" height="8" rx="3" />
+                            <rect class="g-foot" x="76" y="152" width="18" height="8" rx="3" />
+                        </svg>
+                    </span>
+                    <span class="gacha-mini-copy">
+                        <b>選擇困難？</b>
+                        <small>交給命運扭蛋機</small>
+                    </span>
+                </button>
                 </aside>
             </div>
 
@@ -298,6 +320,60 @@
         </section>
     </div>
 
+    <div id="gacha-overlay" class="gacha-overlay" hidden
+         data-status-url="{% url 'recommendations:gacha_status' %}"
+         data-draw-url="{% url 'recommendations:gacha_draw' %}"
+         data-log-selection-url="{% url 'recommendations:log_selection' %}"
+         data-favorite-toggle-url="{% url 'recommendations:toggle_favorite' %}">
+        <div class="gacha-dialog" role="dialog" aria-modal="true" aria-label="命運扭蛋機">
+            <button type="button" id="gacha-close-btn" class="gacha-close" aria-label="關閉扭蛋機">✕</button>
+
+            <div class="gacha-heading">
+                <span class="moodfood-kicker">FOOD GACHA</span>
+                <h2>命運扭蛋機</h2>
+                <p>5 公里內的營業中餐廳，交給命運決定。<span class="gacha-remaining">今日剩 <b id="gacha-remaining">–</b> 次</span></p>
+            </div>
+
+            <div class="gacha-stage">
+                <svg id="gacha-machine" class="gacha-machine" viewBox="0 0 120 168" aria-hidden="true">
+                    <circle class="g-dome" cx="60" cy="52" r="40" />
+                    <ellipse class="g-egg g-egg-1" cx="44" cy="66" rx="12" ry="14" />
+                    <ellipse class="g-egg g-egg-2" cx="68" cy="70" rx="12" ry="14" />
+                    <ellipse class="g-egg g-egg-3" cx="58" cy="48" rx="11" ry="13" />
+                    <ellipse class="g-egg g-egg-4" cx="78" cy="46" rx="10" ry="12" />
+                    <path class="g-dome-shine" d="M34 32c4-8 12-14 21-16" />
+                    <rect class="g-body" x="20" y="90" width="80" height="62" rx="12" />
+                    <g class="g-knob-group">
+                        <circle class="g-knob" cx="46" cy="118" r="13" />
+                        <rect class="g-knob-bar" x="35" y="115" width="22" height="6" rx="3" />
+                    </g>
+                    <rect class="g-slot" x="70" y="124" width="22" height="16" rx="4" />
+                    <rect class="g-foot" x="26" y="152" width="18" height="8" rx="3" />
+                    <rect class="g-foot" x="76" y="152" width="18" height="8" rx="3" />
+                </svg>
+
+                <button type="button" id="gacha-egg-btn" class="gacha-egg" hidden aria-label="點我打開扭蛋">
+                    <span class="gacha-egg-top"></span>
+                    <span class="gacha-egg-bottom"></span>
+                    <span class="gacha-egg-hint">點我開蛋！</span>
+                </button>
+            </div>
+
+            <div class="gacha-filters" id="gacha-filters">
+                <p class="gacha-filters-title">不想抽到這些 <small>可複選</small></p>
+                <div class="gacha-chips" id="gacha-chips"></div>
+            </div>
+
+            <p id="gacha-message" class="gacha-message" hidden></p>
+
+            <button type="button" id="gacha-spin-btn" class="live-btn live-btn-dark moodfood-primary gacha-spin">
+                <span>轉一下！🎰</span>
+            </button>
+
+            <div id="gacha-result" class="gacha-result" hidden></div>
+        </div>
+    </div>
+
     {% include "recommendations/partials/moodfood_bottom_nav.html" with active_page="home" %}
 
     <footer class="moodfood-footer container-xl">
@@ -319,4 +395,5 @@
             data-rate-meal-url="{% url 'recommendations:rate_meal' %}"
             data-meal-records-url="{% url 'recommendations:meal_records' %}"></script>
     <script src="{% versioned_static 'recommendations/moodfood_ui.js' %}"></script>
+    <script src="{% versioned_static 'recommendations/gacha.js' %}"></script>
 {% endblock %}

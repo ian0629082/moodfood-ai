@@ -193,6 +193,42 @@ class DailyMoodRecord(models.Model):
         return f'{self.user}｜{self.record_date}｜{self.get_mood_display()}'
 
 
+class GachaDraw(models.Model):
+    """扭蛋機每日抽選紀錄：計算每日次數（跨裝置一致）並排除已抽過的店。"""
+
+    DAILY_LIMIT = 3
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='gacha_draws',
+        verbose_name='使用者',
+    )
+    record_date = models.DateField('抽選日期', default=timezone.localdate)
+    place_id = models.CharField('Google Place ID', max_length=255)
+    name = models.CharField('餐廳名稱', max_length=255)
+    created_at = models.DateTimeField('建立時間', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['user', 'record_date']),
+        ]
+        verbose_name = '扭蛋抽選紀錄'
+        verbose_name_plural = '扭蛋抽選紀錄'
+
+    def __str__(self):
+        return f'{self.user}｜{self.record_date}｜{self.name}'
+
+    @classmethod
+    def today_draws(cls, user):
+        return cls.objects.filter(user=user, record_date=timezone.localdate())
+
+    @classmethod
+    def remaining_today(cls, user):
+        return max(0, cls.DAILY_LIMIT - cls.today_draws(user).count())
+
+
 class MealRecord(models.Model):
     """使用者自行建立的飲食紀錄：餐廳、食物、消費金額、用餐日期，底下掛 1~3 張餐點照片。"""
 

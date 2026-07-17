@@ -24,13 +24,14 @@ from .forms import (
 from .models import (
     DailyMoodRecord,
     FavoriteRestaurant,
+    GachaDraw,
     MealFeedback,
     MealPhoto,
     MealRecord,
     PasswordResetCode,
 )
 from .rate_limit import check_recommend_rate_limit
-from .services import calorie_client, llm_client, mood_record_service, places_client, preference, recommend_engine
+from .services import calorie_client, gacha, llm_client, mood_record_service, places_client, preference, recommend_engine
 from .services.dictionary import MOOD_LABELS, MOTIVATION_LABELS
 from .services.types import Profile, TierQueries
 
@@ -670,6 +671,68 @@ def meal_record_stats_api(request):
             'totalCalories': total_calories,
         }
     )
+
+
+@login_required(login_url='recommendations:login')
+def gacha_status_api(request):
+    """回傳扭蛋機狀態：今日剩餘次數與可排除的類別選項。"""
+    if request.method != 'GET':
+        return JsonResponse({'error': '僅支援 GET'}, status=405)
+
+    return JsonResponse(
+        {
+            'limit': GachaDraw.DAILY_LIMIT,
+            'remaining': GachaDraw.remaining_today(request.user),
+            'options': gacha.option_labels(),
+        }
+    )
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def gacha_draw_api(request):
+    """扭蛋抽選：在 5 公里內排除指定類別與今天抽過的店後，隨機抽一家餐廳。
+
+    每人每天限抽 GachaDraw.DAILY_LIMIT 次；找不到符合條件的店時不扣次數。
+    """
+    body = _request_json(request)
+    if not isinstance(body, dict):
+        return JsonResponse({'error': '無效的請求內容'}, status=400)
+
+    lat = _float_or_none(body.get('lat'))
+    lng = _float_or_none(body.get('lng'))
+    if lat is None or lng is None:
+        return JsonResponse({'error': '缺少定位資訊，請先允許定位再抽扭蛋'}, status=400)
+
+    remaining = GachaDraw.remaining_today(request.user)
+    if remaining <= 0:
+        return JsonResponse(
+            {'error': '今天的扭蛋次數用完了，明天再來試試手氣！', 'remaining': 0},
+            status=429,
+        )
+
+    exclude_raw = body.get('exclude')
+    exclude_keys = {str(key) for key in exclude_raw} if isinstance(exclude_raw, list) else set()
+
+    drawn_place_ids = set(GachaDraw.today_draws(request.user).values_list('place_id', flat=True))
+
+    try:
+        restaurant = gacha.draw_restaurant(lat, lng, exclude_keys, drawn_place_ids)
+    except Exception:  # noqa: BLE001 - Places API 失敗不應吐出內部細節
+        return JsonResponse({'error': '目前無法取得附近餐廳，請稍後再試'}, status=502)
+
+    if restaurant is None:
+        return JsonResponse(
+            {'error': '附近 5 公里內找不到符合條件的營業中餐廳，試著少排除一些類別看看。', 'remaining': remaining},
+            status=404,
+        )
+
+    GachaDraw.objects.create(user=request.user, place_id=restaurant['placeId'], name=restaurant['name'])
+    restaurant['isFavorite'] = FavoriteRestaurant.objects.filter(
+        user=request.user, place_id=restaurant['placeId']
+    ).exists()
+
+    return JsonResponse({'restaurant': restaurant, 'remaining': remaining - 1})
 
 
 @login_required(login_url='recommendations:login')

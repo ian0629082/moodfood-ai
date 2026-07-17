@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import DailyMoodRecord, FavoriteRestaurant, MealFeedback, MealPhoto, MealRecord
+from .models import DailyMoodRecord, FavoriteRestaurant, GachaDraw, MealFeedback, MealPhoto, MealRecord
+
+
+@admin.register(GachaDraw)
+class GachaDrawAdmin(admin.ModelAdmin):
+    list_display = ('user', 'name', 'place_id', 'record_date', 'created_at')
+    search_fields = ('user__username', 'name', 'place_id')
+    list_filter = ('record_date',)
 
 
 @admin.register(FavoriteRestaurant)
