@@ -254,6 +254,12 @@ git push origin feature/your-feature-name
 - `/photo/`：Google Places 商家照片代理（GET，需登入，金鑰不落前端）
 - `/favorites/`：使用者收藏餐廳清單（需登入）
 - `/favorites/toggle/`：收藏/取消收藏餐廳 API（POST，需登入）
+- `/meal-records/`：飲食紀錄頁，列出照片、估計熱量、餐廳/食物/金額/日期與每週統計（GET，需登入，可用 `?restaurant=店名` 預填新增表單）
+- `/meal-records/create/`：建立飲食紀錄 API（POST multipart，1~3 張照片各自送 AI 估算卡路里，需登入）
+- `/meal-records/<id>/update/`：更新飲食紀錄欄位 API（POST JSON，需登入）
+- `/meal-records/<id>/delete/`：刪除飲食紀錄與照片檔案 API（POST，需登入）
+- `/meal-records/stats/`：每週（週一～週日）消費金額與卡路里統計 API（GET，需登入，可用 `?offset=-N` 查前 N 週）
+- `/meal-photos/<id>/retake/`：更換飲食紀錄中的單張照片並重新估算熱量 API（POST，需登入）
 - `/register/`：使用者註冊
 - `/login/`：使用者登入
 - `/logout/`：使用者登出（POST）

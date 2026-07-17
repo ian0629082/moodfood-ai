@@ -1,4 +1,5 @@
 import json
+import tempfile
 from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
 from unittest.mock import patch
@@ -8,12 +9,20 @@ from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 from django.core import mail
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 from django.template.loader import render_to_string
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
-from .models import DailyMoodRecord, FavoriteRestaurant, MealFeedback, PasswordResetCode
+from .models import (
+    DailyMoodRecord,
+    FavoriteRestaurant,
+    MealFeedback,
+    MealPhoto,
+    MealRecord,
+    PasswordResetCode,
+)
 from .rate_limit import COOLDOWN_SECONDS, DAILY_LIMIT, check_recommend_rate_limit
 from .services.mood_record_service import get_weekly_mood_summary, save_daily_mood
 from .services.places_client import build_external_links
@@ -68,14 +77,14 @@ class HomeViewTests(TestCase):
         self.assertContains(response, 'id="moodfood-page"')
         self.assertContains(response, 'recommendations/moodfood.css')
         self.assertContains(response, 'recommendations/moodfood_ui.js')
-        self.assertContains(response, 'data-upload-meal-photo-url="/meal-photo/upload/"')
-        self.assertContains(response, 'data-recent-meals-url="/meals/recent/"')
+        self.assertContains(response, 'data-meal-records-url="/meal-records/"')
+        self.assertNotContains(response, 'id="live-calorie"')
         self.assertContains(response, 'recommendations/img/mood-morning.png')
         self.assertContains(response, 'recommendations/img/mood-afternoon.png')
         self.assertContains(response, 'recommendations/img/mood-evening.png')
         self.assertContains(response, 'recommendations/img/mood-night.png')
         self.assertContains(response, 'class="moodfood-bottom-nav moodfood-support-bottom-nav"')
-        self.assertContains(response, '卡路里紀錄')
+        self.assertContains(response, '飲食紀錄')
         self.assertContains(response, 'recommendations/moodfood_shell.js')
         self.assertNotContains(response, '>清除紀錄</button>')
         self.assertContains(response, 'sweetalert2@11.26.25/dist/sweetalert2.min.css')
@@ -97,7 +106,7 @@ class MoodFoodFrontendTemplatesTests(TestCase):
             'recommendations/favorites.html',
             'recommendations/high_ratings.html',
             'recommendations/weekly_moods.html',
-            'recommendations/meal_photos.html',
+            'recommendations/meal_records.html',
         ]
 
         for template_name in templates:
@@ -1214,3 +1223,177 @@ class HighRatingsPageTests(TestCase):
         row = MealFeedback.objects.get(user=self.user, place_id='geo1')
         self.assertEqual(row.lat, 24.15)
         self.assertEqual(row.lng, 120.65)
+
+
+TEST_MEDIA_ROOT = tempfile.mkdtemp(prefix='meal-records-test-media-')
+
+
+@override_settings(MEDIA_ROOT=TEST_MEDIA_ROOT)
+class MealRecordApiTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='record-user', password='testpass123')
+        self.other = User.objects.create_user(username='other-record-user', password='testpass123')
+        self.client.login(username='record-user', password='testpass123')
+
+    def _image(self, name='meal.jpg'):
+        return SimpleUploadedFile(name, b'fake-image-bytes', content_type='image/jpeg')
+
+    def _fake_estimate(self, calories=650):
+        return {'dish': '滷肉飯', 'calories': calories, 'confidence': 'medium', 'note': ''}
+
+    def test_meal_records_page_renders(self):
+        MealRecord.objects.create(user=self.user, restaurant_name='阿華滷肉飯', meal_date=date(2026, 7, 15))
+
+        response = self.client.get(reverse('recommendations:meal_records'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '飲食紀錄')
+        self.assertContains(response, '阿華滷肉飯')
+
+    def test_meal_records_page_prefills_restaurant_from_query(self):
+        response = self.client.get(reverse('recommendations:meal_records'), {'restaurant': '巷口牛肉麵'})
+        self.assertContains(response, 'value="巷口牛肉麵"')
+
+    @patch('recommendations.views.calorie_client.estimate_calories')
+    def test_create_meal_record_with_photos(self, mock_estimate):
+        mock_estimate.return_value = self._fake_estimate()
+
+        response = self.client.post(
+            reverse('recommendations:create_meal_record'),
+            {
+                'images': [self._image('a.jpg'), self._image('b.jpg')],
+                'restaurant': '阿華滷肉飯',
+                'food': '滷肉飯＋燙青菜',
+                'amount': '120',
+                'date': '2026-07-15',
+            },
+        )
+
+        self.assertEqual(response.status_code, 201)
+        record = MealRecord.objects.get(user=self.user)
+        self.assertEqual(record.restaurant_name, '阿華滷肉飯')
+        self.assertEqual(record.amount, 120)
+        self.assertEqual(record.meal_date, date(2026, 7, 15))
+        self.assertEqual(record.photos.count(), 2)
+        self.assertEqual(record.total_calories, 1300)
+        self.assertEqual(mock_estimate.call_count, 2)
+
+    def test_create_meal_record_requires_photo_and_restaurant(self):
+        no_photo = self.client.post(
+            reverse('recommendations:create_meal_record'), {'restaurant': '店名'}
+        )
+        self.assertEqual(no_photo.status_code, 400)
+
+        no_restaurant = self.client.post(
+            reverse('recommendations:create_meal_record'), {'images': [self._image()]}
+        )
+        self.assertEqual(no_restaurant.status_code, 400)
+        self.assertEqual(MealRecord.objects.count(), 0)
+
+    def test_create_meal_record_rejects_more_than_three_photos(self):
+        response = self.client.post(
+            reverse('recommendations:create_meal_record'),
+            {
+                'images': [self._image('0.jpg'), self._image('1.jpg'), self._image('2.jpg'), self._image('3.jpg')],
+                'restaurant': '店名',
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(MealRecord.objects.count(), 0)
+
+    def test_update_meal_record_fields(self):
+        record = MealRecord.objects.create(
+            user=self.user, restaurant_name='舊店名', amount=100, meal_date=date(2026, 7, 10)
+        )
+
+        response = self.client.post(
+            reverse('recommendations:update_meal_record', args=[record.id]),
+            json.dumps({'restaurant': '新店名', 'food': '牛肉麵', 'amount': '', 'date': '2026-07-12'}),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        record.refresh_from_db()
+        self.assertEqual(record.restaurant_name, '新店名')
+        self.assertEqual(record.food_name, '牛肉麵')
+        self.assertIsNone(record.amount)
+        self.assertEqual(record.meal_date, date(2026, 7, 12))
+
+    def test_update_meal_record_rejects_other_users_record(self):
+        record = MealRecord.objects.create(user=self.other, restaurant_name='別人的店')
+
+        response = self.client.post(
+            reverse('recommendations:update_meal_record', args=[record.id]),
+            json.dumps({'restaurant': '想改別人的'}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 404)
+
+    @patch('recommendations.views.calorie_client.estimate_calories')
+    def test_delete_meal_record_removes_photos(self, mock_estimate):
+        mock_estimate.return_value = self._fake_estimate()
+        self.client.post(
+            reverse('recommendations:create_meal_record'),
+            {'images': [self._image()], 'restaurant': '要刪的店'},
+        )
+        record = MealRecord.objects.get(user=self.user)
+
+        response = self.client.post(reverse('recommendations:delete_meal_record', args=[record.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(MealRecord.objects.count(), 0)
+        self.assertEqual(MealPhoto.objects.count(), 0)
+
+    @patch('recommendations.views.timezone.localdate', return_value=date(2026, 7, 15))
+    def test_weekly_stats_sums_amount_and_calories(self, _mock_today):
+        # 2026-07-15 是週三，該週為 7/13（一）～ 7/19（日）
+        in_week = MealRecord.objects.create(
+            user=self.user, restaurant_name='本週店', amount=200, meal_date=date(2026, 7, 13)
+        )
+        MealPhoto.objects.create(user=self.user, record=in_week, image='x.jpg', calories=500)
+        MealPhoto.objects.create(user=self.user, record=in_week, image='y.jpg', calories=300)
+        MealRecord.objects.create(
+            user=self.user, restaurant_name='上週店', amount=999, meal_date=date(2026, 7, 12)
+        )
+        MealRecord.objects.create(
+            user=self.other, restaurant_name='別人的店', amount=888, meal_date=date(2026, 7, 15)
+        )
+
+        response = self.client.get(reverse('recommendations:meal_record_stats'))
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['weekStart'], '2026-07-13')
+        self.assertEqual(data['weekEnd'], '2026-07-19')
+        self.assertEqual(data['recordCount'], 1)
+        self.assertEqual(data['totalAmount'], 200)
+        self.assertEqual(data['totalCalories'], 800)
+
+    @patch('recommendations.views.timezone.localdate', return_value=date(2026, 7, 15))
+    def test_weekly_stats_previous_week_offset(self, _mock_today):
+        MealRecord.objects.create(
+            user=self.user, restaurant_name='上週店', amount=150, meal_date=date(2026, 7, 12)
+        )
+
+        response = self.client.get(reverse('recommendations:meal_record_stats'), {'offset': '-1'})
+
+        data = response.json()
+        self.assertEqual(data['weekStart'], '2026-07-06')
+        self.assertEqual(data['recordCount'], 1)
+        self.assertEqual(data['totalAmount'], 150)
+
+    def test_meal_record_apis_require_login(self):
+        self.client.logout()
+        record = MealRecord.objects.create(user=self.user, restaurant_name='店')
+
+        for url in [
+            reverse('recommendations:meal_records'),
+            reverse('recommendations:create_meal_record'),
+            reverse('recommendations:update_meal_record', args=[record.id]),
+            reverse('recommendations:delete_meal_record', args=[record.id]),
+            reverse('recommendations:meal_record_stats'),
+        ]:
+            with self.subTest(url=url):
+                response = self.client.post(url) if 'create' in url else self.client.get(url)
+                self.assertEqual(response.status_code, 302)
+                self.assertIn(reverse('recommendations:login'), response['Location'])

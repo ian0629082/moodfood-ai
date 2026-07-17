@@ -3897,3 +3897,177 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ---- 飲食紀錄頁（meal_records.html） ---- */
+
+.moodfood-content-page .mr-stats-panel {
+    display: grid;
+    gap: 16px;
+}
+
+.moodfood-content-page .mr-stats-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.moodfood-content-page .mr-stats-title {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.moodfood-content-page .mr-stats-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.moodfood-content-page .mr-stats-nav .live-btn {
+    padding: 4px 14px;
+    line-height: 1.4;
+}
+
+.moodfood-content-page .mr-week-label {
+    min-width: 110px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.moodfood-content-page .mr-stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.moodfood-content-page .mr-stat {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    text-align: center;
+}
+
+.moodfood-content-page .mr-stat-value {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.moodfood-content-page .mr-stat small {
+    opacity: 0.75;
+}
+
+.moodfood-content-page .mr-photo-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.moodfood-content-page .mr-photo-hint {
+    font-size: 0.9rem;
+    opacity: 0.75;
+}
+
+.moodfood-content-page .mr-previews {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.moodfood-content-page .mr-preview {
+    position: relative;
+}
+
+.moodfood-content-page .mr-preview img {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+}
+
+.moodfood-content-page .mr-preview-remove {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.75rem;
+    line-height: 1;
+}
+
+.moodfood-content-page .mr-submit-btn {
+    margin-top: 6px;
+}
+
+.moodfood-content-page .mr-form-status {
+    margin: 8px 0 0;
+}
+
+.moodfood-content-page .mr-card {
+    flex-direction: column;
+}
+
+.moodfood-content-page .mr-photo-grid {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.moodfood-content-page .mr-photo-item {
+    position: relative;
+    margin: 0;
+}
+
+.moodfood-content-page .mr-photo {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+}
+
+.moodfood-content-page .mr-photo-caption {
+    font-size: 0.85rem;
+    margin-top: 6px;
+    opacity: 0.85;
+}
+
+.moodfood-content-page .mr-retake-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    background: rgba(255, 255, 255, 0.88);
+    cursor: pointer;
+}
+
+.moodfood-content-page .mr-edit-form {
+    margin-top: 10px;
+    display: grid;
+    gap: 10px;
+}
+
+@media (max-width: 640px) {
+    .moodfood-content-page .mr-stat-row {
+        grid-template-columns: 1fr;
+    }
+
+    .moodfood-content-page .mr-photo {
+        height: 130px;
+    }
+}
