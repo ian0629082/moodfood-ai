@@ -1111,6 +1111,43 @@ class DiversityTests(TestCase):
         selected = _select_with_diversity(cards, 3, preferred_categories={'日式'})
         self.assertEqual(len(selected), 3)
 
+    def test_more_than_k_candidates_shuffles_across_calls(self):
+        from recommendations.services.recommend_engine import _select_with_diversity
+        cards = [self._card(f'p{i}', '日式', i * 0.1) for i in range(6)]
+        combos = {
+            tuple(c.place_id for c in _select_with_diversity(cards, 3, preferred_categories=set()))
+            for _ in range(30)
+        }
+        self.assertGreater(len(combos), 1)  # 候選數 > 3 時應該不是每次都選同一組
+
+    def test_exactly_k_candidates_never_shuffled(self):
+        from recommendations.services.recommend_engine import _select_with_diversity
+        cards = [self._card('p1', '日式', 0.1), self._card('p2', '日式', 0.2), self._card('p3', '日式', 0.3)]
+        for _ in range(10):
+            selected = _select_with_diversity(cards, 3, preferred_categories=set())
+            self.assertEqual([c.place_id for c in selected], ['p1', 'p2', 'p3'])
+
+    def test_price_matched_group_always_prioritized_when_shuffled(self):
+        from recommendations.services.recommend_engine import _select_with_diversity
+        from recommendations.services.types import RestaurantCard
+
+        def unmatched_card(place_id, distance):
+            return RestaurantCard(
+                place_id=place_id, name=place_id, address='', lat=0, lng=0,
+                price_level=2, rating=4.0, price_matched=False, distance_km=distance,
+                navigation_url='', category='日式', reason='', photo_url=None,
+            )
+
+        matched = [self._card('m1', '日式', 0.1), self._card('m2', '日式', 0.2)]
+        unmatched = [unmatched_card(f'u{i}', 1 + i * 0.1) for i in range(3)]
+        cards = matched + unmatched  # 已依 _rank_candidates 的排序慣例：符合價位優先
+
+        for _ in range(20):
+            selected = _select_with_diversity(cards, 3, preferred_categories=set())
+            selected_ids = {c.place_id for c in selected}
+            self.assertTrue({'m1', 'm2'}.issubset(selected_ids))  # 符合價位的兩間一定都在
+            self.assertEqual(len(selected_ids & {'u0', 'u1', 'u2'}), 1)  # 剩 1 名額給不符合價位的
+
 
 class HighRatingsPageTests(TestCase):
     def setUp(self):

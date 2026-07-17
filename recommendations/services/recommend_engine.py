@@ -1,3 +1,4 @@
+import random
 from urllib.parse import quote
 
 from .dictionary import DIETARY_RESTRICTION_INFO, MOOD_LABELS, MOOD_TIERS, MOTIVATION_KEYWORDS, MOTIVATION_LABELS
@@ -67,27 +68,39 @@ def _rank_candidates(
     return cards
 
 
+def _shuffle_within_price_groups(cards: list[RestaurantCard]) -> list[RestaurantCard]:
+    """依「價位是否符合」分組（維持組間優先順序），組內隨機打散，避免每次都固定顯示最近的那幾間。"""
+    matched = [c for c in cards if c.price_matched]
+    unmatched = [c for c in cards if not c.price_matched]
+    random.shuffle(matched)
+    random.shuffle(unmatched)
+    return matched + unmatched
+
+
 def _select_with_diversity(
     cards: list[RestaurantCard],
     k: int,
     preferred_categories: set[str] | None,
     min_other: int = DIVERSITY_MIN_OTHER,
 ) -> list[RestaurantCard]:
-    """從已排序的 cards 取前 k 個，但保底至少 min_other 個非偏好類型（在有足夠非偏好時）。
+    """從候選中選 k 個，但保底至少 min_other 個非偏好類型（在有足夠非偏好時）。
 
-    無偏好資料或候選不足時，退回單純取前 k，維持原行為。
+    候選數多於 k 時，同一價位符合分組內隨機挑選；無偏好資料或候選不足時，
+    退回單純取前 k（候選數 <= k 時無隨機必要，維持原行為）。
     """
     preferred_categories = preferred_categories or set()
-    if not preferred_categories or len(cards) <= k:
-        return cards[:k]
+    pool = _shuffle_within_price_groups(cards) if len(cards) > k else cards
 
-    others_available = sum(1 for c in cards if c.category not in preferred_categories)
+    if not preferred_categories or len(cards) <= k:
+        return pool[:k]
+
+    others_available = sum(1 for c in pool if c.category not in preferred_categories)
     reserve = min(min_other, others_available)
     max_preferred = k - reserve
 
     selected: list[RestaurantCard] = []
     preferred_count = 0
-    for card in cards:
+    for card in pool:
         if len(selected) == k:
             break
         is_preferred = card.category in preferred_categories
@@ -99,7 +112,7 @@ def _select_with_diversity(
 
     # 理論上已填滿；保險起見補足（例如非偏好其實不足）
     if len(selected) < k:
-        for card in cards:
+        for card in pool:
             if len(selected) == k:
                 break
             if card not in selected:
@@ -275,4 +288,5 @@ def get_widen_recommendations(
         preferred_categories,
     )
 
-    return restaurants[:needed]
+    pool = _shuffle_within_price_groups(restaurants) if len(restaurants) > needed else restaurants
+    return pool[:needed]

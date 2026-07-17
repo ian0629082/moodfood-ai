@@ -1322,6 +1322,11 @@
     font-weight: 700;
 }
 
+.moodfood-page .live-pill-open {
+    color: var(--mf-neutral-0);
+    background: var(--mf-success);
+}
+
 .moodfood-page .live-card-address {
     color: var(--mf-neutral-600);
     font-size: 14px;
