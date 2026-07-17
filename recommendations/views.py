@@ -21,7 +21,14 @@ from .forms import (
     PasswordResetVerifyForm,
     PreferenceRegistrationForm,
 )
-from .models import DailyMoodRecord, FavoriteRestaurant, MealFeedback, MealPhoto, PasswordResetCode
+from .models import (
+    DailyMoodRecord,
+    FavoriteRestaurant,
+    MealFeedback,
+    MealPhoto,
+    MealRecord,
+    PasswordResetCode,
+)
 from .rate_limit import check_recommend_rate_limit
 from .services import calorie_client, llm_client, mood_record_service, places_client, preference, recommend_engine
 from .services.dictionary import MOOD_LABELS, MOTIVATION_LABELS
@@ -31,8 +38,8 @@ DEFAULT_REASON = '這間餐廳也符合你目前設定的條件，值得一試�
 PHOTO_NAME_PATTERN = re.compile(r'^places/[^/]+/photos/[^/]+$')
 MAX_FAVORITE_TEXT_LENGTH = 1000
 PENDING_RATINGS_LIMIT = 20
-RECENT_MEALS_LIMIT = 10
 HIGH_RATING_THRESHOLD = 4
+MEAL_RECORD_STATS_MAX_WEEKS = 260
 MEAL_PHOTO_MAX_BYTES = 10 * 1024 * 1024
 MEAL_PHOTO_ALLOWED_CONTENT_TYPES = {'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'}
 PASSWORD_RESET_CODE_MINUTES = 10
@@ -468,83 +475,207 @@ def pending_ratings_api(request):
     return JsonResponse({'pending': [feedback.to_pending_dict() for feedback in pending]})
 
 
+def _meal_photo_upload_error(upload):
+    """檢查上傳的餐點照片，格式不符時回傳錯誤訊息字串。"""
+    if upload.size > MEAL_PHOTO_MAX_BYTES:
+        return '照片檔案過大，請上傳 10MB 以內的圖片'
+    if upload.content_type not in MEAL_PHOTO_ALLOWED_CONTENT_TYPES:
+        return '不支援的檔案格式，請上傳圖片'
+    return None
+
+
+def _meal_photo_dict(photo):
+    result = photo.ai_result or {}
+    return {
+        'id': photo.id,
+        'imageUrl': photo.image.url if photo.image else '',
+        'calories': photo.calories,
+        'dish': result.get('dish', ''),
+        'confidence': result.get('confidence', ''),
+        'status': photo.status,
+    }
+
+
+def _meal_record_dict(record):
+    return {
+        'id': record.id,
+        'restaurantName': record.restaurant_name,
+        'foodName': record.food_name,
+        'amount': record.amount,
+        'mealDate': record.meal_date.isoformat(),
+        'totalCalories': record.total_calories,
+        'photos': [_meal_photo_dict(photo) for photo in record.photos.all()],
+    }
+
+
+def _parse_meal_date(value):
+    """解析用餐日期字串（YYYY-MM-DD）；空值回傳今天，格式錯誤回傳 None。"""
+    text = (value or '').strip()
+    if not text:
+        return timezone.localdate()
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        return None
+
+
 @login_required(login_url='recommendations:login')
-def recent_meals_api(request):
-    """回傳使用者最近選擇的餐廳與其對應的卡路里拍照紀錄，供首頁「卡路里」區塊使用。"""
+def meal_records(request):
+    """飲食紀錄頁：列出使用者建立的飲食紀錄（照片、卡路里、餐廳、食物、金額、日期）。"""
+    records = MealRecord.objects.filter(user=request.user).prefetch_related('photos')
+    return render(
+        request,
+        'recommendations/meal_records.html',
+        {
+            'meal_records': [_meal_record_dict(record) for record in records],
+            'prefill_restaurant': _text(request.GET.get('restaurant'), 255),
+            'today': timezone.localdate(),
+            'max_photos': MealRecord.MAX_PHOTOS,
+        },
+    )
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def create_meal_record_api(request):
+    """建立一筆飲食紀錄：1~3 張照片與餐廳／食物／金額／日期，照片各自送 AI 估算卡路里。"""
+    uploads = request.FILES.getlist('images')
+    if not uploads:
+        return JsonResponse({'error': '請至少選擇一張餐點照片'}, status=400)
+    if len(uploads) > MealRecord.MAX_PHOTOS:
+        return JsonResponse({'error': f'最多只能上傳 {MealRecord.MAX_PHOTOS} 張照片'}, status=400)
+    for upload in uploads:
+        error = _meal_photo_upload_error(upload)
+        if error:
+            return JsonResponse({'error': error}, status=400)
+
+    restaurant_name = _text(request.POST.get('restaurant'), 255)
+    if not restaurant_name:
+        return JsonResponse({'error': '請填寫餐廳名稱'}, status=400)
+
+    amount_raw = (request.POST.get('amount') or '').strip()
+    amount = None
+    if amount_raw:
+        amount = _int_or_none(amount_raw)
+        if amount is None or amount < 0:
+            return JsonResponse({'error': '消費金額必須是 0 以上的整數'}, status=400)
+
+    meal_date = _parse_meal_date(request.POST.get('date'))
+    if meal_date is None:
+        return JsonResponse({'error': '用餐日期格式錯誤'}, status=400)
+
+    record = MealRecord.objects.create(
+        user=request.user,
+        restaurant_name=restaurant_name,
+        food_name=_text(request.POST.get('food'), 255),
+        amount=amount,
+        meal_date=meal_date,
+    )
+    for upload in uploads:
+        photo = MealPhoto.objects.create(
+            user=request.user,
+            record=record,
+            name=restaurant_name,
+            image=upload,
+            status=MealPhoto.Status.PENDING,
+        )
+        _analyze_meal_photo_calories(photo, upload.content_type)
+
+    return JsonResponse(_meal_record_dict(record), status=201)
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def update_meal_record_api(request, record_id):
+    """更新一筆飲食紀錄的餐廳／食物／金額／日期。"""
+    record = MealRecord.objects.filter(user=request.user, id=record_id).first()
+    if record is None:
+        return JsonResponse({'error': '找不到這筆紀錄'}, status=404)
+
+    body = _request_json(request)
+    if not isinstance(body, dict):
+        return JsonResponse({'error': '無效的請求內容'}, status=400)
+
+    restaurant_name = _text(body.get('restaurant'), 255)
+    if not restaurant_name:
+        return JsonResponse({'error': '請填寫餐廳名稱'}, status=400)
+
+    amount_raw = body.get('amount')
+    amount = None
+    if amount_raw is not None and str(amount_raw).strip() != '':
+        amount = _int_or_none(amount_raw)
+        if amount is None or amount < 0:
+            return JsonResponse({'error': '消費金額必須是 0 以上的整數'}, status=400)
+
+    meal_date = _parse_meal_date(body.get('date'))
+    if meal_date is None:
+        return JsonResponse({'error': '用餐日期格式錯誤'}, status=400)
+
+    record.restaurant_name = restaurant_name
+    record.food_name = _text(body.get('food'), 255)
+    record.amount = amount
+    record.meal_date = meal_date
+    record.save(update_fields=['restaurant_name', 'food_name', 'amount', 'meal_date', 'updated_at'])
+    return JsonResponse(_meal_record_dict(record))
+
+
+@login_required(login_url='recommendations:login')
+@require_POST
+def delete_meal_record_api(request, record_id):
+    """刪除一筆飲食紀錄與其所有照片檔案。"""
+    record = MealRecord.objects.filter(user=request.user, id=record_id).first()
+    if record is None:
+        return JsonResponse({'error': '找不到這筆紀錄'}, status=404)
+
+    for photo in record.photos.all():
+        if photo.image:
+            photo.image.delete(save=False)
+    record.delete()
+    return JsonResponse({'id': record_id, 'deleted': True})
+
+
+@login_required(login_url='recommendations:login')
+def meal_record_stats_api(request):
+    """回傳某一週（週一～週日）的飲食紀錄統計：消費金額與卡路里加總。"""
     if request.method != 'GET':
         return JsonResponse({'error': '僅支援 GET'}, status=405)
 
-    meals = list(MealFeedback.objects.filter(user=request.user)[:RECENT_MEALS_LIMIT])
+    offset = _int_or_none(request.GET.get('offset')) or 0
+    offset = max(-MEAL_RECORD_STATS_MAX_WEEKS, min(offset, 0))
 
-    latest_photo_by_place = {}
-    place_ids = [meal.place_id for meal in meals]
-    photos = (
-        MealPhoto.objects.filter(user=request.user, place_id__in=place_ids)
-        .order_by('place_id', '-created_at')
+    today = timezone.localdate()
+    week_start = today - timedelta(days=today.weekday()) + timedelta(weeks=offset)
+    week_end = week_start + timedelta(days=6)
+
+    records = (
+        MealRecord.objects.filter(user=request.user, meal_date__range=(week_start, week_end))
+        .prefetch_related('photos')
     )
-    for photo in photos:
-        latest_photo_by_place.setdefault(photo.place_id, photo)
+    total_amount = 0
+    total_calories = 0
+    count = 0
+    for record in records:
+        count += 1
+        if record.amount:
+            total_amount += record.amount
+        total_calories += record.total_calories or 0
 
-    records = []
-    for meal in meals:
-        photo = latest_photo_by_place.get(meal.place_id)
-        records.append(
-            {
-                'placeId': meal.place_id,
-                'name': meal.name,
-                'category': meal.category,
-                'photoUrl': meal.photo_url,
-                'selectedAt': meal.selected_at.isoformat(),
-                'calories': photo.calories if photo else None,
-                'photoStatus': photo.status if photo else None,
-                'takenPhotoUrl': photo.image.url if photo and photo.image else None,
-                'result': photo.ai_result if photo else {},
-            }
-        )
-    return JsonResponse({'meals': records})
-
-
-@login_required(login_url='recommendations:login')
-def meal_photos(request):
-    """卡路里紀錄頁：列出使用者拍過並成功估算的餐點照片與熱量。"""
-    photos = list(
-        MealPhoto.objects.filter(user=request.user, status=MealPhoto.Status.DONE)
-        .select_related('meal_feedback')
+    return JsonResponse(
+        {
+            'offset': offset,
+            'weekStart': week_start.isoformat(),
+            'weekEnd': week_end.isoformat(),
+            'recordCount': count,
+            'totalAmount': total_amount,
+            'totalCalories': total_calories,
+        }
     )
-
-    # 舊資料可能沒有 name（在新增欄位前拍的），退回用關聯紀錄或店家清單補名稱。
-    missing_place_ids = [p.place_id for p in photos if not p.name and p.place_id]
-    name_by_place = {}
-    if missing_place_ids:
-        for meal in MealFeedback.objects.filter(user=request.user, place_id__in=missing_place_ids):
-            name_by_place.setdefault(meal.place_id, meal.name)
-
-    records = []
-    for photo in photos:
-        name = photo.name
-        if not name and photo.meal_feedback_id and photo.meal_feedback:
-            name = photo.meal_feedback.name
-        if not name:
-            name = name_by_place.get(photo.place_id) or '未知餐廳'
-        result = photo.ai_result or {}
-        records.append(
-            {
-                'id': photo.id,
-                'image_url': photo.image.url if photo.image else '',
-                'name': name,
-                'calories': photo.calories,
-                'dish': result.get('dish', ''),
-                'confidence': result.get('confidence', ''),
-                'created_at': photo.created_at,
-            }
-        )
-    return render(request, 'recommendations/meal_photos.html', {'meal_photos': records})
 
 
 @login_required(login_url='recommendations:login')
 @require_POST
 def retake_meal_photo_api(request, photo_id):
-    """重新拍攝某一筆卡路里紀錄：以新照片取代原圖並重新估算熱量。"""
+    """更換飲食紀錄中的某一張照片：以新照片取代原圖並重新估算熱量。"""
     photo = MealPhoto.objects.filter(user=request.user, id=photo_id).first()
     if photo is None:
         return JsonResponse({'error': '找不到這筆紀錄'}, status=404)
@@ -552,10 +683,9 @@ def retake_meal_photo_api(request, photo_id):
     upload = request.FILES.get('image')
     if upload is None:
         return JsonResponse({'error': '缺少照片檔案'}, status=400)
-    if upload.size > MEAL_PHOTO_MAX_BYTES:
-        return JsonResponse({'error': '照片檔案過大，請上傳 10MB 以內的圖片'}, status=400)
-    if upload.content_type not in MEAL_PHOTO_ALLOWED_CONTENT_TYPES:
-        return JsonResponse({'error': '不支援的檔案格式，請上傳圖片'}, status=400)
+    error = _meal_photo_upload_error(upload)
+    if error:
+        return JsonResponse({'error': error}, status=400)
 
     old_name = photo.image.name
     old_storage = photo.image.storage
@@ -571,29 +701,9 @@ def retake_meal_photo_api(request, photo_id):
     if old_name and old_name != photo.image.name:
         old_storage.delete(old_name)
 
-    return JsonResponse(
-        {
-            'id': photo.id,
-            'imageUrl': photo.image.url,
-            'status': photo.status,
-            'calories': photo.calories,
-            'result': photo.ai_result,
-        }
-    )
-
-
-@login_required(login_url='recommendations:login')
-@require_POST
-def delete_meal_photo_api(request, photo_id):
-    """刪除某一筆卡路里紀錄與其照片檔案。"""
-    photo = MealPhoto.objects.filter(user=request.user, id=photo_id).first()
-    if photo is None:
-        return JsonResponse({'error': '找不到這筆紀錄'}, status=404)
-
-    if photo.image:
-        photo.image.delete(save=False)
-    photo.delete()
-    return JsonResponse({'id': photo_id, 'deleted': True})
+    payload = _meal_photo_dict(photo)
+    payload['recordTotalCalories'] = photo.record.total_calories if photo.record_id else None
+    return JsonResponse(payload)
 
 
 @login_required(login_url='recommendations:login')
@@ -618,53 +728,6 @@ def rate_meal_api(request):
     feedback.rated_at = timezone.now()
     feedback.save(update_fields=['rating', 'rated_at', 'updated_at'])
     return JsonResponse({'placeId': place_id, 'rating': rating})
-
-
-@login_required(login_url='recommendations:login')
-@require_POST
-def upload_meal_photo_api(request):
-    """接收使用者到餐廳用餐時自行拍攝的照片並存到該使用者的紀錄。
-
-    此階段只負責存檔（status 維持 pending），卡路里分析於後續串接。
-    """
-    upload = request.FILES.get('image')
-    if upload is None:
-        return JsonResponse({'error': '缺少照片檔案'}, status=400)
-    if upload.size > MEAL_PHOTO_MAX_BYTES:
-        return JsonResponse({'error': '照片檔案過大，請上傳 10MB 以內的圖片'}, status=400)
-    if upload.content_type not in MEAL_PHOTO_ALLOWED_CONTENT_TYPES:
-        return JsonResponse({'error': '不支援的檔案格式，請上傳圖片'}, status=400)
-
-    place_id = _text(request.POST.get('placeId') or request.POST.get('place_id'), 255)
-    feedback = None
-    if place_id:
-        feedback = MealFeedback.objects.filter(user=request.user, place_id=place_id).first()
-
-    # 把餐廳名稱一併存進照片，讓紀錄在對應用餐紀錄被清除後仍保有店名。
-    name = feedback.name if feedback else _text(request.POST.get('name'), 255)
-
-    photo = MealPhoto.objects.create(
-        user=request.user,
-        meal_feedback=feedback,
-        place_id=place_id,
-        name=name,
-        image=upload,
-        status=MealPhoto.Status.PENDING,
-    )
-
-    _analyze_meal_photo_calories(photo, upload.content_type)
-
-    return JsonResponse(
-        {
-            'id': photo.id,
-            'placeId': place_id,
-            'imageUrl': photo.image.url,
-            'status': photo.status,
-            'calories': photo.calories,
-            'result': photo.ai_result,
-        },
-        status=201,
-    )
 
 
 def _analyze_meal_photo_calories(photo, content_type):

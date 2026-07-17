@@ -119,11 +119,6 @@
                 <div id="live-pending-list" class="live-pending-list"></div>
             </div>
 
-            <div id="live-calorie" class="live-calorie" hidden>
-                <h2 class="live-calorie-title">卡路里</h2>
-                <p class="live-calorie-subtitle">在餐廳用餐時拍下餐點，記錄估計熱量。</p>
-                <div id="live-calorie-list" class="live-calorie-list"></div>
-            </div>
         </section>
 
         <!-- Step: profile-setup -->
@@ -322,7 +317,6 @@
             data-log-selection-url="{% url 'recommendations:log_selection' %}"
             data-pending-ratings-url="{% url 'recommendations:pending_ratings' %}"
             data-rate-meal-url="{% url 'recommendations:rate_meal' %}"
-            data-upload-meal-photo-url="{% url 'recommendations:upload_meal_photo' %}"
-            data-recent-meals-url="{% url 'recommendations:recent_meals' %}"></script>
+            data-meal-records-url="{% url 'recommendations:meal_records' %}"></script>
     <script src="{% versioned_static 'recommendations/moodfood_ui.js' %}"></script>
 {% endblock %}

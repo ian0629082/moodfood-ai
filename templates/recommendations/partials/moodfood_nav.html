@@ -21,7 +21,7 @@
         <a{% if active_page == 'weekly' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:weekly_moods' %}">本週心情</a>
         <a{% if active_page == 'favorites' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:favorites' %}">收藏清單</a>
         <a{% if active_page == 'ratings' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:high_ratings' %}">高星評價</a>
-        <a{% if active_page == 'photos' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:meal_photos' %}">卡路里紀錄</a>
+        <a{% if active_page == 'photos' %} class="is-active" aria-current="page"{% endif %} href="{% url 'recommendations:meal_records' %}">飲食紀錄</a>
         <span class="moodfood-account" title="目前使用者">{{ request.user.username }}</span>
         {% if show_clear_preferences %}
             <button type="button" id="live-clear-btn" class="moodfood-text-button">清除個人偏好設定</button>

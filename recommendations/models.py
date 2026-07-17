@@ -193,6 +193,42 @@ class DailyMoodRecord(models.Model):
         return f'{self.user}｜{self.record_date}｜{self.get_mood_display()}'
 
 
+class MealRecord(models.Model):
+    """使用者自行建立的飲食紀錄：餐廳、食物、消費金額、用餐日期，底下掛 1~3 張餐點照片。"""
+
+    MAX_PHOTOS = 3
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='meal_records',
+        verbose_name='使用者',
+    )
+    restaurant_name = models.CharField('餐廳名稱', max_length=255)
+    food_name = models.CharField('食物名稱', max_length=255, blank=True)
+    amount = models.PositiveIntegerField('消費金額', null=True, blank=True)
+    meal_date = models.DateField('用餐日期', default=timezone.localdate)
+    created_at = models.DateTimeField('建立時間', auto_now_add=True)
+    updated_at = models.DateTimeField('更新時間', auto_now=True)
+
+    class Meta:
+        ordering = ['-meal_date', '-created_at']
+        indexes = [
+            models.Index(fields=['user', 'meal_date']),
+        ]
+        verbose_name = '飲食紀錄'
+        verbose_name_plural = '飲食紀錄'
+
+    def __str__(self):
+        return f'{self.user}｜{self.meal_date}｜{self.restaurant_name}'
+
+    @property
+    def total_calories(self):
+        """所有照片估計卡路里的加總；沒有任何估計值時回傳 None。"""
+        values = [photo.calories for photo in self.photos.all() if photo.calories]
+        return sum(values) if values else None
+
+
 class MealPhoto(models.Model):
     """使用者到餐廳用餐時自行拍照的紀錄，並保存 AI 卡路里估計結果。"""
 
@@ -214,6 +250,14 @@ class MealPhoto(models.Model):
         null=True,
         blank=True,
         verbose_name='對應用餐紀錄',
+    )
+    record = models.ForeignKey(
+        MealRecord,
+        on_delete=models.CASCADE,
+        related_name='photos',
+        null=True,
+        blank=True,
+        verbose_name='對應飲食紀錄',
     )
     place_id = models.CharField('Google Place ID', max_length=255, blank=True)
     name = models.CharField('餐廳名稱', max_length=255, blank=True)

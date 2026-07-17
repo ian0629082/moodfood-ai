@@ -1,0 +1,167 @@
+{% extends "recommendations/base.html" %}
+{% load static %}
+{% load static_version %}
+
+{% block title %}飲食紀錄｜用餐選擇小幫手{% endblock %}
+{% block shell_class %} moodfood-shell{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="{% versioned_static 'recommendations/sweetalert2-theme.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="moodfood-page moodfood-support-page moodfood-content-page" data-moodfood-shell data-theme="morning">
+    {% include "recommendations/partials/moodfood_nav.html" with active_page="photos" %}
+    <main class="moodfood-support-main">
+        <header class="moodfood-page-heading">
+            <div><span class="moodfood-kicker">MEAL MEMORIES</span><h1>飲食紀錄</h1><p>記錄每一餐的照片、估計熱量與消費金額，輕鬆掌握自己的用餐節奏。</p></div>
+            <span class="moodfood-page-heading-icon" aria-hidden="true">▣</span>
+        </header>
+
+    <form id="mr-csrf-form" hidden>{% csrf_token %}</form>
+
+    <section class="favorites-page panel mr-stats-panel" id="mr-stats"
+             data-stats-url="{% url 'recommendations:meal_record_stats' %}">
+        <div class="mr-stats-head">
+            <div>
+                <p class="eyebrow">Weekly</p>
+                <h2 class="mr-stats-title">每週統計</h2>
+            </div>
+            <div class="mr-stats-nav" role="group" aria-label="切換週次">
+                <button type="button" class="live-btn live-btn-light mr-week-prev" aria-label="上一週">‹</button>
+                <span class="mr-week-label" aria-live="polite">本週</span>
+                <button type="button" class="live-btn live-btn-light mr-week-next" aria-label="下一週" disabled>›</button>
+            </div>
+        </div>
+        <div class="mr-stat-row">
+            <div class="mr-stat"><span class="mr-stat-value" id="mr-stat-amount">－</span><small>消費金額</small></div>
+            <div class="mr-stat"><span class="mr-stat-value" id="mr-stat-calories">－</span><small>估計熱量</small></div>
+            <div class="mr-stat"><span class="mr-stat-value" id="mr-stat-count">－</span><small>紀錄筆數</small></div>
+        </div>
+    </section>
+
+    <section class="favorites-page panel">
+        <div class="favorites-heading">
+            <p class="eyebrow">New</p>
+            <h1>新增紀錄</h1>
+            <p class="favorite-address">拍下或選擇餐點照片（最多 {{ max_photos }} 張），AI 會估算每張照片的熱量。數字為估計值，僅供參考。</p>
+        </div>
+
+        <form id="mr-add-form" data-create-url="{% url 'recommendations:create_meal_record' %}">
+            <div class="mr-photo-picker">
+                <input type="file" id="mr-add-files" accept="image/*" multiple hidden>
+                <button type="button" id="mr-add-photo-btn" class="live-btn live-btn-light">📷 選擇餐點照片</button>
+                <span class="mr-photo-hint" id="mr-photo-hint">尚未選擇照片（最多 {{ max_photos }} 張）</span>
+            </div>
+            <div class="mr-previews" id="mr-previews"></div>
+
+            <div class="live-form-row">
+                <label class="live-field">
+                    <span>餐廳 <small>必填</small></span>
+                    <input type="text" id="mr-add-restaurant" maxlength="255" placeholder="例如 阿華滷肉飯" value="{{ prefill_restaurant }}">
+                </label>
+                <label class="live-field">
+                    <span>食物 <small>選填</small></span>
+                    <input type="text" id="mr-add-food" maxlength="255" placeholder="例如 滷肉飯＋燙青菜">
+                </label>
+            </div>
+            <div class="live-form-row">
+                <label class="live-field">
+                    <span>消費金額 <small>選填</small></span>
+                    <input type="number" id="mr-add-amount" min="0" step="1" placeholder="例如 120">
+                </label>
+                <label class="live-field">
+                    <span>用餐日期</span>
+                    <input type="date" id="mr-add-date" value="{{ today|date:'Y-m-d' }}">
+                </label>
+            </div>
+
+            <p class="mr-form-status live-meal-photo-status" id="mr-add-status" hidden></p>
+            <button type="submit" class="live-btn live-btn-dark mr-submit-btn" id="mr-add-submit">建立紀錄</button>
+        </form>
+    </section>
+
+    <section class="favorites-page panel">
+        <div class="favorites-heading">
+            <p class="eyebrow">Records</p>
+            <h1>我的飲食紀錄</h1>
+            <p class="favorite-address">每張照片的熱量為 AI 估計值，份量與烹調方式誤差大，僅供參考。</p>
+        </div>
+
+        {% if meal_records %}
+            <div class="favorite-list" id="mr-list">
+                {% for record in meal_records %}
+                    <article class="favorite-card mr-card" data-record-id="{{ record.id }}"
+                             data-update-url="{% url 'recommendations:update_meal_record' record.id %}"
+                             data-delete-url="{% url 'recommendations:delete_meal_record' record.id %}">
+                        <div class="mr-photo-grid mr-photo-grid-{{ record.photos|length }}">
+                            {% for photo in record.photos %}
+                                <figure class="mr-photo-item" data-photo-id="{{ photo.id }}"
+                                        data-retake-url="{% url 'recommendations:retake_meal_photo' photo.id %}">
+                                    <img src="{{ photo.imageUrl }}" alt="" class="mr-photo" loading="lazy">
+                                    <figcaption class="mr-photo-caption">
+                                        {% if photo.calories %}{% if photo.dish %}{{ photo.dish }}・{% endif %}約 {{ photo.calories }} kcal{% else %}無法估算熱量{% endif %}
+                                    </figcaption>
+                                    <input type="file" accept="image/*" capture="environment" class="mr-retake-file" hidden>
+                                    <button type="button" class="mr-retake-btn" title="更換這張照片">📷 更換</button>
+                                </figure>
+                            {% endfor %}
+                        </div>
+                        <div class="favorite-body">
+                            <div class="favorite-topline">
+                                <h2 class="mr-restaurant">{{ record.restaurantName }}</h2>
+                                <span class="live-pill mr-total"{% if not record.totalCalories %} hidden{% endif %}>🍽 合計約 <b class="mr-total-value">{{ record.totalCalories }}</b> kcal</span>
+                            </div>
+                            <div class="live-card-meta mr-meta">
+                                <span class="live-pill mr-food"{% if not record.foodName %} hidden{% endif %}>{{ record.foodName }}</span>
+                                <span class="live-pill mr-amount"{% if record.amount == None %} hidden{% endif %}>＄<b class="mr-amount-value">{{ record.amount|default_if_none:'' }}</b></span>
+                            </div>
+                            <p class="favorite-address mr-date-line">用餐日期 <span class="mr-date">{{ record.mealDate }}</span></p>
+                            <p class="mr-status live-meal-photo-status" hidden></p>
+
+                            <form class="mr-edit-form" hidden>
+                                <div class="live-form-row">
+                                    <label class="live-field"><span>餐廳 <small>必填</small></span>
+                                        <input type="text" class="mr-edit-restaurant" maxlength="255" value="{{ record.restaurantName }}"></label>
+                                    <label class="live-field"><span>食物</span>
+                                        <input type="text" class="mr-edit-food" maxlength="255" value="{{ record.foodName }}"></label>
+                                </div>
+                                <div class="live-form-row">
+                                    <label class="live-field"><span>消費金額</span>
+                                        <input type="number" class="mr-edit-amount" min="0" step="1" value="{{ record.amount|default_if_none:'' }}"></label>
+                                    <label class="live-field"><span>用餐日期</span>
+                                        <input type="date" class="mr-edit-date" value="{{ record.mealDate }}"></label>
+                                </div>
+                                <div class="mp-actions">
+                                    <button type="submit" class="live-btn live-btn-dark mr-edit-save">儲存</button>
+                                    <button type="button" class="live-btn live-btn-light mr-edit-cancel">取消</button>
+                                </div>
+                            </form>
+
+                            <div class="mp-actions mr-actions">
+                                <button type="button" class="live-btn live-btn-light mr-edit">✎ 編輯</button>
+                                <button type="button" class="live-btn mr-delete">刪除</button>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>還沒有飲食紀錄</h3>
+                <p>用上方「新增紀錄」拍下你的餐點，AI 估算的熱量就會出現在這裡。</p>
+            </div>
+        {% endif %}
+        </section>
+    </main>
+    {% include "recommendations/partials/moodfood_bottom_nav.html" with active_page="photos" %}
+    <footer class="moodfood-support-footer"><span>❆</span><p>每一張照片，都是照顧自己的一小步。</p><span>♡</span></footer>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.all.min.js"></script>
+    <script src="{% versioned_static 'recommendations/meal_records.js' %}"
+            data-max-photos="{{ max_photos }}"></script>
+{% endblock %}
