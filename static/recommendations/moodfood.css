@@ -4394,6 +4394,7 @@ body.gacha-lock {
 
 .gacha-filters-title {
     margin: 0;
+    color: #000;
     font-size: 0.88rem;
     font-weight: 700;
 }
@@ -4415,6 +4416,7 @@ body.gacha-lock {
     border-radius: 999px;
     border: 1.5px solid rgba(0, 0, 0, 0.25);
     background: transparent;
+    color: #000;
     cursor: pointer;
     font-size: 0.85rem;
     transition: all 0.15s ease;
