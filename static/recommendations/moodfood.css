@@ -4233,6 +4233,7 @@ body.gacha-lock {
     right: 14px;
     width: 32px;
     height: 32px;
+    min-height: unset;
     border: none;
     border-radius: 50%;
     background: rgba(0, 0, 0, 0.08);
