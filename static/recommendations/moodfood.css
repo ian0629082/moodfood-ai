@@ -4131,11 +4131,12 @@
 }
 
 .moodfood-page .gacha-mini-copy b {
+    color: #000;
     font-size: 0.95rem;
 }
 
 .moodfood-page .gacha-mini-copy small {
-    opacity: 0.7;
+    color: #000;
 }
 
 @keyframes gacha-idle-wobble {
