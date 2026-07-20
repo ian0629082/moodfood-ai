@@ -194,6 +194,7 @@ class RegistrationTests(TestCase):
                 'email': 'newuser@example.com',
                 'password1': 'Complexpass123',
                 'password2': 'Complexpass123',
+                'terms_accepted': 'on',
             },
         )
 
@@ -209,11 +210,27 @@ class RegistrationTests(TestCase):
                 'email': 'newuser@example.com',
                 'password1': 'Complexpass123',
                 'password2': 'Complexpass123',
+                'terms_accepted': 'on',
             },
         )
 
         self.assertRedirects(response, reverse('recommendations:home'))
         self.assertTrue(User.objects.filter(username='newuser').exists())
+
+    def test_registration_requires_terms_acceptance(self):
+        response = self.client.post(
+            reverse('recommendations:register'),
+            {
+                'username': 'newuser',
+                'email': 'newuser@example.com',
+                'password1': 'Complexpass123',
+                'password2': 'Complexpass123',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '請先閱讀並同意服務條款與隱私政策')
+        self.assertFalse(User.objects.filter(username='newuser').exists())
 
 
 class PreferenceRouteTests(TestCase):

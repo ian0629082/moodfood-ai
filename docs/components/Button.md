@@ -20,15 +20,15 @@
 
 | Size | Height | Horizontal padding | Text |
 |---|---:|---:|---|
-| Small | 40px | 16px | `type.body-sm` / 700 |
-| Medium | 48px | 20px | `type.body` / 700 |
-| Large | 56px | 24px | `type.body` / 700 |
+| Icon | 48px | 12px | 24px Lucide icon |
+| Secondary | 56px | 20px | `18px` / 700 |
+| Primary | 56px | 24px | `18px` / 700 |
 
-最小寬度由內容決定；主要流程在手機可使用 `width: 100%`。Icon 與文字間距 `space.2`，radius 預設 `radius.md`，pill CTA 才使用 `radius.full`。
+主要流程在手機使用 `width: 100%`。Icon 與文字間距 `space.2`，Primary／Secondary radius 固定 `24px`。
 
 ## States
 
-- Hover：Primary 使用 `primary.800`，最多上移 2px。
+- Hover：`200ms` 內使用 `scale(1.02)`，並保留清楚的色彩狀態。
 - Active：使用 `primary.900` 並 scale 0.98。
 - Focus-visible：2–3px `color.focus` ring，不能只改陰影。
 - Disabled：使用 disabled tokens、移除 elevation；保留原因文字，不以 tooltip 作唯一說明。
@@ -59,7 +59,7 @@
 - Properties：`variant`, `size`, `state`, `iconLeading`, `iconTrailing`, `fullWidth`
 - Auto Layout：horizontal、center、gap 8
 - Text property：`label`
-- Icon instance swap：20px
+- Icon instance swap：24px（Lucide）
 - 驗收狀態：Default、Hover、Pressed、Focus、Disabled、Loading
 
 ## Do / Don't

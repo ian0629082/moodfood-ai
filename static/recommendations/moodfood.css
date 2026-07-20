@@ -231,26 +231,6 @@
     cursor: pointer;
 }
 
-.moodfood-menu-button {
-    display: none;
-    width: 44px;
-    height: 44px;
-    padding: 11px;
-    border: 1px solid var(--mf-neutral-300);
-    border-radius: 12px;
-    color: var(--mf-neutral-900);
-    background: var(--mf-neutral-0);
-}
-
-.moodfood-menu-button span {
-    display: block;
-    width: 100%;
-    height: 2px;
-    margin: 4px 0;
-    border-radius: 99px;
-    background: currentColor;
-}
-
 /* Time theme and progress */
 
 .moodfood-timebar {
@@ -968,7 +948,7 @@
 
 .moodfood-card-heading h1 {
     margin: 0 0 6px;
-    color: var(--mf-neutral-900);
+    color: var(--mf-primary-700);
     font-size: clamp(26px, 3vw, 32px);
     line-height: 1.25;
 }
@@ -1155,6 +1135,7 @@
 
 .moodfood-results-heading h1 {
     margin: 6px 0 6px;
+    color: var(--mf-primary-700);
     font-size: clamp(30px, 4vw, 44px);
     line-height: 1.2;
 }
@@ -1513,10 +1494,6 @@
         box-shadow: var(--mf-shadow-lg);
     }
 
-    .moodfood-nav-actions.is-open {
-        display: flex;
-    }
-
     .moodfood-nav-actions > a,
     .moodfood-account,
     .moodfood-ghost-button {
@@ -1527,10 +1504,6 @@
 
     .moodfood-nav-actions form {
         width: 100%;
-    }
-
-    .moodfood-menu-button {
-        display: block;
     }
 
     .moodfood-home-stage,
@@ -1757,6 +1730,264 @@
     }
 }
 
+/* Final meal-record component sizing (kept last to override legacy rules). */
+.moodfood-content-page .mr-stats-nav { width: 100%; justify-content: space-between; }
+.moodfood-content-page .mr-stats-nav .live-btn { width: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 24px; }
+.moodfood-content-page .mr-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.moodfood-content-page .mr-stat { min-width: 0; padding: 12px 6px; border-radius: 18px; background: var(--mf-primary-50); }
+.moodfood-content-page .mr-stat-value { overflow-wrap: anywhere; color: var(--mf-primary-700); font-size: 16px; }
+.moodfood-content-page .mr-stat small,
+.moodfood-content-page .mr-photo-hint,
+.moodfood-content-page .mr-photo-caption { font-size: 16px; }
+.moodfood-content-page .mr-photo-picker { align-items: stretch; flex-direction: column; }
+.moodfood-content-page #mr-add-photo-btn,
+.moodfood-content-page .mr-submit-btn { width: 100%; }
+.moodfood-content-page .mr-icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.moodfood-content-page .mr-icon-button svg,
+.moodfood-content-page .mr-retake-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.moodfood-content-page .mr-previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.moodfood-content-page .mr-preview img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 18px; object-fit: cover; }
+.moodfood-content-page .mr-preview-remove { width: 32px !important; height: 32px !important; min-height: 32px; }
+.moodfood-content-page .mr-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.moodfood-content-page .mr-photo-grid-1 { grid-template-columns: 1fr; }
+.moodfood-content-page .mr-photo { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 18px; object-fit: cover; }
+.moodfood-content-page .mr-retake-btn { display: inline-flex; min-width: 48px; min-height: 48px; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 24px; font-size: 16px; }
+.moodfood-content-page .mr-actions,
+.moodfood-content-page .mr-edit-form .mp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.moodfood-content-page .mr-delete { border: 1px solid var(--mf-danger); color: var(--mf-danger); background: #fff; }
+
+.moodfood-content-page #mr-add-form .live-field > input,
+.moodfood-content-page .mr-edit-form .live-field > input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 56px;
+    min-height: 56px;
+    padding: 0 20px;
+    border-radius: 18px;
+}
+
+.moodfood-content-page #mr-add-form input[type="date"],
+.moodfood-content-page .mr-edit-form input[type="date"] {
+    inline-size: 100%;
+    block-size: 56px;
+}
+
+@media (max-width: 639px) {
+    .moodfood-content-page #mr-add-form .live-form-row,
+    .moodfood-content-page .mr-edit-form .live-form-row {
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .moodfood-content-page #mr-add-form .live-field,
+    .moodfood-content-page .mr-edit-form .live-field {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    .moodfood-content-page #mr-add-form input[type="date"],
+    .moodfood-content-page .mr-edit-form input[type="date"] {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .moodfood-content-page input[type="date"]::-webkit-date-and-time-value {
+        min-width: 0;
+        text-align: left;
+    }
+
+    .moodfood-content-page input[type="date"]::-webkit-calendar-picker-indicator {
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
+        margin: 0;
+        padding: 0;
+    }
+}
+
+@media (max-width: 360px) {
+    .moodfood-content-page .mr-stat-row,
+    .moodfood-content-page .mr-photo-grid { grid-template-columns: 1fr; }
+}
+
+/* Keep native date controls the same size as adjacent amount inputs. */
+.moodfood-content-page #mr-add-form .live-field > input,
+.moodfood-content-page .mr-edit-form .live-field > input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 56px;
+    min-height: 56px;
+    padding: 0 20px;
+    border-radius: 18px;
+}
+
+.moodfood-content-page #mr-add-form input[type="date"],
+.moodfood-content-page .mr-edit-form input[type="date"] {
+    inline-size: 100%;
+    block-size: 56px;
+}
+
+/* Meal photo / record screen follows the same 390px product system. */
+.moodfood-content-page .mr-stats-panel,
+.moodfood-content-page #mr-add-form,
+.moodfood-content-page .mr-edit-form {
+    gap: 16px;
+}
+
+.moodfood-content-page .mr-stats-head {
+    align-items: flex-start;
+}
+
+.moodfood-content-page .mr-stats-nav {
+    width: 100%;
+    justify-content: space-between;
+}
+
+.moodfood-content-page .mr-stats-nav .live-btn {
+    width: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 24px;
+}
+
+.moodfood-content-page .mr-stat-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.moodfood-content-page .mr-stat {
+    min-width: 0;
+    padding: 12px 6px;
+    border-radius: 18px;
+    background: var(--mf-primary-50);
+}
+
+.moodfood-content-page .mr-stat-value {
+    overflow-wrap: anywhere;
+    color: var(--mf-primary-700);
+    font-size: 16px;
+}
+
+.moodfood-content-page .mr-stat small,
+.moodfood-content-page .mr-photo-hint,
+.moodfood-content-page .mr-photo-caption {
+    font-size: 16px;
+}
+
+.moodfood-content-page .mr-photo-picker {
+    align-items: stretch;
+    flex-direction: column;
+}
+
+.moodfood-content-page #mr-add-photo-btn,
+.moodfood-content-page .mr-submit-btn {
+    width: 100%;
+}
+
+.moodfood-content-page .mr-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.moodfood-content-page .mr-icon-button svg,
+.moodfood-content-page .mr-retake-btn svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.moodfood-content-page .mr-previews {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.moodfood-content-page .mr-preview img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 18px;
+    object-fit: cover;
+}
+
+.moodfood-content-page .mr-preview-remove {
+    width: 32px !important;
+    height: 32px !important;
+    min-height: 32px;
+}
+
+.moodfood-content-page .mr-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.moodfood-content-page .mr-photo-grid-1 {
+    grid-template-columns: 1fr;
+}
+
+.moodfood-content-page .mr-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 18px;
+    object-fit: cover;
+}
+
+.moodfood-content-page .mr-retake-btn {
+    display: inline-flex;
+    min-width: 48px;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 24px;
+    font-size: 16px;
+}
+
+.moodfood-content-page .mr-actions,
+.moodfood-content-page .mr-edit-form .mp-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.moodfood-content-page .mr-delete {
+    border: 1px solid var(--mf-danger);
+    color: var(--mf-danger);
+    background: #fff;
+}
+
+@media (max-width: 360px) {
+    .moodfood-content-page .mr-stat-row {
+        grid-template-columns: 1fr;
+    }
+
+    .moodfood-content-page .mr-photo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (forced-colors: active) {
     .moodfood-page .live-toggle-selected,
     .moodfood-progress li.is-current b,
@@ -1776,7 +2007,7 @@
 /* ========================================================================== */
 
 .moodfood-page {
-    width: min(100%, 32rem);
+    width: min(100%, 390px);
     min-height: 100vh;
     margin-inline: auto;
     border-inline: 1px solid var(--mf-neutral-300);
@@ -1794,10 +2025,6 @@
     gap: 12px;
 }
 
-.moodfood-menu-button {
-    display: block;
-}
-
 .moodfood-nav-actions {
     position: absolute;
     top: 58px;
@@ -1812,10 +2039,6 @@
     border-radius: 16px;
     background: var(--mf-neutral-0);
     box-shadow: var(--mf-shadow-lg);
-}
-
-.moodfood-nav-actions.is-open {
-    display: flex;
 }
 
 .moodfood-nav-actions > a,
@@ -2308,47 +2531,6 @@
     display: none;
 }
 
-.moodfood-menu-button,
-.moodfood-notification {
-    display: grid;
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
-    place-items: center;
-    padding: 11px;
-    border: 0;
-    border-radius: 50%;
-    color: var(--mf-primary-900);
-    background: rgb(255 253 248 / 38%);
-    box-shadow: none;
-    backdrop-filter: blur(4px);
-    pointer-events: auto;
-}
-
-.moodfood-menu-button {
-    margin-right: auto;
-}
-
-.moodfood-notification {
-    margin-left: auto;
-}
-
-.moodfood-notification svg {
-    width: 21px;
-    height: 21px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.moodfood-page[data-theme="night"] .moodfood-menu-button,
-.moodfood-page[data-theme="night"] .moodfood-notification {
-    color: var(--mf-neutral-0);
-    background: rgb(13 34 54 / 34%);
-}
-
 .moodfood-nav-actions {
     top: 50px;
     right: 0;
@@ -2375,7 +2557,7 @@
 }
 
 .moodfood-greeting {
-    top: 78px;
+    top: calc(78px + 4lh);
     right: 48px;
     left: 48px;
 }
@@ -2514,8 +2696,8 @@
     z-index: 24;
     bottom: 0;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    min-height: 72px;
+    grid-template-columns: repeat(5, 1fr);
+    min-height: 96px;
     overflow: hidden;
     border-top: 1px solid var(--mf-neutral-300);
     border-radius: 22px 22px 0 0;
@@ -2528,13 +2710,15 @@
 .moodfood-bottom-nav button {
     display: flex;
     min-width: 0;
-    min-height: 64px;
+    min-height: 80px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 8px 4px;
+    gap: 5px;
+    margin: 8px 4px;
+    padding: 7px 4px;
     border: 0;
+    border-radius: 24px;
     color: var(--mf-neutral-700);
     background: transparent;
     font: inherit;
@@ -2542,19 +2726,146 @@
     cursor: pointer;
 }
 
-.moodfood-bottom-nav a > span,
-.moodfood-bottom-nav button > span {
-    font-size: 21px;
-    line-height: 1;
+.moodfood-bottom-icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+}
+
+.moodfood-bottom-icon svg {
+    width: 39px;
+    height: 39px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .moodfood-bottom-nav small {
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 700;
+    line-height: 1.2;
 }
 
 .moodfood-bottom-nav .is-current {
-    color: var(--mf-theme-strong);
+    color: var(--mf-primary-700);
+    background: var(--mf-primary-100);
+}
+
+.moodfood-bottom-nav .is-current small {
+    font-weight: 800;
+}
+
+.moodfood-account-dialog {
+    width: min(420px, calc(100% - 32px));
+    padding: 24px;
+    border: 1px solid var(--mf-neutral-300);
+    border-radius: 26px;
+    color: var(--mf-neutral-900);
+    background: var(--mf-neutral-50);
+    box-shadow: var(--mf-shadow-lg);
+}
+
+.moodfood-account-dialog::backdrop {
+    background: rgb(36 35 31 / 46%);
+    backdrop-filter: blur(3px);
+}
+
+.moodfood-account-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--mf-neutral-300);
+}
+
+.moodfood-account-dialog-header h2 {
+    margin: 4px 0 0;
+    color: var(--mf-primary-700);
+    font-family: Georgia, "Noto Serif TC", serif;
+    font-size: 28px;
+}
+
+.moodfood-account-close {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--mf-neutral-300);
+    border-radius: 50%;
+    color: var(--mf-neutral-700);
+    background: var(--mf-neutral-0);
+    font-size: 28px;
+    line-height: 1;
+}
+
+.moodfood-account-details {
+    display: grid;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.moodfood-account-details div {
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--mf-primary-50);
+}
+
+.moodfood-account-details dt {
+    color: var(--mf-neutral-600);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.moodfood-account-details dd {
+    margin: 3px 0 0;
+    overflow-wrap: anywhere;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.moodfood-account-status {
+    min-height: 1.5em;
+    margin: 0 0 8px;
+    color: var(--mf-success);
+    font-size: 13px;
+}
+
+.moodfood-account-actions {
+    display: grid;
+    gap: 10px;
+}
+
+.moodfood-account-actions form {
+    margin: 0;
+}
+
+.moodfood-account-secondary,
+.moodfood-account-logout {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 800;
+}
+
+.moodfood-account-secondary {
+    border: 1px solid var(--mf-primary-300);
+    color: var(--mf-primary-700);
+    background: var(--mf-neutral-0);
+}
+
+.moodfood-account-logout {
+    border: 1px solid var(--mf-primary-700);
+    color: var(--mf-neutral-0);
+    background: var(--mf-primary-700);
 }
 
 .moodfood-footer {
@@ -2563,7 +2874,7 @@
 
 @media (max-width: 420px) {
     .moodfood-greeting {
-        top: 70px;
+        top: calc(70px + 4lh);
         right: 34px;
         left: 34px;
     }
@@ -2607,10 +2918,10 @@
     z-index: 5;
     top: auto;
     right: auto;
-    bottom: 250px;
+    bottom: 200px;
     left: 18px;
     display: grid;
-    width: calc(50% - 18px);
+    width: calc(60% - 18px);
     height: auto;
     grid-template-columns: 30px minmax(0, 1fr) 38px;
     align-items: center;
@@ -2853,9 +3164,9 @@
 @media (max-width: 420px) {
     .moodfood-location-card {
         right: auto;
-        bottom: 290px;
+        bottom: 232px;
         left: 12px;
-        width: calc(50% - 12px);
+        width: calc(60% - 12px);
         grid-template-columns: 26px minmax(0, 1fr) 34px;
         padding: 12px;
     }
@@ -2876,15 +3187,15 @@
         right: 12px;
         bottom: 18px;
         left: 12px;
-        height: 220px;
+        height: 187px;
         padding: 18px 16px 16px;
     }
 
     .moodfood-start-panel > .moodfood-ai-card-copy {
-        min-height: 104px;
+        min-height: 78px;
         grid-template-columns: 58px minmax(0, 1fr);
         gap: 12px;
-        padding-right: 52px;
+        padding-right: 0;
     }
 
     .moodfood-ai-pot {
@@ -2929,18 +3240,6 @@
    intentional: it outranks the legacy `div:first-child` mobile rule above. */
 #live-step-home .moodfood-start-panel > .moodfood-ai-card-copy {
     display: grid;
-}
-
-/* Bottom navigation: requested 150% icon and label sizing. */
-.moodfood-bottom-nav a > span,
-.moodfood-bottom-nav button > span {
-    font-size: 32px;
-    font-weight: 900;
-    -webkit-text-stroke: .6px currentcolor;
-}
-
-.moodfood-bottom-nav small {
-    font-size: 15px;
 }
 
 /* Let the mobile document end immediately after the bottom navigation. */
@@ -3086,11 +3385,6 @@
     min-width: 210px;
 }
 
-.moodfood-support-page .moodfood-menu-button,
-.moodfood-support-page .moodfood-notification {
-    display: none;
-}
-
 .moodfood-support-page .moodfood-nav-actions {
     position: static;
     display: flex;
@@ -3111,8 +3405,7 @@
     max-width: 100%;
 }
 
-.moodfood-support-page .moodfood-nav-actions > a.is-active,
-.moodfood-support-page .moodfood-notification.is-active {
+.moodfood-support-page .moodfood-nav-actions > a.is-active {
     color: var(--mf-theme-strong);
     background: var(--mf-theme-soft);
 }
@@ -3168,7 +3461,7 @@
 
 .moodfood-page-heading h1 {
     margin: 0;
-    color: var(--mf-primary-900);
+    color: var(--mf-primary-700);
     font-family: Georgia, "Noto Serif TC", serif;
     font-size: clamp(2rem, 4vw, 3.3rem);
     font-weight: 700;
@@ -3222,6 +3515,33 @@
     color: var(--mf-theme-strong);
     font-weight: 900;
     letter-spacing: .15em;
+}
+
+.moodfood-collection-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 6px;
+    border: 1px solid var(--mf-neutral-300);
+    border-radius: 999px;
+    background: rgb(255 253 248 / 90%);
+    box-shadow: var(--mf-shadow-sm);
+}
+
+.moodfood-collection-tabs a {
+    min-width: 0;
+    flex: 1;
+    padding: 11px 16px;
+    border-radius: 999px;
+    color: var(--mf-neutral-700);
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+}
+
+.moodfood-collection-tabs a.is-current {
+    color: var(--mf-neutral-0);
+    background: var(--mf-primary-700);
 }
 
 .moodfood-content-page .favorite-list {
@@ -3327,7 +3647,7 @@
 }
 
 .moodfood-support-bottom-nav {
-    display: none;
+    display: grid;
     grid-template-columns: repeat(5, 1fr);
 }
 
@@ -3610,32 +3930,11 @@
         box-shadow: var(--mf-shadow-lg);
     }
 
-    .moodfood-support-page .moodfood-nav-actions.is-open {
-        display: flex;
-    }
-
     .moodfood-support-page .moodfood-nav-actions > a,
     .moodfood-support-page .moodfood-account,
     .moodfood-support-page .moodfood-ghost-button {
         width: 100%;
         justify-content: flex-start;
-    }
-
-    .moodfood-support-page .moodfood-menu-button,
-    .moodfood-support-page .moodfood-notification {
-        display: grid;
-        position: static;
-        flex: 0 0 44px;
-        pointer-events: auto;
-    }
-
-    .moodfood-support-page .moodfood-menu-button {
-        margin-right: 0;
-        margin-left: auto;
-    }
-
-    .moodfood-support-page .moodfood-notification {
-        margin-left: 0;
     }
 
     .moodfood-content-page .favorite-list {
@@ -3682,20 +3981,12 @@
         border-radius: 22px;
     }
 
-    .moodfood-support-bottom-nav {
+    .moodfood-support-page .moodfood-support-bottom-nav {
         position: sticky;
         display: grid;
         margin-top: 24px;
         grid-template-columns: repeat(5, 1fr);
         border-radius: 22px 22px 0 0;
-    }
-
-    .moodfood-support-bottom-nav a > span {
-        font-size: 24px;
-    }
-
-    .moodfood-support-bottom-nav small {
-        font-size: 11px;
     }
 
     .moodfood-support-footer {
@@ -3784,7 +4075,7 @@
 /* Fifth book · Mood and Needs production screen */
 #live-step-query {
     min-height: 0;
-    padding: 76px 14px 18px;
+    padding: 0 14px 18px;
     border-radius: 0;
     background:
         radial-gradient(circle at 8% 10%, var(--mf-theme-soft), transparent 13rem),
@@ -4073,468 +4364,509 @@
     }
 }
 
-/* ---- 命運扭蛋機（home.html gacha） ---- */
+/* ========================================================================== */
+/* MoodFood AI Mobile UI Guideline v1.0                                      */
+/* Authoritative mobile-first normalization for all in-scope product screens. */
+/* ========================================================================== */
 
-/* 首頁入口小按鈕：與「取得位置」卡片同一排，貼齊右側 */
-.moodfood-page .gacha-mini {
-    position: absolute;
-    z-index: 5;
-    right: 18px;
-    bottom: 250px;
-    width: calc(50% - 26px);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-sizing: border-box;
-    padding: 12px 14px;
-    border: 1px solid rgb(255 255 255 / 68%);
-    border-radius: 20px;
-    background: rgb(255 253 248 / 90%);
-    box-shadow: 0 10px 28px rgb(60 42 26 / 18%);
-    backdrop-filter: blur(12px);
-    cursor: pointer;
-    text-align: left;
-    transition: transform 0.2s ease, background 0.2s ease;
+html {
+    background: #f5f1eb;
 }
 
-.moodfood-page .gacha-mini:hover {
-    transform: translateY(-2px);
-    background: rgb(255 253 248 / 98%);
+body.moodfood-site {
+    min-width: 320px;
+    margin: 0;
+    color: #24231f;
+    background: #f5f1eb;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei UI", sans-serif;
 }
 
-@media (max-width: 420px) {
-    .moodfood-page .gacha-mini {
-        right: 12px;
-        bottom: 290px;
-        width: calc(50% - 18px);
-        gap: 8px;
-        padding: 12px;
-    }
-}
-
-.moodfood-page .gacha-mini-machine {
-    width: 38px;
-    flex: none;
-    animation: gacha-idle-wobble 3.2s ease-in-out infinite;
-    transform-origin: 50% 90%;
-}
-
-.moodfood-page .gacha-mini-machine svg {
-    display: block;
+.page-shell.moodfood-shell,
+.page-shell.auth-page-shell {
     width: 100%;
-    height: auto;
+    max-width: 390px;
+    min-height: 100dvh;
+    margin-inline: auto;
+    overflow: clip;
+    background: #f5f1eb;
+    box-shadow: 0 0 48px rgb(60 42 26 / 10%);
 }
 
-.moodfood-page .gacha-mini-copy {
-    display: grid;
-    gap: 2px;
+.moodfood-page {
+    width: 100%;
+    max-width: 390px;
+    min-height: 100dvh;
+    border: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei UI", sans-serif;
+    font-size: 16px;
+    animation: moodfood-v1-page-in .4s ease both;
 }
 
-.moodfood-page .gacha-mini-copy b {
-    color: #000;
-    font-size: 0.95rem;
+.moodfood-page .container-xl,
+.moodfood-page .container-fluid {
+    width: 100%;
+    max-width: none;
+    padding-inline: 24px;
 }
 
-.moodfood-page .gacha-mini-copy small {
-    color: #000;
+.moodfood-nav {
+    min-height: 72px;
+    padding-top: max(8px, env(safe-area-inset-top));
 }
 
-@keyframes gacha-idle-wobble {
-    0%, 100% { transform: rotate(0deg); }
-    8% { transform: rotate(-4deg); }
-    16% { transform: rotate(3deg); }
-    24% { transform: rotate(-2deg); }
-    30% { transform: rotate(0deg); }
+.moodfood-brand {
+    min-height: 48px;
+    font-size: 16px;
 }
 
-/* 扭蛋機 SVG 上色（手繪筆觸感） */
-.g-dome {
-    fill: rgba(255, 255, 255, 0.75);
-    stroke: #4a4238;
-    stroke-width: 3;
+.moodfood-brand .brand-sprout {
+    width: 40px;
+    height: 40px;
 }
 
-.g-dome-shine {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.9);
-    stroke-width: 3;
-    stroke-linecap: round;
+.moodfood-nav-actions {
+    display: none;
 }
 
-.g-egg {
-    stroke: #4a4238;
-    stroke-width: 2;
+.moodfood-timebar,
+.moodfood-progress {
+    padding-inline: 24px;
 }
 
-.g-egg-1 { fill: #e8927c; }
-.g-egg-2 { fill: #e7bd5f; }
-.g-egg-3 { fill: #8fb98b; }
-.g-egg-4 { fill: #9db8d9; }
-
-.g-body {
-    fill: #d96f5c;
-    stroke: #4a4238;
-    stroke-width: 3;
+.moodfood-timebar {
+    margin-block: 8px 16px;
 }
 
-.g-knob {
-    fill: #f6efe4;
-    stroke: #4a4238;
-    stroke-width: 3;
+.timebar-options {
+    gap: 8px;
 }
 
-.g-knob-bar {
-    fill: #4a4238;
-}
-
-.g-slot {
-    fill: #4a4238;
-}
-
-.g-foot {
-    fill: #4a4238;
-}
-
-/* 全螢幕彈窗 */
-.gacha-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 300;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(46, 40, 32, 0.55);
-    backdrop-filter: blur(4px);
-}
-
-body.gacha-lock {
-    overflow: hidden;
-}
-
-.gacha-dialog {
-    position: relative;
-    width: min(480px, 100%);
-    max-height: calc(100vh - 40px);
-    overflow-y: auto;
+.timebar-chip {
+    min-width: 48px;
+    min-height: 48px;
     border-radius: 24px;
-    padding: 26px 24px 24px;
-    background: #f9f4ea;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
-    display: grid;
-    gap: 16px;
-    justify-items: center;
-    text-align: center;
 }
 
-.gacha-close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 32px;
-    height: 32px;
-    min-height: unset;
-    border: none;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.08);
-    cursor: pointer;
-    font-size: 0.9rem;
+.moodfood-workspace,
+.moodfood-support-main {
+    padding-inline: 24px;
 }
 
-.gacha-heading h2 {
-    margin: 4px 0 6px;
-    color: #000;
-    font-size: 1.45rem;
+.moodfood-workspace {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
 }
 
-.gacha-heading p {
-    margin: 0;
-    font-size: 0.9rem;
-    opacity: 0.85;
+.moodfood-home-canvas,
+.moodfood-stage,
+.moodfood-form-stage,
+.moodfood-results-stage {
+    width: 100%;
 }
 
-.gacha-remaining {
-    display: inline-block;
-    margin-left: 8px;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: rgba(217, 111, 92, 0.15);
-    color: #b4513f;
+.moodfood-hero {
+    min-height: 360px;
+    border-radius: 28px;
+}
+
+.moodfood-greeting {
+    right: 24px;
+    left: 24px;
+}
+
+.moodfood-greeting h1,
+.moodfood-card-heading h1,
+.moodfood-results-heading h1,
+.moodfood-page-heading h1 {
+    color: var(--mf-primary-700);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+    font-size: 30px;
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+}
+
+.moodfood-greeting h1 {
+    font-size: 34px;
+}
+
+.moodfood-stage-aside h2,
+.moodfood-page h2 {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+    font-size: 24px;
+    line-height: 1.25;
+}
+
+.moodfood-field-title,
+.moodfood-page-heading p,
+.moodfood-page p,
+.moodfood-page label,
+.moodfood-page input,
+.moodfood-page select,
+.moodfood-page button,
+.moodfood-page a {
+    font-size: max(16px, 1em);
+}
+
+.moodfood-card,
+.moodfood-location-card,
+.moodfood-start-panel,
+.moodfood-content-page .favorites-page.panel,
+.moodfood-content-page .favorite-card,
+.moodfood-content-page .mood-dashboard > section,
+.moodfood-content-page .mood-dashboard-header,
+.moodfood-page .live-card,
+.moodfood-pending {
+    border-radius: 24px;
+    box-shadow: 0 12px 24px rgb(122 90 58 / 12%);
+}
+
+.moodfood-card,
+.moodfood-content-page .favorites-page.panel,
+.moodfood-content-page .mood-dashboard > section,
+.moodfood-content-page .mood-dashboard-header {
+    padding: 24px;
+}
+
+.moodfood-page .live-btn,
+.moodfood-page .moodfood-primary,
+.moodfood-page button[type="submit"] {
+    min-height: 56px;
+    border-radius: 24px;
+    font-size: 18px;
     font-weight: 700;
 }
 
-/* 舞台與轉動動畫 */
-.gacha-stage {
-    position: relative;
-    width: 170px;
-    min-height: 200px;
-}
-
-.gacha-machine {
-    display: block;
+.moodfood-page .moodfood-primary {
     width: 100%;
-    height: auto;
-    transform-origin: 50% 95%;
+    color: #fff;
+    background: var(--mf-primary-700);
+    box-shadow: 0 12px 24px rgb(122 90 58 / 18%);
 }
 
-.gacha-machine.is-spinning {
-    animation: gacha-shake 0.45s ease-in-out infinite;
+.moodfood-page .moodfood-primary.is-incomplete {
+    opacity: 1;
 }
 
-.gacha-machine.is-spinning .g-knob-group {
-    animation: gacha-knob-turn 0.8s linear infinite;
-    transform-origin: 46px 118px;
-}
-
-.gacha-machine.is-spinning .g-egg {
-    animation: gacha-egg-jiggle 0.4s ease-in-out infinite alternate;
-}
-
-.gacha-machine.is-spinning .g-egg-2 { animation-delay: 0.12s; }
-.gacha-machine.is-spinning .g-egg-3 { animation-delay: 0.2s; }
-.gacha-machine.is-spinning .g-egg-4 { animation-delay: 0.3s; }
-
-@keyframes gacha-shake {
-    0%, 100% { transform: rotate(0deg) translateX(0); }
-    20% { transform: rotate(-2.5deg) translateX(-2px); }
-    50% { transform: rotate(2.5deg) translateX(2px); }
-    80% { transform: rotate(-1.5deg) translateX(-1px); }
-}
-
-@keyframes gacha-knob-turn {
-    to { transform: rotate(360deg); }
-}
-
-@keyframes gacha-egg-jiggle {
-    from { transform: translateY(0); }
-    to { transform: translateY(-5px); }
-}
-
-/* 掉出來的蛋 */
-.gacha-egg {
-    --egg-color: #e8927c;
-    position: absolute;
-    left: 50%;
-    bottom: -34px;
-    width: 74px;
-    height: 92px;
-    margin-left: -37px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    z-index: 2;
-}
-
-.gacha-egg.is-dropping {
-    animation: gacha-egg-drop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes gacha-egg-drop {
-    0% { transform: translateY(-110px) scale(0.6); opacity: 0; }
-    55% { transform: translateY(6px) scale(1.02); opacity: 1; }
-    75% { transform: translateY(-8px); }
-    100% { transform: translateY(0); }
-}
-
-.gacha-egg-top,
-.gacha-egg-bottom {
-    position: absolute;
-    left: 0;
-    width: 100%;
-    height: 50%;
-    border: 3px solid #4a4238;
-    transition: transform 0.55s ease, opacity 0.55s ease;
-}
-
-.gacha-egg-top {
-    top: 0;
-    background: var(--egg-color);
-    border-radius: 37px 37px 6px 6px;
-    border-bottom-style: dashed;
-}
-
-.gacha-egg-bottom {
-    bottom: 0;
-    background: #f6efe4;
-    border-radius: 6px 6px 37px 37px;
-    border-top: none;
-}
-
-.gacha-egg.is-open .gacha-egg-top {
-    transform: translateY(-46px) rotate(-18deg);
-    opacity: 0;
-}
-
-.gacha-egg.is-open .gacha-egg-bottom {
-    transform: translateY(30px);
-    opacity: 0;
-}
-
-.gacha-egg-hint {
-    position: absolute;
-    left: 50%;
-    bottom: -26px;
-    transform: translateX(-50%);
-    white-space: nowrap;
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #b4513f;
-    animation: gacha-hint-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes gacha-hint-pulse {
-    0%, 100% { opacity: 0.6; }
-    50% { opacity: 1; }
-}
-
-/* 排除類別 chips */
-.gacha-filters {
-    display: grid;
-    gap: 8px;
-    justify-items: center;
-}
-
-.gacha-filters-title {
-    margin: 0;
-    color: #000;
-    font-size: 0.88rem;
-    font-weight: 700;
-}
-
-.gacha-filters-title small {
-    font-weight: 400;
-    opacity: 0.7;
-}
-
-.gacha-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-}
-
-.gacha-chip {
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 1.5px solid rgba(0, 0, 0, 0.25);
-    background: transparent;
-    color: #000;
-    cursor: pointer;
-    font-size: 0.85rem;
-    transition: all 0.15s ease;
-}
-
-.gacha-chip.is-selected {
-    background: #4a4238;
-    border-color: #4a4238;
-    color: #f9f4ea;
-}
-
-.gacha-message {
-    margin: 0;
-    font-size: 0.88rem;
-    color: #b4513f;
-}
-
-.gacha-spin {
-    min-width: 220px;
-}
-
-/* 結果卡片 */
-.gacha-result {
-    display: grid;
-    gap: 12px;
-    width: 100%;
-    justify-items: center;
-}
-
-.gacha-result-kicker {
-    margin: 0;
-    font-weight: 800;
-    color: #b4513f;
-}
-
-.gacha-result-card {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 110px 1fr;
-    gap: 12px;
-    padding: 14px;
+.moodfood-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+.moodfood-page select,
+.moodfood-page textarea {
+    min-height: 56px;
+    padding-inline: 20px;
     border-radius: 18px;
-    background: #fff;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    text-align: left;
-    animation: gacha-result-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-size: 16px;
 }
 
-@keyframes gacha-result-pop {
-    0% { transform: scale(0.7); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
+.moodfood-page button,
+.moodfood-page a,
+.moodfood-page input[type="checkbox"],
+.moodfood-page input[type="radio"] {
+    touch-action: manipulation;
 }
 
-.gacha-result-photo {
-    width: 110px;
-    height: 110px;
+.moodfood-page .live-toggle {
+    min-height: 48px;
+    border-radius: 24px;
+    font-size: 16px;
+}
+
+.moodfood-page .live-toggle-grid-2,
+.moodfood-page .mood-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.moodfood-page .mood-grid .live-toggle {
+    min-height: 96px;
+    padding: 14px 10px;
+    border-radius: 24px;
+}
+
+.moodfood-page .mood-grid .live-toggle i {
+    font-size: 36px;
+}
+
+#live-price-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#live-price-group .live-toggle {
+    min-height: 48px;
+    border-radius: 24px;
+}
+
+.moodfood-page .live-card {
+    overflow: hidden;
+    border-radius: 28px;
+}
+
+.moodfood-page .live-card-photo {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
     object-fit: cover;
-    border-radius: 12px;
 }
 
-.gacha-result-photo-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.06);
-    font-size: 0.75rem;
-    text-align: center;
-    color: rgba(0, 0, 0, 0.5);
+.moodfood-page .live-card-body {
+    padding: 20px;
 }
 
-.gacha-result-body {
-    display: grid;
-    gap: 6px;
-    align-content: start;
+.moodfood-page .live-favorite-btn,
+.moodfood-page .favorite-remove-btn,
+.moodfood-page .live-star {
+    min-width: 48px;
+    min-height: 48px;
+}
+
+.moodfood-support-main {
+    padding-top: 24px;
+    padding-bottom: 24px;
+}
+
+.moodfood-page-heading {
+    margin-bottom: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.moodfood-page-heading-icon {
+    display: none;
+}
+
+.moodfood-collection-tabs {
+    min-height: 56px;
+    margin-bottom: 20px;
+}
+
+.moodfood-content-page .favorite-list {
+    grid-template-columns: 1fr;
+}
+
+.moodfood-content-page .favorite-photo {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    min-height: 0;
+    object-fit: cover;
+}
+
+.moodfood-content-page .mood-chart-wrap,
+.moodfood-content-page .mood-chart-container {
+    width: 240px;
+    max-width: 100%;
+    height: 240px;
+    margin-inline: auto;
+}
+
+.moodfood-content-page .mood-legend {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.moodfood-bottom-nav {
+    position: sticky;
+    z-index: 30;
+    bottom: 0;
+    min-height: calc(80px + env(safe-area-inset-bottom));
+    padding: 4px 8px env(safe-area-inset-bottom);
+    border-radius: 24px 24px 0 0;
+    background: rgb(255 253 248 / 94%);
+    box-shadow: 0 -8px 24px rgb(122 90 58 / 10%);
+    backdrop-filter: blur(18px);
+}
+
+.moodfood-bottom-nav a,
+.moodfood-bottom-nav button {
+    min-height: 72px;
+    margin: 0 2px;
+    padding: 8px 2px;
+    border-radius: 20px;
+}
+
+.moodfood-bottom-icon {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+}
+
+.moodfood-bottom-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.moodfood-bottom-nav small {
+    font-size: 12px;
+    line-height: 1.2;
+}
+
+.moodfood-account-dialog {
+    width: calc(100% - 48px);
+    max-width: 342px;
+    padding: 24px;
+    border-radius: 24px;
+}
+
+.moodfood-account-close,
+.moodfood-account-secondary,
+.moodfood-account-logout {
+    min-height: 48px;
+}
+
+.moodfood-account-dialog[open] {
+    animation: moodfood-v1-dialog-in .3s ease both;
+}
+
+.moodfood-footer,
+.moodfood-support-footer {
+    display: none;
+}
+
+@media (hover: hover) {
+    .moodfood-page .live-btn:hover,
+    .moodfood-page .moodfood-primary:hover,
+    .moodfood-collection-tabs a:hover {
+        transform: scale(1.02);
+    }
+
+    .moodfood-page .live-card:hover,
+    .moodfood-content-page .favorite-card:hover {
+        transform: translateY(-2px);
+    }
+}
+
+@keyframes moodfood-v1-page-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes moodfood-v1-dialog-in {
+    from { opacity: 0; transform: scale(.96); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 360px) {
+    .moodfood-page .container-xl,
+    .moodfood-page .container-fluid,
+    .moodfood-workspace,
+    .moodfood-support-main {
+        padding-inline: 24px;
+    }
+
+    .moodfood-card,
+    .moodfood-content-page .favorites-page.panel,
+    .moodfood-content-page .mood-dashboard > section,
+    .moodfood-content-page .mood-dashboard-header {
+        padding: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .moodfood-page,
+    .moodfood-account-dialog[open] {
+        animation: none;
+    }
+
+    .moodfood-page *,
+    .moodfood-page *::before,
+    .moodfood-page *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+/* Meal-record overrides must remain after the legacy component section. */
+.moodfood-page .moodfood-nav .moodfood-nav-actions,
+.moodfood-page.moodfood-support-page .moodfood-nav .moodfood-nav-actions {
+    display: none;
+}
+
+.moodfood-content-page #mr-add-form .live-form-row,
+.moodfood-content-page .mr-edit-form .live-form-row,
+.moodfood-content-page #mr-add-form .live-field,
+.moodfood-content-page .mr-edit-form .live-field {
+    width: 100%;
     min-width: 0;
+    max-width: 100%;
 }
 
-.gacha-result-body h3 {
+.moodfood-content-page #mr-add-form .live-field > input,
+.moodfood-content-page .mr-edit-form .live-field > input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 56px;
+    min-height: 56px;
+    padding: 0 20px;
+    border-radius: 18px;
+}
+
+.moodfood-content-page #mr-add-form input[type="date"],
+.moodfood-content-page .mr-edit-form input[type="date"] {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    block-size: 56px;
+    overflow: hidden;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.moodfood-content-page input[type="date"]::-webkit-date-and-time-value {
+    min-width: 0;
+    text-align: left;
+}
+
+.moodfood-content-page input[type="date"]::-webkit-calendar-picker-indicator {
+    width: 24px;
+    height: 24px;
     margin: 0;
-    color: #000;
-    font-size: 1.05rem;
-    overflow-wrap: anywhere;
+    padding: 0;
 }
 
-.gacha-result-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.gacha-result-address {
-    margin: 0;
-    color: #000;
-    font-size: 0.8rem;
-    opacity: 0.75;
-    overflow-wrap: anywhere;
-}
-
-.gacha-result-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 4px;
-}
-
-@media (max-width: 480px) {
-    .gacha-dialog {
-        padding: 22px 16px 18px;
+@media (max-width: 639px) {
+    .moodfood-content-page #mr-add-form .live-form-row,
+    .moodfood-content-page .mr-edit-form .live-form-row {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .gacha-result-card {
-        grid-template-columns: 1fr;
+    .moodfood-content-page #mr-add-form .live-field,
+    .moodfood-content-page .mr-edit-form .live-field {
+        overflow: hidden;
     }
+}
 
-    .gacha-result-photo {
-        width: 100%;
-        height: 150px;
-    }
+.moodfood-content-page .mr-stats-nav { width: 100%; justify-content: space-between; }
+.moodfood-content-page .mr-stats-nav .live-btn { width: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 24px; }
+.moodfood-content-page .mr-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.moodfood-content-page .mr-stat { min-width: 0; padding: 12px 6px; border-radius: 18px; background: var(--mf-primary-50); }
+.moodfood-content-page .mr-stat-value { overflow-wrap: anywhere; color: var(--mf-primary-700); font-size: 16px; }
+.moodfood-content-page .mr-stat small,
+.moodfood-content-page .mr-photo-hint,
+.moodfood-content-page .mr-photo-caption { font-size: 16px; }
+.moodfood-content-page .mr-photo-picker { align-items: stretch; flex-direction: column; }
+.moodfood-content-page #mr-add-photo-btn,
+.moodfood-content-page .mr-submit-btn { width: 100%; }
+.moodfood-content-page .mr-icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.moodfood-content-page .mr-icon-button svg,
+.moodfood-content-page .mr-retake-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.moodfood-content-page .mr-previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.moodfood-content-page .mr-preview img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 18px; object-fit: cover; }
+.moodfood-content-page .mr-preview-remove { width: 32px !important; height: 32px !important; min-height: 32px; }
+.moodfood-content-page .mr-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.moodfood-content-page .mr-photo-grid-1 { grid-template-columns: 1fr; }
+.moodfood-content-page .mr-photo { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 18px; object-fit: cover; }
+.moodfood-content-page .mr-retake-btn { display: inline-flex; min-width: 48px; min-height: 48px; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 24px; font-size: 16px; }
+.moodfood-content-page .mr-actions,
+.moodfood-content-page .mr-edit-form .mp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.moodfood-content-page .mr-delete { border: 1px solid var(--mf-danger); color: var(--mf-danger); background: #fff; }
+
+@media (max-width: 360px) {
+    .moodfood-content-page .mr-stat-row,
+    .moodfood-content-page .mr-photo-grid { grid-template-columns: 1fr; }
 }

@@ -2,6 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import views
+from .forms import MoodFoodAuthenticationForm
 
 app_name = 'recommendations'
 
@@ -35,6 +36,7 @@ urlpatterns = [
         'login/',
         auth_views.LoginView.as_view(
             template_name='recommendations/login.html',
+            authentication_form=MoodFoodAuthenticationForm,
             redirect_authenticated_user=True,
             next_page='recommendations:home',
         ),

@@ -1,17 +1,54 @@
 <nav class="moodfood-bottom-nav moodfood-support-bottom-nav" aria-label="主要導覽">
     <a{% if active_page == 'home' %} class="is-current" aria-current="page"{% endif %} href="{% url 'recommendations:home' %}">
-        <span aria-hidden="true">⌂</span><small>首頁</small>
+        <span class="moodfood-bottom-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><path d="M3 12 14 3l11 9"></path><path d="M6 10v15h16V10"></path><path d="M11 25v-8h6v8"></path></svg>
+        </span>
+        <small>首頁</small>
     </a>
     <a{% if active_page == 'weekly' %} class="is-current" aria-current="page"{% endif %} href="{% url 'recommendations:weekly_moods' %}">
-        <span aria-hidden="true">◷</span><small>心情</small>
+        <span class="moodfood-bottom-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12"></circle><path d="M9.5 11h.01M18.5 11h.01M9 17c1.5 2 3.2 3 5 3s3.5-1 5-3"></path></svg>
+        </span>
+        <small>心情</small>
     </a>
-    <a{% if active_page == 'favorites' %} class="is-current" aria-current="page"{% endif %} href="{% url 'recommendations:favorites' %}">
-        <span aria-hidden="true">♡</span><small>收藏</small>
-    </a>
-    <a{% if active_page == 'ratings' %} class="is-current" aria-current="page"{% endif %} href="{% url 'recommendations:high_ratings' %}">
-        <span aria-hidden="true">☆</span><small>評價</small>
+    <a{% if active_page == 'favorites' or active_page == 'ratings' %} class="is-current" aria-current="page"{% endif %} href="{% url 'recommendations:favorites' %}">
+        <span class="moodfood-bottom-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><path d="M14 25S3 19 3 10.5C3 6.7 5.8 4 9.3 4c2 0 3.7 1 4.7 2.5C15 5 16.7 4 18.7 4 22.2 4 25 6.7 25 10.5 25 19 14 25 14 25Z"></path></svg>
+        </span>
+        <small>收藏</small>
     </a>
     <a{% if active_page == 'photos' %} class="is-current" aria-current="page"{% endif %} href="{% url 'recommendations:meal_records' %}">
-        <span aria-hidden="true">▣</span><small>紀錄</small>
+        <span class="moodfood-bottom-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><rect x="4" y="4" width="20" height="22" rx="3"></rect><path d="M10 4V2h8v2M9 11h10M9 16h10M9 21h6"></path></svg>
+        </span>
+        <small>紀錄</small>
     </a>
+    <button type="button" data-moodfood-account-open aria-controls="moodfood-account-dialog" aria-expanded="false">
+        <span class="moodfood-bottom-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12"></circle><circle cx="14" cy="10.5" r="4"></circle><path d="M7 23c1-4.2 3.3-6.3 7-6.3s6 2.1 7 6.3"></path></svg>
+        </span>
+        <small>帳號</small>
+    </button>
 </nav>
+
+<dialog class="moodfood-account-dialog" id="moodfood-account-dialog" data-username="{{ request.user.username }}">
+    <div class="moodfood-account-dialog-header">
+        <div>
+            <span class="moodfood-kicker">MY ACCOUNT</span>
+            <h2>帳號</h2>
+        </div>
+        <button type="button" class="moodfood-account-close" data-moodfood-account-close aria-label="關閉帳號面板">×</button>
+    </div>
+    <dl class="moodfood-account-details">
+        <div><dt>使用者名稱</dt><dd>{{ request.user.username }}</dd></div>
+        <div><dt>Email</dt><dd>{{ request.user.email|default:"未設定" }}</dd></div>
+    </dl>
+    <p class="moodfood-account-status" data-moodfood-account-status aria-live="polite"></p>
+    <div class="moodfood-account-actions">
+        <button type="button" class="moodfood-account-secondary" data-moodfood-clear-preferences>清除個人偏好設定</button>
+        <form method="post" action="{% url 'recommendations:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="moodfood-account-logout">登出帳號</button>
+        </form>
+    </div>
+</dialog>

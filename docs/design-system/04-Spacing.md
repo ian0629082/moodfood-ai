@@ -21,9 +21,10 @@
 
 ## Layout
 
-- `layout.content.max`: `1200px`
+- `layout.app.max`: `390px`（設計基準 `390 × 844px`）
 - `layout.reading.max`: `720px`
-- Page gutter：手機 `16px`、平板 `24px`、桌面 `32px`
+- Page gutter / Safe Area：所有手機頁面固定 `24px`
+- Desktop：App 維持 `max-width: 390px; width: 100%` 並置中，不放大 UI
 - Grid：手機 4 欄、平板 8 欄、桌面 12 欄
 - Grid gap：手機 `16px`、桌面 `24px`
 - Breakpoint 僅描述內容需要，不以特定裝置命名：`640px`、`768px`、`1024px`、`1280px`
@@ -55,7 +56,7 @@
 
 ## Touch and Density
 
-- 所有可點擊目標至少 `44 × 44px`。
-- Input 與主要 Button 建議高度 `48px`；大型主要 Button可用 `56px`。
+- 所有可點擊目標至少 `48 × 48px`。
+- Input 與主要／次要 Button 固定高度 `56px`；主要按鈕寬度 `100%`、radius `24px`。
 - 相鄰觸控目標至少保留 `8px`。
 - Card 高度由內容決定；只有同一 Grid 需要視覺對齊時才設定一致的 `min-height`。

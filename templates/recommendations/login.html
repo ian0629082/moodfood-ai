@@ -1,41 +1,72 @@
 {% extends "recommendations/base.html" %}
+{% load static_version %}
 
-{% block title %}登入｜心情選餐廳{% endblock %}
-{% block shell_class %} moodfood-shell{% endblock %}
+{% block title %}登入｜MoodFood AI{% endblock %}
+{% block shell_class %} auth-page-shell{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% versioned_static 'recommendations/auth.css' %}">{% endblock %}
 
 {% block content %}
-<div class="moodfood-page moodfood-support-page moodfood-auth-page" data-moodfood-shell data-theme="morning">
-    <div class="moodfood-auth-wrap">
-        <a class="moodfood-auth-brand" href="{% url 'recommendations:login' %}">
-            <span class="brand-sprout" aria-hidden="true"><i></i><i></i><b></b></span>
-            <span>心情選餐 <strong>MoodFood AI</strong></span>
-        </a>
-        <div class="moodfood-auth-layout">
-            <aside class="moodfood-auth-aside">
-                <span class="moodfood-auth-aside-icon" aria-hidden="true">❆</span>
-                <h2>今天，想吃點<br>什麼心情？</h2>
-                <p>讓 AI 根據當下的你，找到剛剛好的一餐。</p>
-            </aside>
-            <section class="panel auth-panel moodfood-auth-card">
-                <span class="moodfood-kicker">WELCOME BACK</span>
-                <h1>登入</h1>
-                <p class="summary">回來繼續你的心情選餐旅程。</p>
+<div class="moodfood-page moodfood-support-page auth-hero-page" data-auth-hero data-theme="morning">
+    <section class="moodfood-hero auth-shared-hero" aria-labelledby="login-title">
+        <img class="moodfood-hero-image auth-theme-image"
+             src="{% versioned_static 'recommendations/img/mood-morning.png' %}"
+             data-morning-src="{% versioned_static 'recommendations/img/mood-morning.png' %}"
+             data-afternoon-src="{% versioned_static 'recommendations/img/mood-afternoon.png' %}"
+             data-evening-src="{% versioned_static 'recommendations/img/mood-evening.png' %}"
+             data-night-src="{% versioned_static 'recommendations/img/mood-night.png' %}"
+             alt="">
+        <div class="moodfood-hero-tint auth-hero-tint"></div>
+        <div class="moodfood-sun" aria-hidden="true"></div>
+        <div class="moodfood-leaf moodfood-leaf-left" aria-hidden="true">❆</div>
+        <div class="moodfood-leaf moodfood-leaf-right" aria-hidden="true">❆</div>
+
+        <div class="auth-hero-form-wrap">
+            <section class="auth-hero-card auth-hero-card--login">
+                <a class="auth-hero-brand" href="{% url 'recommendations:login' %}" aria-label="MoodFood AI 登入頁">
+                    <span class="auth-hero-logo" aria-hidden="true">
+                        <svg viewBox="0 0 48 48"><path d="M24 40V20"/><path d="M22.5 28C14 28 9 22.5 9 14c8.5 0 13.5 5.5 13.5 14Z"/><path d="M25.5 21.5C25.5 13 31 8 39.5 8c0 8.5-5.5 13.5-14 13.5Z"/></svg>
+                    </span>
+                    <span><strong>心情選餐</strong><small>MoodFood AI</small></span>
+                </a>
+
+                <header class="auth-hero-heading">
+                    <span>WELCOME BACK</span>
+                    <h1 id="login-title">登入</h1>
+                    <p>回來繼續你的心情選餐旅程。</p>
+                </header>
 
                 {% if form.errors %}
-                    <div class="form-errors"><p>帳號或密碼不正確，請再試一次。</p></div>
+                    <div class="auth-hero-errors" role="alert">帳號或密碼不正確，請再試一次。</div>
                 {% endif %}
 
-                <form class="filter-form" method="post">
+                <form class="auth-hero-form" method="post" novalidate>
                     {% csrf_token %}
-                    <label>帳號{{ form.username }}</label>
-                    <label>密碼{{ form.password }}</label>
-                    <p class="auth-switch"><a href="{% url 'recommendations:password_reset_request' %}">忘記密碼？</a></p>
-                    <button type="submit">登入</button>
+                    <div class="auth-hero-field">
+                        <label for="{{ form.username.id_for_label }}">帳號</label>
+                        <span class="auth-hero-control">
+                            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+                            {{ form.username }}
+                        </span>
+                    </div>
+                    <div class="auth-hero-field">
+                        <label for="{{ form.password.id_for_label }}">密碼</label>
+                        <span class="auth-hero-control">
+                            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            {{ form.password }}
+                            <button class="auth-hero-eye" type="button" data-password-toggle data-target="id_password" aria-label="顯示密碼" aria-pressed="false">
+                                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </span>
+                    </div>
+                    <a class="auth-hero-forgot" href="{% url 'recommendations:password_reset_request' %}">忘記密碼？</a>
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                    <button class="auth-hero-primary" type="submit">登入</button>
+                    <a class="auth-hero-secondary" href="{% url 'recommendations:register' %}">前往註冊</a>
                 </form>
-
-                <p class="auth-switch">還沒有帳號？ <a href="{% url 'recommendations:register' %}">前往註冊</a></p>
             </section>
         </div>
-    </div>
+    </section>
 </div>
 {% endblock %}
+
+{% block extra_scripts %}{% include "recommendations/partials/auth_hero_script.html" %}{% endblock %}

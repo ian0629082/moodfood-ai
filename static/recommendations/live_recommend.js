@@ -290,7 +290,14 @@
     // ---- Query step ----
 
     function updateQuerySubmitEnabled() {
-        el('live-query-submit').disabled = !(queryDraft.mood && queryDraft.motivation);
+        var submit = el('live-query-submit');
+        var ready = Boolean(queryDraft.mood && queryDraft.motivation);
+        if (ready) {
+            submit.removeAttribute('aria-describedby');
+        } else {
+            submit.setAttribute('aria-describedby', 'live-error');
+        }
+        submit.classList.toggle('is-incomplete', !ready);
     }
     setupSingleSelect('live-mood-group', function (value) {
         queryDraft.mood = value;
@@ -331,6 +338,13 @@
     el('live-query-submit').addEventListener('click', async function () {
         var btn = this;
         showError(null);
+        if (!queryDraft.mood || !queryDraft.motivation) {
+            showError('請先選擇現在的心情與用餐動機，再讓 AI 幫你推薦。');
+            var missingGroup = !queryDraft.mood ? el('live-mood-group') : el('live-motivation-group');
+            missingGroup.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            missingGroup.querySelector('button').focus();
+            return;
+        }
         btn.disabled = true;
         el('live-loading-results').hidden = false;
 
