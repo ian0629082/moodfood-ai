@@ -33,6 +33,7 @@ Footer
 - Permission denied / unsupported：顯示可重試說明，不責怪使用者。
 - Returning profile：開始後直接前往 Query stage。
 - Pending rating：0 筆不顯示；有資料時最多顯示後端限制筆數。
+- Pending rating 預設收合為精簡提示列；展開後一次只顯示一間餐廳，評分成功後再切換下一間。
 
 ## Motion
 

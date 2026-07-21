@@ -569,12 +569,12 @@
 }
 
 .moodfood-greeting {
-    position: absolute;
+    position: static;
     top: 50%;
     left: clamp(24px, 7vw, 72px);
     width: min(80%, 560px);
     color: var(--mf-neutral-0);
-    transform: translateY(-50%);
+    transform: none;
 }
 
 .moodfood-greeting .moodfood-kicker {
@@ -761,10 +761,10 @@
 
 .moodfood-page .live-star {
     display: grid;
-    width: 44px;
+    /* width: 44px;
     min-width: 44px;
     height: 44px;
-    min-height: 44px;
+    min-height: 44px; */
     place-items: center;
     padding: 0;
     border: 0;
@@ -2161,7 +2161,7 @@
 }
 
 .moodfood-start-panel {
-    position: absolute;
+    position: static;
     z-index: 4;
     right: auto;
     bottom: 18px;
@@ -2557,7 +2557,7 @@
 }
 
 .moodfood-greeting {
-    top: calc(78px + 4lh);
+    top: 25%;
     right: 48px;
     left: 48px;
 }
@@ -2567,15 +2567,18 @@
 }
 
 .moodfood-greeting h1 {
-    margin: 0 0 14px;
+    margin: 0 0 8px;
     font-size: clamp(30px, 9vw, 42px);
     line-height: 1.12;
 }
 
 .moodfood-greeting p {
+    margin: 0;
     max-width: 23em;
     font-size: 14px;
     font-weight: 600;
+    line-height: 1.5;
+    transform: none;
 }
 
 .moodfood-start-panel {
@@ -2628,13 +2631,13 @@
 }
 
 .moodfood-location-card {
-    position: absolute;
+    position: static;
     top: 50%;
     right: 16px;
     display: block;
     width: 46px;
     height: 46px;
-    transform: translateY(-50%);
+    transform: none;
 }
 
 .moodfood-page .moodfood-location-card .live-btn,
@@ -2655,16 +2658,16 @@
 }
 
 .moodfood-page #live-start-btn {
-    position: absolute;
+    position: static;
     z-index: 2;
     top: 50%;
     right: 16px;
-    transform: translateY(-50%);
+    transform: none;
 }
 
 .moodfood-page #live-start-btn:hover:not(:disabled) {
     background: var(--mf-theme-strong);
-    transform: translateY(-50%) scale(1.04);
+    transform: none;
 }
 
 .moodfood-page .moodfood-location-card .live-btn:hover:not(:disabled) {
@@ -2874,7 +2877,7 @@
 
 @media (max-width: 420px) {
     .moodfood-greeting {
-        top: calc(70px + 4lh);
+        top: 25%;
         right: 34px;
         left: 34px;
     }
@@ -2914,20 +2917,20 @@
 /* Approved composition: separate location card and recommendation card. */
 
 .moodfood-location-card {
-    position: absolute;
+    position: static;
     z-index: 5;
     top: auto;
     right: auto;
-    bottom: 200px;
+    bottom: 232px;
     left: 18px;
     display: grid;
-    width: calc(60% - 18px);
+    width: calc(100% - 36px);
     height: auto;
     grid-template-columns: 30px minmax(0, 1fr) 38px;
     align-items: center;
     gap: 10px;
     box-sizing: border-box;
-    padding: 14px 16px;
+    padding: 13px 16px;
     border: 1px solid rgb(255 255 255 / 68%);
     border-radius: 20px;
     background: rgb(255 253 248 / 90%);
@@ -2959,6 +2962,8 @@
     display: block;
     color: var(--mf-neutral-900);
     font-size: 17px;
+    line-height: 1.35;
+    transform: none;
 }
 
 .location-copy .location-description,
@@ -3140,7 +3145,7 @@
 
 .moodfood-page #live-start-btn:hover:not(:disabled) {
     background: var(--mf-theme-strong);
-    transform: translateY(-1px);
+    transform: none;
 }
 
 .moodfood-nav-actions .moodfood-text-button {
@@ -3166,9 +3171,9 @@
         right: auto;
         bottom: 232px;
         left: 12px;
-        width: calc(60% - 12px);
+        width: calc(100% - 24px);
         grid-template-columns: 26px minmax(0, 1fr) 34px;
-        padding: 12px;
+        padding: 13px 14px;
     }
 
     .location-icon {
@@ -4374,7 +4379,6 @@ html {
 }
 
 body.moodfood-site {
-    min-width: 320px;
     margin: 0;
     color: #24231f;
     background: #f5f1eb;
@@ -4610,12 +4614,7 @@ body.moodfood-site {
     padding: 20px;
 }
 
-.moodfood-page .live-favorite-btn,
-.moodfood-page .favorite-remove-btn,
-.moodfood-page .live-star {
-    min-width: 48px;
-    min-height: 48px;
-}
+
 
 .moodfood-support-main {
     padding-top: 24px;
@@ -4869,4 +4868,42 @@ body.moodfood-site {
 @media (max-width: 360px) {
     .moodfood-content-page .mr-stat-row,
     .moodfood-content-page .mr-photo-grid { grid-template-columns: 1fr; }
+}
+
+/* Fixed 390px app canvas: do not rely on the outer browser viewport. */
+.moodfood-content-page .favorites-page.panel {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.moodfood-content-page .favorites-page.panel > *,
+.moodfood-content-page .favorite-card,
+.moodfood-content-page .favorite-body {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.moodfood-content-page .favorite-card {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.moodfood-content-page #mr-add-form .live-form-row,
+.moodfood-content-page .mr-edit-form .live-form-row {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.moodfood-content-page .mood-overview-grid {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.moodfood-content-page .mood-overview-grid > *,
+.moodfood-content-page .mood-chart-wrapper,
+.moodfood-content-page .mood-chart-wrapper canvas {
+    min-width: 0;
+    max-width: 100%;
 }

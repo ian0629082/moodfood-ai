@@ -642,7 +642,33 @@
 
     // ---- Pending ratings (feedback loop) ----
 
-    function ratePending(placeId, rating, cardEl, errorEl) {
+    var pendingItems = [];
+    var pendingIndex = 0;
+
+    function setPendingExpanded(expanded) {
+        var pendingEl = el('live-pending');
+        var toggleEl = el('live-pending-toggle');
+        var panelEl = el('live-pending-panel');
+        pendingEl.classList.toggle('is-open', expanded);
+        toggleEl.setAttribute('aria-expanded', String(expanded));
+        panelEl.hidden = !expanded;
+    }
+
+    function updatePendingCount() {
+        var remaining = Math.max(pendingItems.length - pendingIndex, 0);
+        el('live-pending-count').textContent = remaining;
+        if (remaining === 0) {
+            el('live-pending').hidden = true;
+        }
+    }
+
+    function ratePending(placeId, rating, starsEl, errorEl) {
+        starsEl.setAttribute('aria-disabled', 'true');
+        starsEl.querySelectorAll('.live-star').forEach(function (star) {
+            star.disabled = true;
+        });
+        errorEl.hidden = true;
+
         fetch(RATE_MEAL_URL, {
             method: 'POST',
             headers: jsonHeaders(),
@@ -650,39 +676,60 @@
         })
             .then(parseJsonResponse)
             .then(function () {
-                cardEl.classList.add('live-pending-card-done');
-                cardEl.querySelector('.live-pending-stars').setAttribute('aria-disabled', 'true');
-                var thanks = document.createElement('p');
-                thanks.className = 'live-pending-thanks';
-                thanks.textContent = '已記錄你的 ' + rating + ' 星評分，謝謝！';
-                cardEl.appendChild(thanks);
+                var listEl = el('live-pending-list');
+                listEl.innerHTML = '<div class="live-pending-success" role="status">' +
+                    '<span aria-hidden="true">✓</span>' +
+                    '<strong>已記錄 ' + rating + ' 星，謝謝！</strong>' +
+                    '</div>';
+                window.setTimeout(function () {
+                    pendingIndex += 1;
+                    updatePendingCount();
+                    if (pendingIndex < pendingItems.length) {
+                        renderCurrentPending();
+                    }
+                }, 900);
             })
             .catch(function (error) {
+                starsEl.setAttribute('aria-disabled', 'false');
+                starsEl.querySelectorAll('.live-star').forEach(function (star) {
+                    star.disabled = false;
+                });
                 errorEl.hidden = false;
                 errorEl.textContent = error.message || '評分送出失敗，請稍後再試';
             });
     }
 
-    function renderPendingCard(item) {
+    function renderPendingCard(item, position, total) {
         var card = document.createElement('div');
         card.className = 'live-pending-card';
 
-        var photoHtml = item.photoUrl
-            ? '<img src="' + escapeHtml(item.photoUrl) + '" alt="" class="live-pending-photo" loading="lazy">'
-            : '<div class="live-pending-photo live-pending-photo-empty">沒有商家照片</div>';
         var categoryHtml = item.category ? '<span class="live-pill">' + escapeHtml(item.category) + '</span>' : '';
 
         card.innerHTML =
-            photoHtml +
-            '<div class="live-pending-body">' +
-            '<span class="live-pending-name">' + escapeHtml(item.name) + '</span>' +
-            '<div class="live-pending-meta">' + categoryHtml + '</div>' +
-            '<div class="live-pending-stars" role="group" aria-label="評分"></div>' +
-            '<p class="live-pending-error" hidden></p>' +
+            '<div class="live-pending-card-head">' +
+                '<div class="live-pending-identity">' +
+                    '<strong class="live-pending-name">' + escapeHtml(item.name) + '</strong>' +
+                    categoryHtml +
+                '</div>' +
+                '<button type="button" class="live-pending-collapse" aria-label="收合待評分區塊"><span aria-hidden="true"></span></button>' +
+            '</div>' +
+            '<div class="live-pending-stars" role="group" aria-label="評分 ' + escapeHtml(item.name) + '"></div>' +
+            '<p class="live-pending-error" role="alert" hidden></p>' +
+            '<div class="live-pending-footer">' +
+                '<button type="button" class="live-pending-later">稍後再說</button>' +
+                '<span aria-label="待評分進度">' + position + ' / ' + total + '</span>' +
             '</div>';
 
         var starsEl = card.querySelector('.live-pending-stars');
         var errorEl = card.querySelector('.live-pending-error');
+        card.querySelector('.live-pending-collapse').addEventListener('click', function () {
+            setPendingExpanded(false);
+            el('live-pending-toggle').focus();
+        });
+        card.querySelector('.live-pending-later').addEventListener('click', function () {
+            setPendingExpanded(false);
+            el('live-pending-toggle').focus();
+        });
         for (var i = 1; i <= 5; i++) {
             (function (value) {
                 var star = document.createElement('button');
@@ -700,12 +747,23 @@
                     if (starsEl.getAttribute('aria-disabled') === 'true') return;
                     starsEl.setAttribute('data-rated', value);
                     paintStars(starsEl, value);
-                    ratePending(item.placeId, value, card, errorEl);
+                    ratePending(item.placeId, value, starsEl, errorEl);
                 });
                 starsEl.appendChild(star);
             })(i);
         }
         return card;
+    }
+
+    function renderCurrentPending() {
+        var listEl = el('live-pending-list');
+        listEl.innerHTML = '';
+        if (pendingIndex >= pendingItems.length) return;
+        listEl.appendChild(renderPendingCard(
+            pendingItems[pendingIndex],
+            pendingIndex + 1,
+            pendingItems.length
+        ));
     }
 
     function paintStars(starsEl, count) {
@@ -724,15 +782,21 @@
             .then(function (data) {
                 var items = (data && data.pending) || [];
                 if (items.length === 0) return;
-                var listEl = el('live-pending-list');
-                listEl.innerHTML = '';
-                items.forEach(function (item) {
-                    listEl.appendChild(renderPendingCard(item));
-                });
+                pendingItems = items;
+                pendingIndex = 0;
+                updatePendingCount();
+                renderCurrentPending();
+                setPendingExpanded(false);
                 el('live-pending').hidden = false;
             })
             .catch(function () {});
     }
+
+    el('live-pending-toggle').addEventListener('click', function () {
+        setPendingExpanded(true);
+        var firstStar = el('live-pending-list').querySelector('.live-star');
+        if (firstStar) firstStar.focus();
+    });
 
     loadPendingRatings();
 })();

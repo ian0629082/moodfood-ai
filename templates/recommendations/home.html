@@ -8,6 +8,8 @@
 {% block extra_head %}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="{% versioned_static 'recommendations/sweetalert2-theme.css' %}">
+    <link rel="stylesheet" href="{% versioned_static 'recommendations/gacha.css' %}">
+    <link rel="stylesheet" href="{% versioned_static 'recommendations/pending_feedback.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -57,11 +59,11 @@
                 <div class="moodfood-leaf moodfood-leaf-left" aria-hidden="true">❆</div>
                 <div class="moodfood-leaf moodfood-leaf-right" aria-hidden="true">❆</div>
 
+                <div class="moodfood-hero-content">
                 <div class="moodfood-greeting">
                     <span class="moodfood-kicker" id="moodfood-time-label">GOOD MORNING</span>
                     <h1 id="moodfood-greeting">Good Morning<br>{{ request.user.username }} <i>☀</i></h1>
                     <p id="moodfood-subtitle">今天想吃什麼呢？</p>
-                </div>
                 </div>
 
                 <div class="moodfood-location-card">
@@ -98,15 +100,14 @@
                         </svg>
                     </span>
                     <div>
-                        <h2>AI 今天幫你選</h2>
+                        <p class="moodfood-ai-title">AI 今天幫你選</p>
                         <p>不知道吃什麼？<br>讓 AI 根據你的心情推薦！</p>
                     </div>
                 </div>
 
                 <button type="button" id="live-start-btn" class="live-btn live-btn-dark moodfood-primary">
-                    <span>開始推薦 ✨</span>
+                    <span>心情選餐 ✨</span>
                 </button>
-                </aside>
 
                 <button type="button" id="gacha-open-btn" class="gacha-mini" aria-label="打開命運扭蛋機">
                     <span class="gacha-mini-machine" aria-hidden="true">
@@ -129,14 +130,27 @@
                         <small>交給命運扭蛋機</small>
                     </span>
                 </button>
-            </div>
+                </aside>
 
-            <div id="live-pending" class="live-pending moodfood-pending" hidden>
-                <div class="pending-heading">
-                    <span class="moodfood-kicker">YOUR RECENT MEALS</span>
-                    <h2 class="live-pending-title">你最近選過的餐廳，吃得如何？</h2>
+                <div id="live-pending" class="live-pending moodfood-pending" hidden>
+                    <button type="button"
+                            id="live-pending-toggle"
+                            class="live-pending-toggle"
+                            aria-expanded="false"
+                            aria-controls="live-pending-panel">
+                        <span class="live-pending-icon" aria-hidden="true">☆</span>
+                        <span class="live-pending-summary">
+                            <strong>最近吃得如何？</strong>
+                            <small><span id="live-pending-count">0</span> 間餐廳待評分</small>
+                        </span>
+                        <span class="live-pending-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div id="live-pending-panel" class="live-pending-panel" hidden>
+                        <div id="live-pending-list" class="live-pending-list"></div>
+                    </div>
                 </div>
-                <div id="live-pending-list" class="live-pending-list"></div>
+                </div>
+                </div>
             </div>
 
         </section>
