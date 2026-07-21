@@ -546,7 +546,13 @@
                 mood: state.queryInput ? state.queryInput.mood : null,
                 motivation: state.queryInput ? state.queryInput.motivation : null,
             }),
-        }).catch(function () {});
+        })
+        .then(function (res) {
+            if (res.ok) {
+                loadPendingRatings(true);
+            }
+        })
+        .catch(function () {});
     }
 
     function onSelectRestaurant(placeId) {
@@ -775,18 +781,21 @@
         });
     }
 
-    function loadPendingRatings() {
+    function loadPendingRatings(expand) {
         if (!PENDING_RATINGS_URL) return;
         fetch(PENDING_RATINGS_URL, { headers: { 'X-CSRFToken': CSRF_TOKEN } })
             .then(parseJsonResponse)
             .then(function (data) {
                 var items = (data && data.pending) || [];
-                if (items.length === 0) return;
+                if (items.length === 0) {
+                    el('live-pending').hidden = true;
+                    return;
+                }
                 pendingItems = items;
                 pendingIndex = 0;
                 updatePendingCount();
                 renderCurrentPending();
-                setPendingExpanded(false);
+                setPendingExpanded(expand === true);
                 el('live-pending').hidden = false;
             })
             .catch(function () {});
@@ -798,5 +807,5 @@
         if (firstStar) firstStar.focus();
     });
 
-    loadPendingRatings();
+    loadPendingRatings(false);
 })();

@@ -4,7 +4,8 @@
 
 .moodfood-page .moodfood-pending {
     width: 100%;
-    margin: 0;
+    max-width: 560px;
+    margin: 24px auto 32px;
     padding: 0;
     overflow: hidden;
     color: var(--mf-neutral-900);

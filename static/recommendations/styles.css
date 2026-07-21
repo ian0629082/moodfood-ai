@@ -65,7 +65,6 @@ summary,
 .page-shell {
     position: relative;
     z-index: 1;
-    min-height: 100vh;
     padding: 24px;
 }
 
@@ -1525,7 +1524,9 @@ button:hover {
     flex-direction: column;
     gap: 0.35rem;
 }
-
+.live-meal-photo-btn{
+    color: var(--mf-neutral-900);
+}
 .live-meal-photo .live-meal-photo-btn {
     align-self: flex-start;
     font-size: 0.85rem;
@@ -1809,9 +1810,8 @@ button:hover {
 .mood-empty-state h2 { margin: 0.75rem 0 0.35rem; font-size: 1.35rem; }
 .mood-empty-state p { max-width: 430px; color: #766d60; }
 .mood-empty-state .live-btn { width: auto; margin-top: 0.5rem; text-decoration: none; }
-
+.mood-dashboard-header { align-items: flex-start; flex-direction: column; }
 @media (max-width: 760px) {
-    .mood-dashboard-header { align-items: flex-start; flex-direction: column; }
     .mood-overview-grid { grid-template-columns: 1fr; }
     .mood-chart-wrapper { height: 300px; }
     .mood-timeline { gap: 0.25rem; }

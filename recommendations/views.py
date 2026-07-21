@@ -461,6 +461,8 @@ def log_selection_api(request):
             'navigation_url': _text(restaurant.get('navigationUrl')),
             'mood': _text(body.get('mood'), 50),
             'motivation': _text(body.get('motivation'), 50),
+            'rating': None,
+            'rated_at': None,
             'selected_at': timezone.now(),
         },
     )

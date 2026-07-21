@@ -2,8 +2,11 @@
    Design source: docs/design-system, docs/components, docs/screens.
    Scoped to .moodfood-page so existing auth and supporting pages keep their styles. */
 
+h1 , h2{
+    color: var(--mf-primary-700);
+}
+
 .page-shell.moodfood-shell {
-    min-height: 100vh;
     padding: 0;
 }
 
@@ -1060,7 +1063,7 @@
 }
 
 .moodfood-page .mood-grid .live-toggle i {
-    font-size: 22px;
+    font-size: 18px;
     font-style: normal;
 }
 
@@ -1954,11 +1957,11 @@
 }
 
 .moodfood-content-page .mr-retake-btn {
+    width: unset;
     display: inline-flex;
-    min-width: 48px;
-    min-height: 48px;
     align-items: center;
     justify-content: center;
+    background: var(--mf-primary-700) !important;
     gap: 6px;
     padding: 8px 10px;
     border-radius: 24px;
@@ -2008,7 +2011,7 @@
 
 .moodfood-page {
     width: min(100%, 390px);
-    min-height: 100vh;
+    min-height: unset !important;
     margin-inline: auto;
     border-inline: 1px solid var(--mf-neutral-300);
     box-shadow: 0 0 48px rgb(36 35 31 / 18%);
@@ -2255,7 +2258,6 @@
 .moodfood-form-stage {
     display: block;
     overflow: hidden;
-    padding: 16px;
     border-radius: 20px;
     background:
         linear-gradient(rgb(255 253 248 / 72%), rgb(255 253 248 / 88%)),
@@ -3247,11 +3249,6 @@
     display: grid;
 }
 
-/* Let the mobile document end immediately after the bottom navigation. */
-.page-shell.moodfood-shell,
-.moodfood-page {
-    min-height: 0;
-}
 
 /* Fifth book · Profile Setup production screen */
 #live-step-profile {
@@ -3366,10 +3363,8 @@
 .moodfood-support-page {
     width: 100%;
     max-width: none;
-    min-height: 100vh;
     margin: 0;
     overflow-x: hidden;
-    padding-bottom: 32px;
     border: 0;
     box-shadow: none;
 }
@@ -3595,7 +3590,6 @@
     min-width: 0;
     flex-direction: column;
     align-items: stretch;
-    padding: 22px;
 }
 
 .moodfood-content-page .favorite-topline h2 {
@@ -4080,7 +4074,6 @@
 /* Fifth book · Mood and Needs production screen */
 #live-step-query {
     min-height: 0;
-    padding: 0 14px 18px;
     border-radius: 0;
     background:
         radial-gradient(circle at 8% 10%, var(--mf-theme-soft), transparent 13rem),
@@ -4389,7 +4382,6 @@ body.moodfood-site {
 .page-shell.auth-page-shell {
     width: 100%;
     max-width: 390px;
-    min-height: 100dvh;
     margin-inline: auto;
     overflow: clip;
     background: #f5f1eb;
@@ -4399,7 +4391,6 @@ body.moodfood-site {
 .moodfood-page {
     width: 100%;
     max-width: 390px;
-    min-height: 100dvh;
     border: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei UI", sans-serif;
     font-size: 16px;
@@ -4536,7 +4527,6 @@ body.moodfood-site {
 .moodfood-page button[type="submit"] {
     min-height: 56px;
     border-radius: 24px;
-    font-size: 18px;
     font-weight: 700;
 }
 
@@ -4585,9 +4575,6 @@ body.moodfood-site {
     border-radius: 24px;
 }
 
-.moodfood-page .mood-grid .live-toggle i {
-    font-size: 36px;
-}
 
 #live-price-group {
     grid-template-columns: repeat(2, minmax(0, 1fr));
