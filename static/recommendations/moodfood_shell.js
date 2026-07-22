@@ -1,3 +1,20 @@
+// 「開始導航」用 window.open 帶乾淨字串開啟，避免 href 屬性中的 & 被實體化成
+// &amp; 後，在部分行動裝置內建瀏覽器（如 LINE webview）交棒給 Google Maps App 時
+// 參數名被讀成 amp;destination，導致目的地留白、不自動規劃路線。
+(function () {
+    'use strict';
+
+    document.addEventListener('click', function (event) {
+        var nav = event.target.closest('.live-btn-nav');
+        if (!nav) return;
+        // 讀 anchor 的 href 屬性（DOM property，已還原為乾淨的 &）；非 anchor 則退回 data 屬性。
+        var url = nav.href || nav.getAttribute('data-nav-url');
+        if (!url) return;
+        event.preventDefault();
+        window.open(url, '_blank', 'noopener');
+    });
+}());
+
 (function () {
     'use strict';
 
