@@ -18,15 +18,10 @@ class MoodFoodAuthenticationForm(AuthenticationForm):
 
 class PreferenceRegistrationForm(UserCreationForm):
     email = forms.EmailField(label='Email', required=False)
-    terms_accepted = forms.BooleanField(
-        label='我已閱讀服務條款與隱私政策',
-        required=True,
-        error_messages={'required': '請先閱讀並同意服務條款與隱私政策。'},
-    )
 
     class Meta:
         model = User
-        fields = ('username', 'email', 'password1', 'password2', 'terms_accepted')
+        fields = ('username', 'email', 'password1', 'password2')
         labels = {
             'username': '帳號',
         }

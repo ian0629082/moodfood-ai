@@ -339,8 +339,13 @@
         var btn = this;
         showError(null);
         if (!queryDraft.mood || !queryDraft.motivation) {
-            showError('請先選擇現在的心情與用餐動機，再讓 AI 幫你推薦。');
             var missingGroup = !queryDraft.mood ? el('live-mood-group') : el('live-motivation-group');
+            await showSweetAlert({
+                icon: 'warning',
+                title: '還差一點就能開始推薦',
+                text: '請先選擇現在的心情與用餐動機，再讓 AI 幫你推薦。',
+                confirmButtonText: '去選擇',
+            });
             missingGroup.scrollIntoView({ behavior: 'smooth', block: 'center' });
             missingGroup.querySelector('button').focus();
             return;
@@ -449,11 +454,11 @@
             var isSelected = state.selectedPlaceId === r.placeId;
             var externalLinksHtml = isSelected ? renderExternalLinks(r.externalLinks) : '';
             var mealRecordLinkHtml = MEAL_RECORDS_URL
-                ? '<a href="' + escapeHtml(MEAL_RECORDS_URL + '?restaurant=' + encodeURIComponent(r.name || '')) + '" class="live-btn live-meal-photo-btn">🍽 飲食紀錄</a>'
+                ? '<a href="' + escapeHtml(MEAL_RECORDS_URL + '?restaurant=' + encodeURIComponent(r.name || '')) + '" class="live-external-link">🍽 飲食紀錄</a>'
                 : '';
             var actionHtml = isSelected
                 ? '<div class="live-selected-actions">' +
-                      '<a href="' + escapeHtml(r.navigationUrl) + '" target="_blank" rel="noopener noreferrer" class="live-btn live-btn-nav">開始導航</a>' +
+                      '<a href="' + escapeHtml(r.navigationUrl) + '" target="_blank" rel="noopener noreferrer" class="live-external-link">開始導航</a>' +
                       mealRecordLinkHtml +
                   '</div>'
                 : '<button type="button" class="live-btn live-btn-select" data-place-id="' + escapeHtml(r.placeId) + '">就選這家</button>';

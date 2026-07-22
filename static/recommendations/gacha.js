@@ -12,6 +12,7 @@
     var CSRF_TOKEN = document.querySelector('#live-csrf-form [name=csrfmiddlewaretoken]').value;
 
     var machine = document.getElementById('gacha-machine');
+    var eggWrap = document.getElementById('gacha-egg-wrap');
     var eggBtn = document.getElementById('gacha-egg-btn');
     var spinBtn = document.getElementById('gacha-spin-btn');
     var messageEl = document.getElementById('gacha-message');
@@ -95,7 +96,7 @@
         setMessage('');
         resultEl.hidden = true;
         resultEl.innerHTML = '';
-        eggBtn.hidden = true;
+        eggWrap.hidden = true;
         pendingRestaurant = null;
         spinBtn.hidden = false;
         spinBtn.disabled = false;
@@ -169,7 +170,7 @@
         var color = EGG_COLORS[Math.floor(Math.random() * EGG_COLORS.length)];
         eggBtn.style.setProperty('--egg-color', color);
         eggBtn.classList.remove('is-open');
-        eggBtn.hidden = false;
+        eggWrap.hidden = false;
         eggBtn.classList.remove('is-dropping');
         void eggBtn.offsetWidth; // 重新觸發掉落動畫
         eggBtn.classList.add('is-dropping');
@@ -181,7 +182,7 @@
         setMessage('');
         resultEl.hidden = true;
         resultEl.innerHTML = '';
-        eggBtn.hidden = true;
+        eggWrap.hidden = true;
         spinBtn.disabled = true;
         spinBtn.querySelector('span').textContent = '命運轉動中…';
 
@@ -231,7 +232,7 @@
         var restaurant = pendingRestaurant;
         pendingRestaurant = null;
         wait(650).then(function () {
-            eggBtn.hidden = true;
+            eggWrap.hidden = true;
             renderResult(restaurant);
         });
     });

@@ -56,10 +56,6 @@
                         <div class="auth-hero-field"><label for="{{ form.password1.id_for_label }}">密碼</label>{{ form.password1 }}</div>
                         <div class="auth-hero-field"><label for="{{ form.password2.id_for_label }}">確認密碼</label>{{ form.password2 }}</div>
                     </div>
-                    <label class="auth-hero-consent" for="{{ form.terms_accepted.id_for_label }}">
-                        {{ form.terms_accepted }}
-                        <span>我已閱讀服務條款與隱私政策</span>
-                    </label>
                     <button class="auth-hero-primary" type="submit">建立帳號</button>
                     <a class="auth-hero-secondary" href="{% url 'recommendations:login' %}">前往登入</a>
                 </form>

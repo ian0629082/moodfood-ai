@@ -2,7 +2,7 @@
    Design source: docs/design-system, docs/components, docs/screens.
    Scoped to .moodfood-page so existing auth and supporting pages keep their styles. */
 
-h1 , h2{
+h1 , h2, h3{
     color: var(--mf-primary-700);
 }
 
@@ -1736,7 +1736,7 @@ h1 , h2{
 /* Final meal-record component sizing (kept last to override legacy rules). */
 .moodfood-content-page .mr-stats-nav { width: 100%; justify-content: space-between; }
 .moodfood-content-page .mr-stats-nav .live-btn { width: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 24px; }
-.moodfood-content-page .mr-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.moodfood-content-page .mr-stat-row { gap: 8px; }
 .moodfood-content-page .mr-stat { min-width: 0; padding: 12px 6px; border-radius: 18px; background: var(--mf-primary-50); }
 .moodfood-content-page .mr-stat-value { overflow-wrap: anywhere; color: var(--mf-primary-700); font-size: 16px; }
 .moodfood-content-page .mr-stat small,
@@ -1748,7 +1748,7 @@ h1 , h2{
 .moodfood-content-page .mr-icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .moodfood-content-page .mr-icon-button svg,
 .moodfood-content-page .mr-retake-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.moodfood-content-page .mr-previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.moodfood-content-page .mr-previews { display: grid; gap: 8px; }
 .moodfood-content-page .mr-preview img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 18px; object-fit: cover; }
 .moodfood-content-page .mr-preview-remove { width: 32px !important; height: 32px !important; min-height: 32px; }
 .moodfood-content-page .mr-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1820,7 +1820,6 @@ h1 , h2{
 
 @media (max-width: 360px) {
     .moodfood-content-page .mr-stat-row,
-    .moodfood-content-page .mr-photo-grid { grid-template-columns: 1fr; }
 }
 
 /* Keep native date controls the same size as adjacent amount inputs. */
@@ -1868,7 +1867,6 @@ h1 , h2{
 }
 
 .moodfood-content-page .mr-stat-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
 }
 
@@ -1921,7 +1919,6 @@ h1 , h2{
 
 .moodfood-content-page .mr-previews {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
 }
 
@@ -1940,7 +1937,6 @@ h1 , h2{
 }
 
 .moodfood-content-page .mr-photo-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 }
 
@@ -4226,7 +4222,6 @@ h1 , h2{
 
 .moodfood-content-page .mr-stat-row {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
 }
 
@@ -4565,7 +4560,6 @@ body.moodfood-site {
 
 .moodfood-page .live-toggle-grid-2,
 .moodfood-page .mood-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 }
 
@@ -4575,10 +4569,6 @@ body.moodfood-site {
     border-radius: 24px;
 }
 
-
-#live-price-group {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 
 #live-price-group .live-toggle {
     min-height: 48px;
@@ -4829,7 +4819,7 @@ body.moodfood-site {
 
 .moodfood-content-page .mr-stats-nav { width: 100%; justify-content: space-between; }
 .moodfood-content-page .mr-stats-nav .live-btn { width: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 24px; }
-.moodfood-content-page .mr-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.moodfood-content-page .mr-stat-row { gap: 8px; }
 .moodfood-content-page .mr-stat { min-width: 0; padding: 12px 6px; border-radius: 18px; background: var(--mf-primary-50); }
 .moodfood-content-page .mr-stat-value { overflow-wrap: anywhere; color: var(--mf-primary-700); font-size: 16px; }
 .moodfood-content-page .mr-stat small,
@@ -4841,7 +4831,7 @@ body.moodfood-site {
 .moodfood-content-page .mr-icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .moodfood-content-page .mr-icon-button svg,
 .moodfood-content-page .mr-retake-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.moodfood-content-page .mr-previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.moodfood-content-page .mr-previews { display: grid; gap: 8px; }
 .moodfood-content-page .mr-preview img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 18px; object-fit: cover; }
 .moodfood-content-page .mr-preview-remove { width: 32px !important; height: 32px !important; min-height: 32px; }
 .moodfood-content-page .mr-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

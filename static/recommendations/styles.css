@@ -1261,6 +1261,7 @@ button:hover {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    flex-direction:column;
     gap: 0.75rem;
 }
 

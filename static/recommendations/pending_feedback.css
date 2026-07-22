@@ -89,7 +89,6 @@
 
 .moodfood-page .live-pending-identity .live-pill {
     max-width: 104px;
-    overflow: hidden;
     color: var(--mf-neutral-700);
     background: var(--mf-neutral-200);
     font-size: 11px;
