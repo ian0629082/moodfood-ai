@@ -240,11 +240,16 @@ body.gacha-lock {
     position: absolute;
     left: 50%;
     bottom: -64px;
+    z-index: 99;
     width: 120px;
     height: 130px;
     transform: translateX(-50%);
     border-radius: 24px;
     background: #f0dfc7;
+}
+
+#gacha-egg-btn{
+    box-shadow: unset;
 }
 
 .gacha-egg {
