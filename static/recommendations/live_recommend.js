@@ -76,6 +76,15 @@
         return div.innerHTML;
     }
 
+    function priceText(level) {
+        return {
+            1: '約$150',
+            2: '約$150~$600',
+            3: '約$600~$1500',
+            4: '約$1500以上',
+        }[level] || '價位未提供';
+    }
+
     function showStep(name) {
         document.querySelectorAll('.live-step').forEach(function (section) {
             section.hidden = true;
@@ -445,7 +454,7 @@
             var photoHtml = r.photoUrl
                 ? '<img src="' + escapeHtml(r.photoUrl) + '" alt="" class="live-card-photo" loading="lazy">'
                 : '<div class="live-card-photo live-card-photo-empty">沒有商家照片</div>';
-            var priceText = (r.priceLevel === null || r.priceLevel === 0) ? '價位未提供' : '＄'.repeat(r.priceLevel);
+            var priceDisplay = priceText(r.priceLevel);
             var categoryHtml = r.category ? '<span class="live-pill">' + escapeHtml(r.category) + '</span>' : '';
             var openNowHtml = '<span class="live-pill live-pill-open">營業中</span>';
             var reasonHtml = r.reason
@@ -472,7 +481,7 @@
                 '<div class="live-card-title-row"><span class="live-card-name">' + escapeHtml(r.name) + '</span>' +
                 '<button type="button" class="live-favorite-btn' + (r.isFavorite ? ' live-favorite-btn-active' : '') + '" data-place-id="' + escapeHtml(r.placeId) + '" aria-label="' + favoriteLabel + '" title="' + favoriteLabel + '">' + favoriteText + '</button></div>' +
                 '<span class="live-card-distance">' + r.distanceKm.toFixed(1) + ' 公里</span></div>' +
-                '<div class="live-card-meta">' + openNowHtml + categoryHtml + '<span class="live-pill">' + priceText + '</span></div>' +
+                '<div class="live-card-meta">' + openNowHtml + categoryHtml + '<span class="live-pill">' + priceDisplay + '</span></div>' +
                 '<span class="live-card-address">' + escapeHtml(r.address) + '</span>' +
                 reasonHtml +
                 actionHtml +

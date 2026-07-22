@@ -238,7 +238,12 @@
     });
 
     function priceText(level) {
-        return level ? '＄'.repeat(level) : '';
+        return {
+            1: '約$150',
+            2: '約$150~$600',
+            3: '約$600~$1500',
+            4: '約$1500以上',
+        }[level] || '';
     }
 
     function renderResult(r) {

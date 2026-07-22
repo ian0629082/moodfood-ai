@@ -38,9 +38,12 @@ class FavoriteRestaurant(models.Model):
 
     @property
     def price_display(self):
-        if not self.price_level:
-            return '價位未提供'
-        return '＄' * self.price_level
+        return {
+            1: '約$150',
+            2: '約$150~$600',
+            3: '約$600~$1500',
+            4: '約$1500以上',
+        }.get(self.price_level, '價位未提供')
 
     def to_card_dict(self) -> dict:
         return {
