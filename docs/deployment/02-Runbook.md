@@ -3,7 +3,7 @@
 ## Preflight
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-production.txt
 python manage.py check
 python manage.py test
 python manage.py check --deploy
@@ -13,7 +13,7 @@ python manage.py check --deploy
 
 ## Database
 
-部署前先備份正式資料庫，再執行：
+部署前先確認 Supabase 備份與團隊 migration 協調，再執行：
 
 ```powershell
 python manage.py migrate --plan
@@ -32,7 +32,7 @@ python manage.py collectstatic --noinput
 
 ## Start
 
-正式環境不可使用 `python manage.py runserver`。啟動命令依最終選定的 WSGI/ASGI server 與平台設定；在團隊決定 hosting 前，本文件不擅自新增套件。
+正式環境不可使用 `python manage.py runserver`。GCP VM 使用 Gunicorn systemd service；範例位於 `deploy/gcp/moodfood.service`，僅監聽 `127.0.0.1:8001`，由 Nginx 對外提供服務。
 
 ## Smoke test
 
@@ -42,4 +42,3 @@ python manage.py collectstatic --noinput
 - `/recommend/` 能回傳推薦或清楚的外部服務錯誤。
 - 收藏、待評分、星等與高評分頁正常。
 - `/photo/` 不會將 Places key 暴露給前端。
-

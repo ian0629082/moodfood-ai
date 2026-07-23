@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%" role="img" aria-labelledby="title">
+  <title id="title">MoodFood maskable icon</title>
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7E5F"/>
+      <stop offset="100%" stop-color="#FEB47B"/>
+    </linearGradient>
+    <linearGradient id="bowlGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFF0E6"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#A83210" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+  <g filter="url(#shadow)">
+    <path d="M 196 150 Q 212 120 196 90" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+    <path d="M 256 140 Q 272 105 256 75" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" opacity="0.95"/>
+    <path d="M 316 150 Q 332 120 316 90" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+    <path d="M 128 240 C 128 350, 384 350, 384 240 Z" fill="url(#bowlGrad)"/>
+    <circle cx="206" cy="260" r="12" fill="#FF6B4A"/>
+    <circle cx="306" cy="260" r="12" fill="#FF6B4A"/>
+    <path d="M 226 285 Q 256 315 286 285" fill="none" stroke="#FF6B4A" stroke-width="12" stroke-linecap="round"/>
+  </g>
+</svg>

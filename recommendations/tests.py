@@ -10,7 +10,8 @@ from django.contrib.messages import get_messages
 from django.core import mail
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import Client, TestCase, override_settings
+from django.test import Client, SimpleTestCase, TestCase, override_settings
+from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
@@ -28,6 +29,45 @@ from .rate_limit import COOLDOWN_SECONDS, DAILY_LIMIT, check_recommend_rate_limi
 from .services.mood_record_service import get_weekly_mood_summary, save_daily_mood
 from .services.places_client import build_external_links
 from .services.types import RestaurantCard, TierQueries
+
+
+class PwaConfigurationTests(SimpleTestCase):
+    def test_service_worker_is_public_and_javascript(self):
+        response = self.client.get(reverse('recommendations:service_worker'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response['Content-Type'].startswith('application/javascript'))
+        self.assertContains(response, "self.addEventListener('install'")
+        self.assertNotContains(response, 'caches.open')
+
+    def test_manifest_has_required_install_metadata_and_icons(self):
+        manifest_path = finders.find('recommendations/manifest.webmanifest')
+
+        self.assertIsNotNone(manifest_path)
+        with open(manifest_path, encoding='utf-8') as manifest_file:
+            manifest = json.load(manifest_file)
+
+        self.assertEqual(manifest['name'], 'MoodFood')
+        self.assertEqual(manifest['display'], 'standalone')
+        self.assertEqual(manifest['start_url'], '/')
+        self.assertEqual(manifest['scope'], '/')
+        self.assertEqual(
+            {(icon['sizes'], icon['purpose']) for icon in manifest['icons']},
+            {
+                ('192x192', 'any'),
+                ('512x512', 'any'),
+                ('192x192', 'maskable'),
+                ('512x512', 'maskable'),
+            },
+        )
+
+    def test_base_template_links_pwa_resources(self):
+        rendered = render_to_string('recommendations/base.html')
+
+        self.assertIn('recommendations/manifest.webmanifest', rendered)
+        self.assertIn('apple-touch-icon-180.png', rendered)
+        self.assertIn('apple-mobile-web-app-capable', rendered)
+        self.assertIn('recommendations/pwa.js', rendered)
 
 
 class ExternalLinksTests(TestCase):

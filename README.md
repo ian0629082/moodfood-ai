@@ -300,6 +300,7 @@ git push origin feature/your-feature-name
 
 目前擁有的路由：
 
+- `/service-worker.js`：PWA service worker（公開技術路由，僅負責安裝與更新，不快取使用者資料）
 - `/`：心情選餐廳首頁，定位→會員資料→心情/動機/價位/距離→即時推薦結果（需登入）
 - `/recommend/`：即時推薦 API（POST），處理首輪與「換一批」（需登入）
 - `/recommend/widen/`：保底不足時的「放寬搜尋」補足 API（POST，需登入）

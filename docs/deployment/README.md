@@ -5,7 +5,7 @@
 ## 上線流程
 
 1. 準備 production 環境變數與 secrets。
-2. 安裝 `requirements.txt`。
+2. 安裝 `requirements-production.txt`。
 3. 執行 `python manage.py migrate`。
 4. 執行 `python manage.py collectstatic --noinput`。
 5. 執行 `python manage.py check --deploy`。
@@ -25,5 +25,5 @@
 - `DJANGO_ENV=production` 時會關閉 DEBUG，並預設啟用 HTTPS redirect、secure session cookie 與 secure CSRF cookie。
 - production process environment 會優先於 `.env`，避免部署平台注入的 secrets 被舊檔案覆蓋。
 - HSTS 秒數、subdomains 與 preload 仍需部署者明確設定。
-- 目前資料庫仍為 SQLite；公開、多副本或高併發部署前需由團隊決定正式資料庫方案。
-
+- 資料庫使用 Supabase PostgreSQL Session pooler；連線密碼僅放在部署環境的 secret／environment file。
+- GCP VM 的範例設定位於 `deploy/gcp/`，MoodFood 使用 `127.0.0.1:8001`，不影響既有的 8000 服務。
