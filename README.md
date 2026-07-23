@@ -1,6 +1,6 @@
 # Food Recommendation（MoodFood AI）
 
-以「心情」為核心的餐廳推薦與飲食紀錄 Web App。Django + SQLite，單頁工作台風格 UI，結合 Google Places 即時餐廳資料與 OpenAI 文案／影像辨識。
+以「心情」為核心的餐廳推薦與飲食紀錄 Web App。Django + Supabase PostgreSQL，單頁工作台風格 UI，結合 Google Places 即時餐廳資料與 OpenAI 文案／影像辨識。
 
 ## 專案範圍
 
@@ -66,7 +66,7 @@ Places API 使用範圍（2026-07-07 團隊已同意解除原本的全面禁用�
 
 - Python 3.14
 - Django 6.0
-- SQLite（本機開發使用 `db.sqlite3`，不進 git）
+- Supabase PostgreSQL（所有組員共用同一個開發資料庫）
 - OpenAI（`openai` 套件）：推薦文案與餐點照片卡路里估算
 - Pillow：處理飲食紀錄上傳的餐點照片
 - 上傳檔案存於 `media/`（`MEDIA_ROOT`，不進 git）
@@ -90,36 +90,41 @@ cp .env.example .env
 
 可依據需求在 `.env` 中修改 `SECRET_KEY`、`DEBUG` 與 `ALLOWED_HOSTS` 等設定。
 
+資料庫使用 Supabase 的 Session pooler（port `5432`）。`.env.example` 已提供非敏感連線參數；`DB_PASSWORD` 請透過私密管道向專案管理者取得，不能提交到 Git：
+
+```text
+DB_NAME=postgres
+DB_USER=postgres.umcxxodwmhbrvdefetfn
+DB_PASSWORD=your-supabase-database-password-here
+DB_HOST=aws-0-ap-northeast-1.pooler.supabase.com
+DB_PORT=5432
+DB_SSLMODE=require
+```
+
 心情選餐廳的即時推薦功能需要另外在 `.env` 填入 `GOOGLE_PLACES_API_KEY`、`OPENAI_API_KEY`（跟組員要或自己申請）。沒有填的話，`/` 首頁的推薦功能會回傳錯誤訊息，但不影響登入/註冊等其他既有功能。
 
-## SQLite 本機資料庫說明
+## Supabase 共用資料庫說明
 
-`db.sqlite3` 是每位組員自己電腦上的本機資料庫，不會推上 git，也不會從 git pull 取得。
+所有組員的 Django 都連到同一個 Supabase PostgreSQL 開發資料庫，因此帳號、收藏、回饋、心情與飲食紀錄資料會跨裝置共用。使用者上傳的照片仍存在各自電腦的 `media/`，不會因資料庫共用而自動同步。
 
-因此組員第一次 clone / pull 專案後，需要自己建立本機資料庫：
-
-```bash
-python manage.py migrate
-```
-
-之後如果 pull 下來發現有人新增或修改 migration，也要再跑：
+資料表結構仍只使用 Django migrations 管理，不使用 Supabase SQL Editor 或 Table Editor 手動修改 schema。新增、修改或刪除 migration 檔案時，必須立即通知所有組員，並由一位整合者協調執行：
 
 ```bash
 python manage.py migrate
 ```
 
-如果組員有新增、修改或刪除 migration 檔案，必須立即通知所有組員。通知內容至少包含：
+不要多人同時對共用資料庫執行 migration。通知內容至少包含：
 
 - 哪些 migration 檔案有變
 - 影響哪些 model 或資料表
-- pull 後是否需要執行 `python manage.py migrate`
+- migration 是否已由整合者套用到 Supabase
 - 是否需要清掉本機測試資料
 
 注意：
 
-- 不要把 `db.sqlite3` 加進 git。
-- 不要把自己的本機測試資料當成正式資料推給別人。
-- 如果資料表結構有變，請用 migration 管理，不要手動改 SQLite 檔案。
+- 不要把 `.env` 或 Database password 加進 git。
+- 共用資料庫中的測試資料所有組員都看得到，建立或刪除前要先協調。
+- 如果資料表結構有變，請用 Django migration 管理，不要手動修改 Supabase schema。
 
 ## 第一次把專案拉下來後
 
@@ -130,6 +135,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
+# 向專案管理者取得 Supabase Database password，填入 .env 的 DB_PASSWORD
 python manage.py migrate
 python manage.py runserver
 ```
@@ -147,6 +153,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
+# 向專案管理者取得 Supabase Database password，填入 .env 的 DB_PASSWORD
 python manage.py migrate
 python manage.py runserver
 ```
@@ -172,7 +179,7 @@ git pull origin main
 python -m pip install -r requirements.txt
 ```
 
-如果有人新增或修改 migrations：
+如果有人新增或修改 migrations，先確認整合者是否已套用到共用 Supabase；需要執行時由團隊協調，避免同時操作：
 
 ```bash
 python manage.py migrate
@@ -260,7 +267,7 @@ git push origin feature/your-feature-name
    - 有沒有 migration
    - 有沒有新增套件
    - 如何測試
-   - 如果有 migration，必須同步通知所有組員 pull 後執行 `python manage.py migrate`
+   - 如果有 migration，必須同步通知所有組員，並說明是否已由整合者套用到共用 Supabase
 7. 整合者 merge 完成後，下一個功能要重新從最新 `main` 開新分支。
 
 ## Vibe Coding 規範
@@ -280,7 +287,7 @@ git push origin feature/your-feature-name
 - UI 先維持目前的單頁工作台風格，不新增 landing page。
 - 新增 URL 時必須同步更新 README 的 "目前擁有的路由" 清單，讓組員知道新的頁面或 API 路徑。
 - 新 model 要有 migration；若需要初始資料，需另外提供 seed 或資料建立方式，並在通知整合者時說明。
-- 新增、修改或刪除 migration 後，必須通知所有組員，讓大家 pull 後執行 `python manage.py migrate`。
+- 新增、修改或刪除 migration 後，必須通知所有組員，並由整合者協調套用到共用 Supabase。
 - 新套件要更新 `requirements.txt`，並說明為什麼需要。
 - 修改行為後至少跑 `python manage.py check`。
 
@@ -363,7 +370,7 @@ EMAIL_USE_TLS
 
 - 不要把 Email 密碼、Gmail App Password、SMTP token 或任何寄信憑證提交到 Git。
 - 不要把 `.env` 加進 Git。
-- 此功能新增 `recommendations/migrations/0004_passwordresetcode.py`，pull 後需要執行 `python manage.py migrate`。
+- 此功能新增 `recommendations/migrations/0004_passwordresetcode.py`；若共用 Supabase 尚未套用，請由整合者協調執行 migration。
 - 修改後至少執行 `python manage.py check` 與 `python manage.py test recommendations`。
 
 ## 資料規則

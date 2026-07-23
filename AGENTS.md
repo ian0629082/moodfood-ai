@@ -1,6 +1,6 @@
 # Food Recommendation — Agent Guide
 
-Django + SQLite 專案（MoodFood AI）：以「心情」為核心的餐廳推薦與飲食紀錄 Web App。核心主線是「心情選餐廳」，並已擴充扭蛋機、用餐回饋星等、每週心情、飲食紀錄+AI 卡路里等功能。
+Django + Supabase PostgreSQL 專案（MoodFood AI）：以「心情」為核心的餐廳推薦與飲食紀錄 Web App。核心主線是「心情選餐廳」，並已擴充扭蛋機、用餐回饋星等、每週心情、飲食紀錄+AI 卡路里等功能。
 
 ## 專案範圍
 
@@ -28,37 +28,25 @@ Places API 使用範圍（2026-07-07 團隊已同意解除原本的全面禁用�
 
 - Python 3.14
 - Django 6.0
-- SQLite（本機開發使用 `db.sqlite3`，不進 git）
+- Supabase PostgreSQL（所有組員共用同一個開發資料庫）
 - 主要 app：`recommendations`
 - 專案設定：`config`
 - 文字檔統一使用 UTF-8
 
-## SQLite 本機資料庫說明
+## Supabase 共用資料庫說明
 
-`db.sqlite3` 是每位組員自己電腦上的本機資料庫，不會推上 git，也不會從 git pull 取得。
+所有組員的 Django 都連到同一個 Supabase PostgreSQL 開發資料庫。`.env.example` 提供 Session pooler 的非敏感參數；Database password 由專案管理者透過私密管道提供，只能放在各自未追蹤的 `.env`。
 
-因此組員第一次 clone / pull 專案後，需要自己建立本機資料庫：
-
-```bash
-python manage.py migrate
-```
-
-之後如果 pull 下來發現有人新增或修改 migration，也要再跑：
-
-```bash
-python manage.py migrate
-```
-
-如果組員有新增、修改或刪除 migration 檔案，必須立即通知所有組員。通知內容至少包含：
+資料表結構只用 Django migrations 管理，不可用 Supabase SQL Editor 或 Table Editor 手動修改 schema。新增、修改或刪除 migration 檔案時，必須立即通知所有組員，並由一位整合者協調執行 `python manage.py migrate`，不可多人同時操作共用資料庫。通知內容至少包含：
 - 哪些 migration 檔案有變
 - 影響哪些 model 或資料表
-- pull 後是否需要執行 `python manage.py migrate`
+- migration 是否已由整合者套用到 Supabase
 - 是否需要清掉本機測試資料
 
 注意：
-- 不要把 `db.sqlite3` 加進 git。
-- 不要把自己的本機測試資料當成正式資料推給別人。
-- 如果資料表結構有變，請用 migration 管理，不要手動改 SQLite 檔案。
+- 不要把 `.env` 或 Database password 加進 git。
+- 共用資料庫中的測試資料所有組員都看得到，建立或刪除前要先協調。
+- 如果資料表結構有變，請用 Django migration 管理，不要手動修改 Supabase schema。
 
 ## 第一次把專案拉下來後
 
@@ -69,6 +57,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
+# 向專案管理者取得 Supabase Database password，填入 .env 的 DB_PASSWORD
 python manage.py migrate
 python manage.py runserver
 ```
@@ -86,6 +75,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
+# 向專案管理者取得 Supabase Database password，填入 .env 的 DB_PASSWORD
 python manage.py migrate
 python manage.py runserver
 ```
@@ -111,7 +101,7 @@ git pull origin main
 python -m pip install -r requirements.txt
 ```
 
-如果有人新增或修改 migrations：
+如果有人新增或修改 migrations，先確認整合者是否已套用到共用 Supabase；需要執行時由團隊協調，避免同時操作：
 
 ```bash
 python manage.py migrate
@@ -193,7 +183,7 @@ git push origin feature/your-feature-name
    - 有沒有 migration
    - 有沒有新增套件
    - 如何測試
-   - 如果有 migration，必須同步通知所有組員 pull 後執行 `python manage.py migrate`
+   - 如果有 migration，必須同步通知所有組員，並說明是否已由整合者套用到共用 Supabase
 
 7. 整合者 merge 完成後，下一個功能要重新從最新 `main` 開新分支。
 
@@ -214,7 +204,7 @@ git push origin feature/your-feature-name
 - UI 先維持目前的單頁工作台風格，不新增 landing page。
 - 新增 URL 時必須同步更新 README 的 "目前擁有的路由" 清單，讓組員知道新的頁面或 API 路徑。
 - 新 model 要有 migration；若需要初始資料，需另外提供 seed 或資料建立方式，並在通知整合者時說明。
-- 新增、修改或刪除 migration 後，必須通知所有組員，讓大家 pull 後執行 `python manage.py migrate`。
+- 新增、修改或刪除 migration 後，必須通知所有組員，並由整合者協調套用到共用 Supabase。
 - 新套件要更新 `requirements.txt`，並說明為什麼需要。
 - 修改行為後至少跑 `python manage.py check`。
 
@@ -279,7 +269,7 @@ git push origin feature/your-feature-name
 - `PasswordResetCode`：Email 驗證碼密碼重設。
 - Profile 存於瀏覽器 `localStorage`，key 依登入的 `username` 區分（`dining-helper.profile.<username>`），不寫回後端資料庫；已有 Profile 時第二次進入首頁直接跳過設定步驟。
 
-新增或修改資料表時記得補 migration，並通知組員 pull 後執行 `python manage.py migrate`。
+新增或修改資料表時記得補 migration，並通知組員由整合者協調套用到共用 Supabase。
 
 ## 開發檢查
 
