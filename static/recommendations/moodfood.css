@@ -1191,7 +1191,7 @@ h1 , h2, h3{
 .moodfood-page .live-card {
     display: flex;
     min-width: 0;
-    height: 100%;
+    height: auto;
     flex-direction: column;
     gap: 0;
     overflow: hidden;
@@ -1212,6 +1212,7 @@ h1 , h2, h3{
 .moodfood-page .live-card-photo {
     display: block;
     width: 100%;
+    flex: 0 0 auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     background: var(--mf-neutral-200);
@@ -1227,7 +1228,7 @@ h1 , h2, h3{
 .moodfood-page .live-card-body {
     display: flex;
     min-width: 0;
-    flex: 1;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 12px;
     padding: 20px;

@@ -64,10 +64,36 @@ class PwaConfigurationTests(SimpleTestCase):
     def test_base_template_links_pwa_resources(self):
         rendered = render_to_string('recommendations/base.html')
 
+        self.assertRegex(rendered, r'recommendations/styles\.css\?v=\d+')
         self.assertIn('recommendations/manifest.webmanifest', rendered)
         self.assertIn('apple-touch-icon-180.png', rendered)
         self.assertIn('apple-mobile-web-app-capable', rendered)
         self.assertIn('recommendations/pwa.js', rendered)
+
+
+class MobileLayoutCssTests(SimpleTestCase):
+    @staticmethod
+    def _read_static_css(path):
+        css_path = finders.find(path)
+        if css_path is None:
+            raise AssertionError(f'Static CSS not found: {path}')
+        with open(css_path, encoding='utf-8') as css_file:
+            return css_file.read()
+
+    def test_safari_text_autosizing_is_disabled(self):
+        css = self._read_static_css('recommendations/styles.css')
+
+        self.assertIn('-webkit-text-size-adjust: 100%', css)
+        self.assertIn('text-size-adjust: 100%', css)
+
+    def test_restaurant_cards_use_content_height(self):
+        css = self._read_static_css('recommendations/moodfood.css')
+        card_rule = css.split('.moodfood-page .live-card {', 1)[1].split('}', 1)[0]
+        photo_rule = css.split('.moodfood-page .live-card-photo {', 1)[1].split('}', 1)[0]
+
+        self.assertIn('height: auto', card_rule)
+        self.assertNotIn('height: 100%', card_rule)
+        self.assertIn('flex: 0 0 auto', photo_rule)
 
 
 class ExternalLinksTests(TestCase):
