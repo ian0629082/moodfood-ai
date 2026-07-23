@@ -5,6 +5,13 @@ server {
 
     client_max_body_size 35M;
 
+    location = /static/recommendations/manifest.webmanifest {
+        alias /var/www/moodfood/staticfiles/recommendations/manifest.webmanifest;
+        default_type application/manifest+json;
+        access_log off;
+        expires 7d;
+    }
+
     location /static/ {
         alias /var/www/moodfood/staticfiles/;
         access_log off;
