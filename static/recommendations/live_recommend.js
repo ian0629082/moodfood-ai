@@ -103,6 +103,19 @@
         errorEl.textContent = message;
     }
 
+    function showRecommendError(error) {
+        if (error.status === 429) {
+            showSweetAlert({
+                icon: 'warning',
+                title: '請稍候一下',
+                text: error.message,
+                confirmButtonText: '我知道了',
+            });
+            return;
+        }
+        showError(error.message || '發生未知錯誤');
+    }
+
     function jsonHeaders() {
         return { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN };
     }
@@ -112,7 +125,9 @@
             return {};
         });
         if (response.status === 429) {
-            throw new Error(data.error || '請求過於頻繁，請稍後再試');
+            var rateLimitError = new Error(data.error || '請求過於頻繁，請稍後再試');
+            rateLimitError.status = 429;
+            throw rateLimitError;
         }
         if (!response.ok) {
             throw new Error(data.error || '推薦服務發生錯誤');
@@ -380,7 +395,7 @@
             showStep('results');
             renderResults();
         } catch (error) {
-            showError(error.message || '發生未知錯誤');
+            showRecommendError(error);
         } finally {
             btn.disabled = false;
             el('live-loading-results').hidden = true;
@@ -624,7 +639,7 @@
             state.round1.restaurants = state.round1.restaurants.concat(data.restaurants);
             renderResults();
         } catch (error) {
-            showError(error.message || '發生未知錯誤');
+            showRecommendError(error);
         } finally {
             btn.disabled = false;
             btn.textContent = '放寬搜尋';
@@ -642,7 +657,7 @@
             state.round2 = result;
             renderResults();
         } catch (error) {
-            showError(error.message || '發生未知錯誤');
+            showRecommendError(error);
         } finally {
             btn.disabled = false;
             btn.textContent = '都不喜歡，幫我換一批';
