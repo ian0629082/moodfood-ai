@@ -20,17 +20,22 @@ def _get_client() -> OpenAI:
 
 def refine_search_query(
     base_keywords: list[str],
-    mood_label: str,
-    motivation_label: str,
+    mood_label: str | None,
+    motivation_label: str | None,
     profile: Profile,
 ) -> str:
     dietary_labels = [DIETARY_RESTRICTION_INFO[r]['label'] for r in profile.dietary_restrictions]
     health_hint = HEALTH_GOAL_HINT.get(profile.health_goal)
 
+    dimension_lines = []
+    if mood_label is not None:
+        dimension_lines.append(f'心情：{mood_label}')
+    if motivation_label is not None:
+        dimension_lines.append(f'動機：{motivation_label}')
+
     prompt = f"""你是餐廳搜尋關鍵字生成器。根據以下基礎關鍵字與使用者的個人飲食限制，產生一個給 Google Maps 搜尋用的繁體中文查詢字串（不超過 15 個字，只能輸出查詢字串本身，不要加引號、不要有其他說明文字）。
 
-心情：{mood_label}
-動機：{motivation_label}
+{chr(10).join(dimension_lines)}
 基礎關鍵字：{'、'.join(base_keywords)}
 使用者辣度接受度：{SPICY_LABELS[profile.spicy_level]}
 使用者健康方向：{health_hint or '無特別需求'}

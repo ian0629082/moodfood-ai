@@ -2,7 +2,7 @@ import json
 import tempfile
 from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
@@ -1651,3 +1651,115 @@ class GachaServiceTests(TestCase):
 
         mock_search.return_value = []
         self.assertIsNone(gacha_service.draw_restaurant(24.15, 120.65, set(), set()))
+
+
+class WidenOrCascadeTests(TestCase):
+    """放寬搜尋第三層：原距離/價位 tier1~3、放寬距離/價位 tier1~3 都不夠時，改心情/動機分開查再合併。"""
+
+    def _candidate(self, place_id, lat=25.0, lng=121.0):
+        from .services.types import PlaceCandidate
+        return PlaceCandidate(
+            place_id=place_id, name=place_id, address='', lat=lat, lng=lng,
+            price_level=2, rating=4.0, serves_vegetarian_food=None, types=[],
+            category='餐廳', photo_name=None,
+        )
+
+    @patch('recommendations.services.recommend_engine.refine_search_query')
+    @patch('recommendations.services.recommend_engine.search_places_text')
+    def test_third_layer_merges_mood_only_and_motivation_only_pools(self, mock_search, mock_refine):
+        from .services.recommend_engine import _run_full_relax_cascade
+        from .services.types import Profile
+
+        def fake_refine(base_keywords, mood_label, motivation_label, profile):
+            if motivation_label is None:
+                return 'mood_only_query'
+            if mood_label is None:
+                return 'motivation_only_query'
+            raise AssertionError('這個路徑不該同時帶心情與動機標籤呼叫 LLM')
+        mock_refine.side_effect = fake_refine
+
+        def fake_search(query, lat, lng, radius_m):
+            if query == 'mood_only_query':
+                return [self._candidate('mood1'), self._candidate('mood2')]
+            if query == 'motivation_only_query':
+                return [self._candidate('motivation1')]
+            return []  # 原距離/價位、放寬距離/價位的 tier1~3 都查不到
+        mock_search.side_effect = fake_search
+
+        tier_queries = TierQueries(tier1='t1', tier2='t2', tier3='t3')
+        ranked, relaxed = _run_full_relax_cascade(
+            tier_queries, Profile(), lat=25.0, lng=121.0, distance_km=2, price_level=2,
+            exclude_ids=set(), max_distance_km=10, needed=3,
+            preferred_categories=None, mood='stressed', motivation='simple',
+        )
+
+        self.assertTrue(relaxed)
+        self.assertEqual({c.place_id for c in ranked}, {'mood1', 'mood2', 'motivation1'})
+
+    @patch('recommendations.services.recommend_engine.refine_search_query')
+    @patch('recommendations.services.recommend_engine.search_places_text')
+    def test_no_third_layer_without_mood_and_motivation(self, mock_search, mock_refine):
+        from .services.recommend_engine import _run_full_relax_cascade
+        from .services.types import Profile
+
+        mock_search.return_value = []
+        tier_queries = TierQueries(tier1='t1', tier2='t2', tier3='t3')
+
+        ranked, relaxed = _run_full_relax_cascade(
+            tier_queries, Profile(), lat=25.0, lng=121.0, distance_km=2, price_level=2,
+            exclude_ids=set(), max_distance_km=10, needed=3,
+            preferred_categories=None,
+        )
+
+        self.assertEqual(ranked, [])
+        self.assertTrue(relaxed)
+        mock_refine.assert_not_called()  # 沒有心情/動機參數時，不進第三層、不呼叫 LLM
+
+    @patch('recommendations.services.recommend_engine._run_full_relax_cascade')
+    def test_round2_does_not_forward_mood_motivation_into_cascade(self, mock_cascade):
+        from .services.recommend_engine import get_round2_recommendations
+        from .services.types import Profile
+
+        mock_cascade.return_value = ([], False)
+
+        get_round2_recommendations('stressed', 'simple', Profile(), 25.0, 121.0, 2, 2, [])
+
+        # 「換一批」(round2) 沿用既有 cascade，不應該把 mood/motivation 傳進去觸發新的第三層
+        self.assertEqual(len(mock_cascade.call_args.args), 10)
+        self.assertEqual(mock_cascade.call_args.kwargs, {})
+
+
+class RefineSearchQueryDimensionIsolationTests(SimpleTestCase):
+    """放寬搜尋第三層要求心情/動機分開查時，LLM prompt 不能洩漏另一維度。"""
+
+    def _mock_client(self, mock_get_client, reply_text):
+        mock_response = MagicMock()
+        mock_response.choices[0].message.content = reply_text
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value = mock_response
+        mock_get_client.return_value = mock_client
+        return mock_client
+
+    @patch('recommendations.services.llm_client._get_client')
+    def test_mood_only_call_omits_motivation_label_from_prompt(self, mock_get_client):
+        from .services.llm_client import refine_search_query
+        from .services.types import Profile
+
+        mock_client = self._mock_client(mock_get_client, '心情查詢字串')
+        refine_search_query(['麻辣鍋'], '壓力大、焦慮', None, Profile())
+
+        prompt = mock_client.chat.completions.create.call_args.kwargs['messages'][0]['content']
+        self.assertIn('心情：壓力大、焦慮', prompt)
+        self.assertNotIn('動機：', prompt)
+
+    @patch('recommendations.services.llm_client._get_client')
+    def test_motivation_only_call_omits_mood_label_from_prompt(self, mock_get_client):
+        from .services.llm_client import refine_search_query
+        from .services.types import Profile
+
+        mock_client = self._mock_client(mock_get_client, '動機查詢字串')
+        refine_search_query(['快餐'], None, '簡單吃', Profile())
+
+        prompt = mock_client.chat.completions.create.call_args.kwargs['messages'][0]['content']
+        self.assertIn('動機：簡單吃', prompt)
+        self.assertNotIn('心情：', prompt)

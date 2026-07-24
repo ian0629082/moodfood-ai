@@ -208,6 +208,57 @@ def get_round1_recommendations(
     return _select_with_diversity(ranked, 3, preferred_categories), rescued, tier_queries
 
 
+def _search_mood_only(
+    mood: str,
+    profile: Profile,
+    lat: float,
+    lng: float,
+    distance_km: float,
+    price_level: int,
+    exclude_ids: set[str],
+    max_distance_km: float,
+    merged: dict[str, PlaceCandidate],
+    preferred_categories: set[str] | None,
+    needed: int,
+) -> list[RestaurantCard]:
+    """只用心情關鍵字查（不含動機），tier1→tier2→tier3 依序放寬，湊到 needed 就停。"""
+    mood_tiers = MOOD_TIERS[mood]
+    tier1 = refine_search_query(mood_tiers['tier1'], MOOD_LABELS[mood], None, profile)
+    tier2 = ' '.join(mood_tiers['tier2']) if mood_tiers['tier2'] else None
+    tier3 = ' '.join(mood_tiers['tier3'])
+    queries = [q for q in [tier1, tier2, tier3] if q]
+
+    ranked: list[RestaurantCard] = []
+    for query in queries:
+        ranked = _search_tier(
+            query, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, merged,
+            preferred_categories,
+        )
+        if len(ranked) >= needed:
+            break
+    return ranked
+
+
+def _search_motivation_only(
+    motivation: str,
+    profile: Profile,
+    lat: float,
+    lng: float,
+    distance_km: float,
+    price_level: int,
+    exclude_ids: set[str],
+    max_distance_km: float,
+    merged: dict[str, PlaceCandidate],
+    preferred_categories: set[str] | None,
+) -> list[RestaurantCard]:
+    """只用動機關鍵字查（不含心情）。"""
+    query = refine_search_query(MOTIVATION_KEYWORDS[motivation], None, MOTIVATION_LABELS[motivation], profile)
+    return _search_tier(
+        query, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, merged,
+        preferred_categories,
+    )
+
+
 def _run_full_relax_cascade(
     tier_queries: TierQueries,
     profile: Profile,
@@ -219,6 +270,8 @@ def _run_full_relax_cascade(
     max_distance_km: float,
     needed: int,
     preferred_categories: set[str] | None = None,
+    mood: str | None = None,
+    motivation: str | None = None,
 ) -> tuple[list[RestaurantCard], bool]:
     merged: dict[str, PlaceCandidate] = {}
     queries = [q for q in [tier_queries.tier1, tier_queries.tier2, tier_queries.tier3] if q]
@@ -241,6 +294,17 @@ def _run_full_relax_cascade(
         )
         if len(ranked) >= needed:
             return ranked, True
+
+    if mood and motivation:
+        # 心情/動機各自單獨查（原距離/價位），兩者都查完再合併，不因單一維度湊夠就跳過另一邊
+        _search_mood_only(
+            mood, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, merged,
+            preferred_categories, needed,
+        )
+        ranked = _search_motivation_only(
+            motivation, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, merged,
+            preferred_categories,
+        )
 
     return ranked, True
 
@@ -279,13 +343,15 @@ def get_widen_recommendations(
     tier_queries: TierQueries,
     needed: int,
     preferred_categories: set[str] | None = None,
+    mood: str | None = None,
+    motivation: str | None = None,
 ) -> list[RestaurantCard]:
     exclude_ids = set(exclude_place_ids) | set(profile.excluded_place_ids)
     max_distance_km = _compute_max_distance_km(distance_km)
 
     restaurants, _relaxed = _run_full_relax_cascade(
         tier_queries, profile, lat, lng, distance_km, price_level, exclude_ids, max_distance_km, needed,
-        preferred_categories,
+        preferred_categories, mood, motivation,
     )
 
     pool = _shuffle_within_price_groups(restaurants) if len(restaurants) > needed else restaurants
