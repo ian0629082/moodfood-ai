@@ -394,6 +394,7 @@
             state.round1 = result;
             showStep('results');
             renderResults();
+            window.scrollTo({ top: 0 });
         } catch (error) {
             showRecommendError(error);
         } finally {
