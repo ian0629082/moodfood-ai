@@ -1819,9 +1819,6 @@ h1 , h2, h3{
     }
 }
 
-@media (max-width: 360px) {
-    .moodfood-content-page .mr-stat-row,
-}
 
 /* Keep native date controls the same size as adjacent amount inputs. */
 .moodfood-content-page #mr-add-form .live-field > input,
@@ -4537,6 +4534,186 @@ body.moodfood-site {
     opacity: 1;
 }
 
+.gacha-machine.is-spinning .g-knob-group {
+    animation: gacha-knob-turn 0.8s linear infinite;
+    transform-origin: 46px 118px;
+}
+
+.gacha-machine.is-spinning .g-egg {
+    animation: gacha-egg-jiggle 0.4s ease-in-out infinite alternate;
+}
+
+.gacha-machine.is-spinning .g-egg-2 { animation-delay: 0.12s; }
+.gacha-machine.is-spinning .g-egg-3 { animation-delay: 0.2s; }
+.gacha-machine.is-spinning .g-egg-4 { animation-delay: 0.3s; }
+
+@keyframes gacha-shake {
+    0%, 100% { transform: rotate(0deg) translateX(0); }
+    20% { transform: rotate(-2.5deg) translateX(-2px); }
+    50% { transform: rotate(2.5deg) translateX(2px); }
+    80% { transform: rotate(-1.5deg) translateX(-1px); }
+}
+
+@keyframes gacha-knob-turn {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes gacha-egg-jiggle {
+    from { transform: translateY(0); }
+    to { transform: translateY(-5px); }
+}
+
+/* 掉出來的蛋 */
+.gacha-egg {
+    --egg-color: #e8927c;
+    position: absolute;
+    left: 50%;
+    bottom: -34px;
+    width: 74px;
+    height: 92px;
+    margin-left: -37px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.gacha-egg.is-dropping {
+    animation: gacha-egg-drop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes gacha-egg-drop {
+    0% { transform: translateY(-110px) scale(0.6); opacity: 0; }
+    55% { transform: translateY(6px) scale(1.02); opacity: 1; }
+    75% { transform: translateY(-8px); }
+    100% { transform: translateY(0); }
+}
+
+.gacha-egg-top,
+.gacha-egg-bottom {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    border: 3px solid #4a4238;
+    transition: transform 0.55s ease, opacity 0.55s ease;
+}
+
+.gacha-egg-top {
+    top: 0;
+    background: var(--egg-color);
+    border-radius: 37px 37px 6px 6px;
+    border-bottom-style: dashed;
+}
+
+.gacha-egg-bottom {
+    bottom: 0;
+    background: #f6efe4;
+    border-radius: 6px 6px 37px 37px;
+    border-top: none;
+}
+
+.gacha-egg.is-open .gacha-egg-top {
+    transform: translateY(-46px) rotate(-18deg);
+    opacity: 0;
+}
+
+.gacha-egg.is-open .gacha-egg-bottom {
+    transform: translateY(30px);
+    opacity: 0;
+}
+
+.gacha-egg-hint {
+    position: absolute;
+    left: 50%;
+    bottom: -26px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #b4513f;
+    animation: gacha-hint-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes gacha-hint-pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+/* 排除類別 chips */
+.gacha-filters {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+}
+
+.gacha-filters-title {
+    margin: 0;
+    color: #000;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.gacha-filters-title small {
+    font-weight: 400;
+    opacity: 0.7;
+}
+
+.gacha-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+.gacha-chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(0, 0, 0, 0.25);
+    background: transparent;
+    color: #000;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.15s ease;
+}
+
+.gacha-chip.is-selected {
+    background: #4a4238;
+    border-color: #4a4238;
+    color: #f9f4ea;
+}
+
+.gacha-message {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #b4513f;
+}
+
+.gacha-spin {
+    min-width: 220px;
+}
+
+/* 結果卡片 */
+.gacha-result {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    justify-items: center;
+}
+
+.gacha-result-kicker {
+    margin: 0;
+    font-weight: 800;
+    color: #b4513f;
+}
+
+.gacha-result-card {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 12px;
+    padding: 14px;
+    }
 .moodfood-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
 .moodfood-page select,
 .moodfood-page textarea {
