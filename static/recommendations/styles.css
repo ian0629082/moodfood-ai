@@ -1777,14 +1777,14 @@ button:hover {
     justify-items: center;
     gap: 0.3rem;
     min-width: 0;
-    padding: 0.75rem 0.25rem;
+    padding: 0.75rem 0;
     background: #f7f3eb;
     border-radius: 16px;
 }
 
 .mood-timeline li.is-empty { opacity: 0.55; }
 .mood-weekday { color: #766d60; font-size: 0.8rem; font-weight: 700; }
-.mood-day-icon { font-size: 1.65rem; line-height: 1.2; }
+.mood-day-icon { font-size: 1.25rem; line-height: 1.2; }
 .mood-day-label {
     width: 100%;
     overflow: hidden;
@@ -1822,6 +1822,5 @@ button:hover {
     .mood-chart-wrapper { height: 300px; }
     .mood-timeline { gap: 0.25rem; }
     .mood-timeline li { padding: 0.6rem 0.1rem; border-radius: 10px; }
-    .mood-day-icon { font-size: 1.25rem; }
     .mood-day-label { display: none; }
 }

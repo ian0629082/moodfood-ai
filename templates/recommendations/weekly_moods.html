@@ -56,7 +56,6 @@
                 <li class="{% if not day.mood %}is-empty{% endif %}" title="{{ day.date }}｜{{ day.label }}">
                     <span class="mood-weekday">{{ day.weekday }}</span>
                     <span class="mood-day-icon" aria-hidden="true">{{ day.icon }}</span>
-                    <span class="mood-day-label">{{ day.label }}</span>
                 </li>
                 {% endfor %}
             </ol>
