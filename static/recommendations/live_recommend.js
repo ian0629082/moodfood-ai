@@ -593,7 +593,7 @@
     function renderResults() {
         renderResultSection(el('live-round1'), state.round1, null, true);
 
-        var showRescue = state.round1.rescued && !state.selectedPlaceId;
+        var showRescue = state.round1.restaurants.length < 3 && !state.selectedPlaceId;
         var foundNothing = state.round1.restaurants.length === 0;
 
         el('live-rescue-prompt').hidden = !showRescue;
