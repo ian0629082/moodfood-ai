@@ -1,0 +1,37 @@
+{% extends "recommendations/base.html" %}
+{% load static_version %}
+
+{% block title %}MoodFood AI{% endblock %}
+{% block shell_class %} auth-page-shell{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% versioned_static 'recommendations/auth.css' %}">{% endblock %}
+
+{% block content %}
+<div class="moodfood-page moodfood-support-page auth-hero-page" data-auth-hero data-theme="morning">
+    <section class="moodfood-hero auth-shared-hero">
+        <img class="moodfood-hero-image auth-theme-image"
+             src="{% versioned_static 'recommendations/img/mood-morning.png' %}"
+             data-morning-src="{% versioned_static 'recommendations/img/mood-morning.png' %}"
+             data-afternoon-src="{% versioned_static 'recommendations/img/mood-afternoon.png' %}"
+             data-evening-src="{% versioned_static 'recommendations/img/mood-evening.png' %}"
+             data-night-src="{% versioned_static 'recommendations/img/mood-night.png' %}"
+             alt="">
+        <div class="moodfood-hero-tint auth-hero-tint"></div>
+        <div class="moodfood-sun" aria-hidden="true"></div>
+        <div class="moodfood-leaf moodfood-leaf-left" aria-hidden="true">❆</div>
+        <div class="moodfood-leaf moodfood-leaf-right" aria-hidden="true">❆</div>
+        <div class="auth-hero-form-wrap">
+            <section class="auth-hero-card auth-hero-card--support">
+                <a class="auth-hero-brand" href="{% url 'recommendations:login' %}" aria-label="MoodFood AI 登入頁">
+                    <span class="auth-hero-logo" aria-hidden="true">
+                        <svg viewBox="0 0 48 48"><path d="M24 40V20"/><path d="M22.5 28C14 28 9 22.5 9 14c8.5 0 13.5 5.5 13.5 14Z"/><path d="M25.5 21.5C25.5 13 31 8 39.5 8c0 8.5-5.5 13.5-14 13.5Z"/></svg>
+                    </span>
+                    <span><strong>心情選餐</strong><small>MoodFood AI</small></span>
+                </a>
+                {% block auth_card %}{% endblock %}
+            </section>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}{% include "recommendations/partials/auth_hero_script.html" %}{% endblock %}

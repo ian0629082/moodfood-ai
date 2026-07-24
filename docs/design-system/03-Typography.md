@@ -5,7 +5,7 @@
 ## Font Family
 
 ```css
---font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+--font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", monospace;
 ```
 
@@ -15,17 +15,17 @@
 
 | Token | Size / Line height | Weight | Usage |
 |---|---|---|---|
-| `type.display` | `40px / 1.2` | 700 | 桌面 Hero；每頁最多一次 |
-| `type.h1` | `32px / 1.25` | 700 | Screen 標題 |
+| `type.display` | `34px / 1.2` | 700 | 手機 Hero；每頁最多一次 |
+| `type.h1` | `30px / 1.25` | 700 | Screen 標題 |
 | `type.h2` | `24px / 1.35` | 700 | 區段標題、Dialog 標題 |
 | `type.h3` | `20px / 1.4` | 700 | Card 標題 |
 | `type.body-lg` | `18px / 1.7` | 400 | 重要說明 |
 | `type.body` | `16px / 1.65` | 400 | 正文、Input、Button |
-| `type.body-sm` | `14px / 1.6` | 400 | 輔助文字 |
-| `type.caption` | `12px / 1.5` | 500 | Metadata；非必要資訊 |
-| `type.label` | `14px / 1.4` | 700 | 欄位標籤、Chip |
+| `type.body-sm` | `16px / 1.6` | 400 | 輔助文字 |
+| `type.caption` | `16px / 1.5` | 500 | Metadata；非必要資訊 |
+| `type.label` | `16px / 1.4` | 700 | 欄位標籤、Chip |
 
-小於 `16px` 的文字不得承載主要任務資訊。行動裝置的 `h1` 可降至 `28px`，但正文不隨 viewport 縮小。
+介面最小字級為 `16px`；正文不隨 viewport 縮小。
 
 ## Weight
 

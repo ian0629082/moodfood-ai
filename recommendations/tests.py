@@ -2,7 +2,7 @@ import json
 import tempfile
 from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
@@ -10,7 +10,8 @@ from django.contrib.messages import get_messages
 from django.core import mail
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import Client, TestCase, override_settings
+from django.test import Client, SimpleTestCase, TestCase, override_settings
+from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
@@ -28,6 +29,71 @@ from .rate_limit import COOLDOWN_SECONDS, DAILY_LIMIT, check_recommend_rate_limi
 from .services.mood_record_service import get_weekly_mood_summary, save_daily_mood
 from .services.places_client import build_external_links
 from .services.types import RestaurantCard, TierQueries
+
+
+class PwaConfigurationTests(SimpleTestCase):
+    def test_service_worker_is_public_and_javascript(self):
+        response = self.client.get(reverse('recommendations:service_worker'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response['Content-Type'].startswith('application/javascript'))
+        self.assertContains(response, "self.addEventListener('install'")
+        self.assertNotContains(response, 'caches.open')
+
+    def test_manifest_has_required_install_metadata_and_icons(self):
+        manifest_path = finders.find('recommendations/manifest.webmanifest')
+
+        self.assertIsNotNone(manifest_path)
+        with open(manifest_path, encoding='utf-8') as manifest_file:
+            manifest = json.load(manifest_file)
+
+        self.assertEqual(manifest['name'], 'MoodFood')
+        self.assertEqual(manifest['display'], 'standalone')
+        self.assertEqual(manifest['start_url'], '/')
+        self.assertEqual(manifest['scope'], '/')
+        self.assertEqual(
+            {(icon['sizes'], icon['purpose']) for icon in manifest['icons']},
+            {
+                ('192x192', 'any'),
+                ('512x512', 'any'),
+                ('192x192', 'maskable'),
+                ('512x512', 'maskable'),
+            },
+        )
+
+    def test_base_template_links_pwa_resources(self):
+        rendered = render_to_string('recommendations/base.html')
+
+        self.assertRegex(rendered, r'recommendations/styles\.css\?v=\d+')
+        self.assertIn('recommendations/manifest.webmanifest', rendered)
+        self.assertIn('apple-touch-icon-180.png', rendered)
+        self.assertIn('apple-mobile-web-app-capable', rendered)
+        self.assertIn('recommendations/pwa.js', rendered)
+
+
+class MobileLayoutCssTests(SimpleTestCase):
+    @staticmethod
+    def _read_static_css(path):
+        css_path = finders.find(path)
+        if css_path is None:
+            raise AssertionError(f'Static CSS not found: {path}')
+        with open(css_path, encoding='utf-8') as css_file:
+            return css_file.read()
+
+    def test_safari_text_autosizing_is_disabled(self):
+        css = self._read_static_css('recommendations/styles.css')
+
+        self.assertIn('-webkit-text-size-adjust: 100%', css)
+        self.assertIn('text-size-adjust: 100%', css)
+
+    def test_restaurant_cards_use_content_height(self):
+        css = self._read_static_css('recommendations/moodfood.css')
+        card_rule = css.split('.moodfood-page .live-card {', 1)[1].split('}', 1)[0]
+        photo_rule = css.split('.moodfood-page .live-card-photo {', 1)[1].split('}', 1)[0]
+
+        self.assertIn('height: auto', card_rule)
+        self.assertNotIn('height: 100%', card_rule)
+        self.assertIn('flex: 0 0 auto', photo_rule)
 
 
 class ExternalLinksTests(TestCase):
@@ -194,6 +260,7 @@ class RegistrationTests(TestCase):
                 'email': 'newuser@example.com',
                 'password1': 'Complexpass123',
                 'password2': 'Complexpass123',
+                'terms_accepted': 'on',
             },
         )
 
@@ -209,11 +276,27 @@ class RegistrationTests(TestCase):
                 'email': 'newuser@example.com',
                 'password1': 'Complexpass123',
                 'password2': 'Complexpass123',
+                'terms_accepted': 'on',
             },
         )
 
         self.assertRedirects(response, reverse('recommendations:home'))
         self.assertTrue(User.objects.filter(username='newuser').exists())
+
+    def test_registration_requires_terms_acceptance(self):
+        response = self.client.post(
+            reverse('recommendations:register'),
+            {
+                'username': 'newuser',
+                'email': 'newuser@example.com',
+                'password1': 'Complexpass123',
+                'password2': 'Complexpass123',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '請先閱讀並同意服務條款與隱私政策')
+        self.assertFalse(User.objects.filter(username='newuser').exists())
 
 
 class PreferenceRouteTests(TestCase):
@@ -1568,3 +1651,115 @@ class GachaServiceTests(TestCase):
 
         mock_search.return_value = []
         self.assertIsNone(gacha_service.draw_restaurant(24.15, 120.65, set(), set()))
+
+
+class WidenOrCascadeTests(TestCase):
+    """放寬搜尋第三層：原距離/價位 tier1~3、放寬距離/價位 tier1~3 都不夠時，改心情/動機分開查再合併。"""
+
+    def _candidate(self, place_id, lat=25.0, lng=121.0):
+        from .services.types import PlaceCandidate
+        return PlaceCandidate(
+            place_id=place_id, name=place_id, address='', lat=lat, lng=lng,
+            price_level=2, rating=4.0, serves_vegetarian_food=None, types=[],
+            category='餐廳', photo_name=None,
+        )
+
+    @patch('recommendations.services.recommend_engine.refine_search_query')
+    @patch('recommendations.services.recommend_engine.search_places_text')
+    def test_third_layer_merges_mood_only_and_motivation_only_pools(self, mock_search, mock_refine):
+        from .services.recommend_engine import _run_full_relax_cascade
+        from .services.types import Profile
+
+        def fake_refine(base_keywords, mood_label, motivation_label, profile):
+            if motivation_label is None:
+                return 'mood_only_query'
+            if mood_label is None:
+                return 'motivation_only_query'
+            raise AssertionError('這個路徑不該同時帶心情與動機標籤呼叫 LLM')
+        mock_refine.side_effect = fake_refine
+
+        def fake_search(query, lat, lng, radius_m):
+            if query == 'mood_only_query':
+                return [self._candidate('mood1'), self._candidate('mood2')]
+            if query == 'motivation_only_query':
+                return [self._candidate('motivation1')]
+            return []  # 原距離/價位、放寬距離/價位的 tier1~3 都查不到
+        mock_search.side_effect = fake_search
+
+        tier_queries = TierQueries(tier1='t1', tier2='t2', tier3='t3')
+        ranked, relaxed = _run_full_relax_cascade(
+            tier_queries, Profile(), lat=25.0, lng=121.0, distance_km=2, price_level=2,
+            exclude_ids=set(), max_distance_km=10, needed=3,
+            preferred_categories=None, mood='stressed', motivation='simple',
+        )
+
+        self.assertTrue(relaxed)
+        self.assertEqual({c.place_id for c in ranked}, {'mood1', 'mood2', 'motivation1'})
+
+    @patch('recommendations.services.recommend_engine.refine_search_query')
+    @patch('recommendations.services.recommend_engine.search_places_text')
+    def test_no_third_layer_without_mood_and_motivation(self, mock_search, mock_refine):
+        from .services.recommend_engine import _run_full_relax_cascade
+        from .services.types import Profile
+
+        mock_search.return_value = []
+        tier_queries = TierQueries(tier1='t1', tier2='t2', tier3='t3')
+
+        ranked, relaxed = _run_full_relax_cascade(
+            tier_queries, Profile(), lat=25.0, lng=121.0, distance_km=2, price_level=2,
+            exclude_ids=set(), max_distance_km=10, needed=3,
+            preferred_categories=None,
+        )
+
+        self.assertEqual(ranked, [])
+        self.assertTrue(relaxed)
+        mock_refine.assert_not_called()  # 沒有心情/動機參數時，不進第三層、不呼叫 LLM
+
+    @patch('recommendations.services.recommend_engine._run_full_relax_cascade')
+    def test_round2_does_not_forward_mood_motivation_into_cascade(self, mock_cascade):
+        from .services.recommend_engine import get_round2_recommendations
+        from .services.types import Profile
+
+        mock_cascade.return_value = ([], False)
+
+        get_round2_recommendations('stressed', 'simple', Profile(), 25.0, 121.0, 2, 2, [])
+
+        # 「換一批」(round2) 沿用既有 cascade，不應該把 mood/motivation 傳進去觸發新的第三層
+        self.assertEqual(len(mock_cascade.call_args.args), 10)
+        self.assertEqual(mock_cascade.call_args.kwargs, {})
+
+
+class RefineSearchQueryDimensionIsolationTests(SimpleTestCase):
+    """放寬搜尋第三層要求心情/動機分開查時，LLM prompt 不能洩漏另一維度。"""
+
+    def _mock_client(self, mock_get_client, reply_text):
+        mock_response = MagicMock()
+        mock_response.choices[0].message.content = reply_text
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value = mock_response
+        mock_get_client.return_value = mock_client
+        return mock_client
+
+    @patch('recommendations.services.llm_client._get_client')
+    def test_mood_only_call_omits_motivation_label_from_prompt(self, mock_get_client):
+        from .services.llm_client import refine_search_query
+        from .services.types import Profile
+
+        mock_client = self._mock_client(mock_get_client, '心情查詢字串')
+        refine_search_query(['麻辣鍋'], '壓力大、焦慮', None, Profile())
+
+        prompt = mock_client.chat.completions.create.call_args.kwargs['messages'][0]['content']
+        self.assertIn('心情：壓力大、焦慮', prompt)
+        self.assertNotIn('動機：', prompt)
+
+    @patch('recommendations.services.llm_client._get_client')
+    def test_motivation_only_call_omits_mood_label_from_prompt(self, mock_get_client):
+        from .services.llm_client import refine_search_query
+        from .services.types import Profile
+
+        mock_client = self._mock_client(mock_get_client, '動機查詢字串')
+        refine_search_query(['快餐'], None, '簡單吃', Profile())
+
+        prompt = mock_client.chat.completions.create.call_args.kwargs['messages'][0]['content']
+        self.assertIn('動機：簡單吃', prompt)
+        self.assertNotIn('心情：', prompt)

@@ -8,6 +8,9 @@
 | `CSRF_TRUSTED_ORIGINS` | 必填 | 完整 HTTPS origin，例如 `https://example.com` |
 | `GOOGLE_PLACES_API_KEY` | 必填 | 只供後端 Text Search 與照片代理使用 |
 | `OPENAI_API_KEY` | 必填 | 只供後端推薦文案使用 |
+| `DB_NAME`、`DB_USER`、`DB_HOST`、`DB_PORT` | 必填 | Supabase Session pooler 非敏感連線參數 |
+| `DB_PASSWORD` | 必填 secret | Supabase database password，不可提交 Git |
+| `DB_SSLMODE` | `require` | 強制資料庫連線使用 TLS |
 | `SECURE_SSL_REDIRECT` | 預設 True | 若 TLS redirect 完全由可信 proxy 處理，可依架構調整 |
 | `SESSION_COOKIE_SECURE` | 預設 True | 僅透過 HTTPS 傳送 session cookie |
 | `CSRF_COOKIE_SECURE` | 預設 True | 僅透過 HTTPS 傳送 CSRF cookie |
@@ -25,3 +28,4 @@
 - production 優先使用平台 secret manager 或 process environment。
 - 金鑰輪替後必須重新啟動 application process。
 
+GCP VM 範例使用 root 管理且權限為 `600` 的 `/etc/moodfood/moodfood.env`，內容可依 `deploy/gcp/moodfood.env.example` 建立。不要把實際環境檔放進專案目錄。

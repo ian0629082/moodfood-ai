@@ -14,7 +14,7 @@
         <span class="moodfood-page-heading-icon" aria-hidden="true">☺</span>
     </header>
 
-<section class="mood-dashboard" aria-labelledby="weekly-mood-title">
+
     <header class="mood-dashboard-header">
         <div>
             <p class="mood-eyebrow">SELECTED WEEK</p>
@@ -56,7 +56,6 @@
                 <li class="{% if not day.mood %}is-empty{% endif %}" title="{{ day.date }}｜{{ day.label }}">
                     <span class="mood-weekday">{{ day.weekday }}</span>
                     <span class="mood-day-icon" aria-hidden="true">{{ day.icon }}</span>
-                    <span class="mood-day-label">{{ day.label }}</span>
                 </li>
                 {% endfor %}
             </ol>
@@ -75,7 +74,7 @@
             <a class="live-btn live-btn-dark" href="{% url 'recommendations:home' %}">前往心情選餐</a>
         </div>
     {% endif %}
-</section>
+
 {{ chart_items|json_script:"weekly-mood-data" }}
 </main>
 {% include "recommendations/partials/moodfood_bottom_nav.html" with active_page="weekly" %}

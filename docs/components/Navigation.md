@@ -39,14 +39,13 @@ Mobile
 
 ## Responsive Behavior
 
-- 內容放不下時切為明確 Menu，不以水平捲動隱藏帳號操作。
-- Menu 開啟後 Escape 可關閉，關閉後焦點回到 Menu button。
+- 小螢幕不顯示完整桌面導覽，帳號操作須由另一個明確的行動版導覽方案提供。
 - 小型選餐流程可保留固定 Header；不得遮住 focus target 或錯誤訊息。
-- Bottom Navigation 只在後續 Screen 證明有高頻跨頁需求時採用，最多 5 項。
+- Bottom Navigation 提供 5 個主要跨頁入口，在各螢幕尺寸保持可見。
 
 ## Current Django/CSS Contract
 
-現有頁面使用 `.top-nav`；MoodFood 首頁草稿使用 `.moodfood-nav`、`#moodfood-menu-button`、`#moodfood-nav-actions`。後續應收斂為共用 include，但本文件不改模板架構。
+現有頁面使用 `.top-nav`；MoodFood 頁面使用共用 `.moodfood-nav` 與 `#moodfood-nav-actions`。
 
 ## Future Tailwind / shadcn Mapping
 
@@ -68,4 +67,4 @@ Mobile
 ## Do / Don't
 
 - Do：讓目前位置可辨識，保留 POST logout。
-- Don't：把選餐步驟和網站主選單混在一起；不要只靠 hamburger icon 而沒有 label。
+- Don't：把選餐步驟和網站主選單混在一起；圖示操作不可缺少可辨識的 label。

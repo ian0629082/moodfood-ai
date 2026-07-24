@@ -1,11 +1,21 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
+from django.views.generic import TemplateView
 
 from . import views
+from .forms import MoodFoodAuthenticationForm
 
 app_name = 'recommendations'
 
 urlpatterns = [
+    path(
+        'service-worker.js',
+        TemplateView.as_view(
+            template_name='recommendations/service-worker.js',
+            content_type='application/javascript',
+        ),
+        name='service_worker',
+    ),
     path('', views.home, name='home'),
     path('register/', views.register, name='register'),
     path('favorites/', views.favorites, name='favorites'),
@@ -35,6 +45,7 @@ urlpatterns = [
         'login/',
         auth_views.LoginView.as_view(
             template_name='recommendations/login.html',
+            authentication_form=MoodFoodAuthenticationForm,
             redirect_authenticated_user=True,
             next_page='recommendations:home',
         ),

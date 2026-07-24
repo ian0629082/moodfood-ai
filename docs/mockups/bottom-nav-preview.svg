@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="150" viewBox="0 0 750 150" role="img" aria-labelledby="title desc">
+  <title id="title">下方功能列預覽</title>
+  <desc id="desc">首頁、心情、收藏、紀錄、帳號五個等大圖示，首頁為選中狀態。</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-30%" width="120%" height="160%">
+      <feDropShadow dx="0" dy="-5" stdDeviation="8" flood-color="#3c2a1a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="750" height="150" fill="#f5f1eb"/>
+  <path d="M24 12h702c13.3 0 24 10.7 24 24v114H0V36C0 22.7 10.7 12 24 12Z" fill="#fffdf8" stroke="#e7e2d8" filter="url(#shadow)"/>
+  <rect x="18" y="25" width="114" height="105" rx="26" fill="#f4ece3"/>
+
+  <g fill="none" stroke="#7a5a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(55.4 32.4) scale(1.4)">
+      <path d="M3 12 14 3l11 9"/>
+      <path d="M6 10v15h16V10"/>
+      <path d="M11 25v-8h6v8"/>
+    </g>
+  </g>
+  <text x="75" y="111" text-anchor="middle" fill="#7a5a3a" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="16" font-weight="800">首頁</text>
+
+  <g fill="none" stroke="#766d60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(205.4 32.4) scale(1.4)">
+      <circle cx="14" cy="14" r="12"/>
+      <path d="M9.5 11h.01M18.5 11h.01M9 17c1.5 2 3.2 3 5 3s3.5-1 5-3"/>
+    </g>
+  </g>
+  <text x="225" y="111" text-anchor="middle" fill="#5c584f" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="16" font-weight="750">心情</text>
+
+  <g fill="none" stroke="#766d60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(355.4 32.4) scale(1.4)">
+      <path d="M14 25S3 19 3 10.5C3 6.7 5.8 4 9.3 4c2 0 3.7 1 4.7 2.5C15 5 16.7 4 18.7 4 22.2 4 25 6.7 25 10.5 25 19 14 25 14 25Z"/>
+    </g>
+  </g>
+  <text x="375" y="111" text-anchor="middle" fill="#5c584f" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="16" font-weight="750">收藏</text>
+
+  <g fill="none" stroke="#766d60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(505.4 32.4) scale(1.4)">
+      <rect x="4" y="4" width="20" height="22" rx="3"/>
+      <path d="M10 4V2h8v2M9 11h10M9 16h10M9 21h6"/>
+    </g>
+  </g>
+  <text x="525" y="111" text-anchor="middle" fill="#5c584f" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="16" font-weight="750">紀錄</text>
+
+  <g fill="none" stroke="#766d60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(655.4 32.4) scale(1.4)">
+      <circle cx="14" cy="14" r="12"/>
+      <circle cx="14" cy="10.5" r="4"/>
+      <path d="M7 23c1-4.2 3.3-6.3 7-6.3s6 2.1 7 6.3"/>
+    </g>
+  </g>
+  <text x="675" y="111" text-anchor="middle" fill="#5c584f" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="16" font-weight="750">帳號</text>
+</svg>

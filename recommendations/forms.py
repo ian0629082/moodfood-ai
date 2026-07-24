@@ -1,10 +1,23 @@
-from django.contrib.auth.forms import SetPasswordForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm, UserCreationForm
 from django.contrib.auth.models import User
 from django import forms
 
 
+class MoodFoodAuthenticationForm(AuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].widget.attrs.update({
+            'autocomplete': 'username',
+            'placeholder': '請輸入帳號',
+        })
+        self.fields['password'].widget.attrs.update({
+            'autocomplete': 'current-password',
+            'placeholder': '請輸入密碼',
+        })
+
+
 class PreferenceRegistrationForm(UserCreationForm):
-    email = forms.EmailField(label='電子信箱', required=False)
+    email = forms.EmailField(label='Email', required=False)
 
     class Meta:
         model = User
@@ -12,6 +25,20 @@ class PreferenceRegistrationForm(UserCreationForm):
         labels = {
             'username': '帳號',
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        field_attrs = {
+            'username': ('username', '建立你的帳號'),
+            'email': ('email', 'name@example.com'),
+            'password1': ('new-password', '至少 8 個字元'),
+            'password2': ('new-password', '再次輸入密碼'),
+        }
+        for field_name, (autocomplete, placeholder) in field_attrs.items():
+            self.fields[field_name].widget.attrs.update({
+                'autocomplete': autocomplete,
+                'placeholder': placeholder,
+            })
 
 
 class PasswordResetRequestForm(forms.Form):

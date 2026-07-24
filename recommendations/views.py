@@ -461,6 +461,8 @@ def log_selection_api(request):
             'navigation_url': _text(restaurant.get('navigationUrl')),
             'mood': _text(body.get('mood'), 50),
             'motivation': _text(body.get('motivation'), 50),
+            'rating': None,
+            'rated_at': None,
             'selected_at': timezone.now(),
         },
     )
@@ -934,7 +936,7 @@ def recommend_widen_api(request):
     try:
         restaurants = recommend_engine.get_widen_recommendations(
             profile, lat, lng, distance_km, price_level, exclude_place_ids, tier_queries, needed,
-            preferred_categories,
+            preferred_categories, mood, motivation,
         )
         _opening, restaurants_payload = _restaurants_with_reasons(
             request.user, restaurants, MOOD_LABELS[mood], MOTIVATION_LABELS[motivation], profile

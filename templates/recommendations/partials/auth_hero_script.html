@@ -1,0 +1,26 @@
+<script>
+    (() => {
+        const page = document.querySelector('[data-auth-hero]');
+        const image = page && page.querySelector('.auth-theme-image');
+        if (!page || !image) return;
+
+        const hour = new Date().getHours();
+        const theme = hour >= 6 && hour < 11 ? 'morning'
+            : hour < 17 ? 'afternoon'
+            : hour < 19 ? 'evening'
+            : 'night';
+        page.dataset.theme = theme;
+        image.src = image.dataset[`${theme}Src`];
+
+        document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+            const field = document.getElementById(toggle.dataset.target);
+            if (!field) return;
+            toggle.addEventListener('click', () => {
+                const showing = field.type === 'text';
+                field.type = showing ? 'password' : 'text';
+                toggle.setAttribute('aria-pressed', String(!showing));
+                toggle.setAttribute('aria-label', showing ? '顯示密碼' : '隱藏密碼');
+            });
+        });
+    })();
+</script>

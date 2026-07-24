@@ -8,6 +8,8 @@
 {% block extra_head %}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.25/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="{% versioned_static 'recommendations/sweetalert2-theme.css' %}">
+    <link rel="stylesheet" href="{% versioned_static 'recommendations/gacha.css' %}">
+    <link rel="stylesheet" href="{% versioned_static 'recommendations/pending_feedback.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -57,11 +59,11 @@
                 <div class="moodfood-leaf moodfood-leaf-left" aria-hidden="true">❆</div>
                 <div class="moodfood-leaf moodfood-leaf-right" aria-hidden="true">❆</div>
 
+                <div class="moodfood-hero-content">
                 <div class="moodfood-greeting">
                     <span class="moodfood-kicker" id="moodfood-time-label">GOOD MORNING</span>
                     <h1 id="moodfood-greeting">Good Morning<br>{{ request.user.username }} <i>☀</i></h1>
                     <p id="moodfood-subtitle">今天想吃什麼呢？</p>
-                </div>
                 </div>
 
                 <div class="moodfood-location-card">
@@ -98,17 +100,14 @@
                         </svg>
                     </span>
                     <div>
-                        <h2>AI 今天幫你選</h2>
+                        <p class="moodfood-ai-title">AI 今天幫你選</p>
                         <p>不知道吃什麼？<br>讓 AI 根據你的心情推薦！</p>
                     </div>
                 </div>
 
-                <span class="moodfood-ai-arrow" aria-hidden="true">→</span>
-
                 <button type="button" id="live-start-btn" class="live-btn live-btn-dark moodfood-primary">
-                    <span>開始推薦 ✨</span>
+                    <span>心情選餐 ✨</span>
                 </button>
-                </aside>
 
                 <button type="button" id="gacha-open-btn" class="gacha-mini" aria-label="打開命運扭蛋機">
                     <span class="gacha-mini-machine" aria-hidden="true">
@@ -131,14 +130,27 @@
                         <small>交給命運扭蛋機</small>
                     </span>
                 </button>
-            </div>
-
-            <div id="live-pending" class="live-pending moodfood-pending" hidden>
-                <div class="pending-heading">
-                    <span class="moodfood-kicker">YOUR RECENT MEALS</span>
-                    <h2 class="live-pending-title">你最近選過的餐廳，吃得如何？</h2>
+                </aside>
                 </div>
-                <div id="live-pending-list" class="live-pending-list"></div>
+                </div>
+
+                <div id="live-pending" class="live-pending moodfood-pending" hidden>
+                    <button type="button"
+                            id="live-pending-toggle"
+                            class="live-pending-toggle"
+                            aria-expanded="false"
+                            aria-controls="live-pending-panel">
+                        <span class="live-pending-icon" aria-hidden="true">☆</span>
+                        <span class="live-pending-summary">
+                            <strong>最近吃得如何？</strong>
+                            <small><span id="live-pending-count">0</span> 間餐廳待評分</small>
+                        </span>
+                        <span class="live-pending-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div id="live-pending-panel" class="live-pending-panel" hidden>
+                        <div id="live-pending-list" class="live-pending-list"></div>
+                    </div>
+                </div>
             </div>
 
         </section>
@@ -183,7 +195,7 @@
 
                 <div class="live-field-group">
                     <span class="moodfood-field-title"><i>♡</i> 健康管理方向</span>
-                    <div class="live-toggle-grid live-toggle-grid-2" id="live-health-goal-group">
+                    <div class="live-toggle-grid" id="live-health-goal-group">
                         <button type="button" class="live-toggle live-toggle-selected" data-value="none">沒有特別需求</button>
                         <button type="button" class="live-toggle" data-value="weight_loss">減重</button>
                         <button type="button" class="live-toggle" data-value="muscle_gain">增肌</button>
@@ -193,7 +205,7 @@
 
                 <div class="live-field-group">
                     <span class="moodfood-field-title"><i>❆</i> 飲食限制 <small>可複選</small></span>
-                    <div class="live-toggle-grid live-toggle-grid-2" id="live-dietary-group">
+                    <div class="live-toggle-grid" id="live-dietary-group">
                         <button type="button" class="live-toggle" data-value="vegan" data-exclusive-group="veg-type">全素</button>
                         <button type="button" class="live-toggle" data-value="egg_dairy_vegetarian" data-exclusive-group="veg-type">奶蛋素</button>
                         <button type="button" class="live-toggle" data-value="five_pungent_free" data-exclusive-group="veg-type">五辛素</button>
@@ -215,7 +227,7 @@
                 </div>
 
                 <button type="submit" class="live-btn live-btn-dark moodfood-primary">
-                    <span>儲存並開始使用</span><i aria-hidden="true">→</i>
+                    <span>儲存並開始使用</span>
                 </button>
             </form>
 
@@ -244,7 +256,7 @@
 
                 <div class="live-field-group">
                     <span class="moodfood-field-title"><i>☺</i> 你現在的心情</span>
-                    <div class="live-toggle-grid live-toggle-grid-2 mood-grid" id="live-mood-group">
+                    <div class="live-toggle-grid mood-grid" id="live-mood-group">
                         <button type="button" class="live-toggle" data-value="stressed"><i>🌧️</i><span>壓力大、焦慮</span></button>
                         <button type="button" class="live-toggle" data-value="sad"><i>💧</i><span>悲傷、低落</span></button>
                         <button type="button" class="live-toggle" data-value="happy"><i>☀️</i><span>開心、想慶祝</span></button>
@@ -256,7 +268,7 @@
 
                 <div class="live-field-group">
                     <span class="moodfood-field-title"><i>♡</i> 用餐動機</span>
-                    <div class="live-toggle-grid live-toggle-grid-2" id="live-motivation-group">
+                    <div class="live-toggle-grid" id="live-motivation-group">
                         <button type="button" class="live-toggle" data-value="simple">簡單吃</button>
                         <button type="button" class="live-toggle" data-value="gathering">聚會聚餐</button>
                         <button type="button" class="live-toggle" data-value="treat">犒賞自己</button>
@@ -268,11 +280,11 @@
                 <div class="moodfood-inline-fields">
                     <div class="live-field-group">
                         <span class="moodfood-field-title"><i>$</i> 價位</span>
-                        <div class="live-toggle-grid live-toggle-grid-4" id="live-price-group">
-                            <button type="button" class="live-toggle" data-value="1">約 $150</button>
-                            <button type="button" class="live-toggle live-toggle-selected" data-value="2">約 $150 ~ $600</button>
-                            <button type="button" class="live-toggle" data-value="3">約 $600 ~ $1500</button>
-                            <button type="button" class="live-toggle" data-value="4">約 $1500 以上</button>
+                        <div class="live-toggle-grid" id="live-price-group">
+                            <button type="button" class="live-toggle" data-value="1">約$150</button>
+                            <button type="button" class="live-toggle live-toggle-selected" data-value="2">約$150~$600</button>
+                            <button type="button" class="live-toggle" data-value="3">約$600~$1500</button>
+                            <button type="button" class="live-toggle" data-value="4">約$1500以上</button>
                         </div>
                     </div>
 
@@ -283,7 +295,7 @@
                     </div>
                 </div>
 
-                <button type="button" id="live-query-submit" class="live-btn live-btn-dark moodfood-primary" disabled>
+                <button type="button" id="live-query-submit" class="live-btn live-btn-dark moodfood-primary">
                     <span>幫我推薦餐廳</span><i aria-hidden="true">✦</i>
                 </button>
             </div>
@@ -352,11 +364,13 @@
                     <rect class="g-foot" x="76" y="152" width="18" height="8" rx="3" />
                 </svg>
 
-                <button type="button" id="gacha-egg-btn" class="gacha-egg" hidden aria-label="點我打開扭蛋">
-                    <span class="gacha-egg-top"></span>
-                    <span class="gacha-egg-bottom"></span>
-                    <span class="gacha-egg-hint">點我開蛋！</span>
-                </button>
+                <div id="gacha-egg-wrap" class="gacha-egg-wrap" hidden>
+                    <button type="button" id="gacha-egg-btn" class="gacha-egg" aria-label="點我打開扭蛋">
+                        <span class="gacha-egg-top"></span>
+                        <span class="gacha-egg-bottom"></span>
+                        <span class="gacha-egg-hint">點我開蛋！</span>
+                    </button>
+                </div>
             </div>
 
             <div class="gacha-filters" id="gacha-filters">

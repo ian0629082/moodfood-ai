@@ -1,66 +1,68 @@
 {% extends "recommendations/base.html" %}
+{% load static_version %}
 
-{% block title %}註冊｜心情選餐廳{% endblock %}
-{% block shell_class %} moodfood-shell{% endblock %}
+{% block title %}建立帳號｜MoodFood AI{% endblock %}
+{% block shell_class %} auth-page-shell{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% versioned_static 'recommendations/auth.css' %}">{% endblock %}
 
 {% block content %}
-<div class="moodfood-page moodfood-support-page moodfood-auth-page" data-moodfood-shell data-theme="morning">
-    <div class="moodfood-auth-wrap">
-        <a class="moodfood-auth-brand" href="{% url 'recommendations:login' %}">
-            <span class="brand-sprout" aria-hidden="true"><i></i><i></i><b></b></span>
-            <span>心情選餐 <strong>MoodFood AI</strong></span>
-        </a>
-        <div class="moodfood-auth-layout">
-            <aside class="moodfood-auth-aside">
-                <span class="moodfood-auth-aside-icon" aria-hidden="true">✿</span>
-                <h2>從今天開始，<br>好好照顧自己</h2>
-                <p>記住你的偏好，讓每一次選餐都更貼近你。</p>
-            </aside>
-            <section class="panel register-panel moodfood-auth-card">
-                <span class="moodfood-kicker">JOIN MOODFOOD</span>
-                <h1>建立帳號</h1>
-                <p class="summary">完成註冊後，就能使用心情與需求取得即時餐廳推薦。</p>
+<div class="moodfood-page moodfood-support-page auth-hero-page" data-auth-hero data-theme="morning">
+    <section class="moodfood-hero auth-shared-hero" aria-labelledby="register-title">
+        <img class="moodfood-hero-image auth-theme-image"
+             src="{% versioned_static 'recommendations/img/mood-morning.png' %}"
+             data-morning-src="{% versioned_static 'recommendations/img/mood-morning.png' %}"
+             data-afternoon-src="{% versioned_static 'recommendations/img/mood-afternoon.png' %}"
+             data-evening-src="{% versioned_static 'recommendations/img/mood-evening.png' %}"
+             data-night-src="{% versioned_static 'recommendations/img/mood-night.png' %}"
+             alt="">
+        <div class="moodfood-hero-tint auth-hero-tint"></div>
+        <div class="moodfood-sun" aria-hidden="true"></div>
+        <div class="moodfood-leaf moodfood-leaf-left" aria-hidden="true">❆</div>
+        <div class="moodfood-leaf moodfood-leaf-right" aria-hidden="true">❆</div>
 
-        {% if form.errors %}
-            <div class="form-errors">
-                {% for field in form %}
-                    {% for error in field.errors %}
-                        <p>{{ field.label }}：{{ error }}</p>
-                    {% endfor %}
-                {% endfor %}
-                {% for error in form.non_field_errors %}
-                    <p>{{ error }}</p>
-                {% endfor %}
-            </div>
-        {% endif %}
+        <div class="auth-hero-form-wrap">
+            <section class="auth-hero-card auth-hero-card--register">
+                <a class="auth-hero-brand" href="{% url 'recommendations:login' %}" aria-label="MoodFood AI 登入頁">
+                    <span class="auth-hero-logo" aria-hidden="true">
+                        <svg viewBox="0 0 48 48"><path d="M24 40V20"/><path d="M22.5 28C14 28 9 22.5 9 14c8.5 0 13.5 5.5 13.5 14Z"/><path d="M25.5 21.5C25.5 13 31 8 39.5 8c0 8.5-5.5 13.5-14 13.5Z"/></svg>
+                    </span>
+                    <span><strong>心情選餐</strong><small>MoodFood AI</small></span>
+                </a>
 
-                <form class="filter-form" method="post">
-            {% csrf_token %}
-            <div class="account-grid">
-                <label>
-                    帳號
-                    {{ form.username }}
-                </label>
-                <label>
-                    電子信箱
-                    {{ form.email }}
-                </label>
-                <label>
-                    密碼
-                    {{ form.password1 }}
-                </label>
-                <label>
-                    確認密碼
-                    {{ form.password2 }}
-                </label>
-            </div>
+                <header class="auth-hero-heading">
+                    <span>JOIN MOODFOOD</span>
+                    <h1 id="register-title">建立帳號</h1>
+                    <p>今天開始，讓 MoodFood AI 陪伴你的每一次用餐。</p>
+                </header>
 
-            <button type="submit">註冊並開始推薦</button>
+                {% if form.errors %}
+                    <div class="auth-hero-errors" role="alert">
+                        {% for field in form %}{% for error in field.errors %}<p>{{ field.label }}：{{ error }}</p>{% endfor %}{% endfor %}
+                        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                    </div>
+                {% endif %}
+
+                <form class="auth-hero-form" method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="auth-hero-field">
+                        <label for="{{ form.username.id_for_label }}">使用者名稱</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="auth-hero-field">
+                        <label for="{{ form.email.id_for_label }}">Email</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="auth-hero-form-row">
+                        <div class="auth-hero-field"><label for="{{ form.password1.id_for_label }}">密碼</label>{{ form.password1 }}</div>
+                        <div class="auth-hero-field"><label for="{{ form.password2.id_for_label }}">確認密碼</label>{{ form.password2 }}</div>
+                    </div>
+                    <button class="auth-hero-primary" type="submit">建立帳號</button>
+                    <a class="auth-hero-secondary" href="{% url 'recommendations:login' %}">前往登入</a>
                 </form>
-
-                <p class="auth-switch">已經有帳號？ <a href="{% url 'recommendations:login' %}">前往登入</a></p>
             </section>
         </div>
-    </div>
+    </section>
 </div>
 {% endblock %}
+
+{% block extra_scripts %}{% include "recommendations/partials/auth_hero_script.html" %}{% endblock %}

@@ -122,28 +122,4 @@
     });
     refreshProgress();
 
-    var menuButton = document.getElementById('moodfood-menu-button');
-    var bottomMenuButton = document.getElementById('moodfood-bottom-menu');
-    var navActions = document.getElementById('moodfood-nav-actions');
-    menuButton.addEventListener('click', function () {
-        var isOpen = navActions.classList.toggle('is-open');
-        menuButton.setAttribute('aria-expanded', String(isOpen));
-    });
-
-    if (bottomMenuButton) {
-        bottomMenuButton.addEventListener('click', function () {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            if (!navActions.classList.contains('is-open')) {
-                menuButton.click();
-            }
-        });
-    }
-
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && navActions.classList.contains('is-open')) {
-            navActions.classList.remove('is-open');
-            menuButton.setAttribute('aria-expanded', 'false');
-            menuButton.focus();
-        }
-    });
 }());

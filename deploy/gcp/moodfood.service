@@ -1,0 +1,27 @@
+[Unit]
+Description=MoodFood Django application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=s10014422
+Group=www-data
+WorkingDirectory=/var/www/moodfood
+EnvironmentFile=/etc/moodfood/moodfood.env
+ExecStart=/var/www/moodfood/.venv/bin/gunicorn \
+          --workers 3 \
+          --bind 127.0.0.1:8001 \
+          --access-logfile - \
+          --error-logfile - \
+          config.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+KillSignal=SIGQUIT
+TimeoutStopSec=30
+PrivateTmp=true
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

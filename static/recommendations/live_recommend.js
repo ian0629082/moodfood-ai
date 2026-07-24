@@ -76,6 +76,15 @@
         return div.innerHTML;
     }
 
+    function priceText(level) {
+        return {
+            1: '約$150',
+            2: '約$150~$600',
+            3: '約$600~$1500',
+            4: '約$1500以上',
+        }[level] || '價位未提供';
+    }
+
     function showStep(name) {
         document.querySelectorAll('.live-step').forEach(function (section) {
             section.hidden = true;
@@ -94,6 +103,19 @@
         errorEl.textContent = message;
     }
 
+    function showRecommendError(error) {
+        if (error.status === 429) {
+            showSweetAlert({
+                icon: 'warning',
+                title: '請稍候一下',
+                text: error.message,
+                confirmButtonText: '我知道了',
+            });
+            return;
+        }
+        showError(error.message || '發生未知錯誤');
+    }
+
     function jsonHeaders() {
         return { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN };
     }
@@ -103,7 +125,9 @@
             return {};
         });
         if (response.status === 429) {
-            throw new Error(data.error || '請求過於頻繁，請稍後再試');
+            var rateLimitError = new Error(data.error || '請求過於頻繁，請稍後再試');
+            rateLimitError.status = 429;
+            throw rateLimitError;
         }
         if (!response.ok) {
             throw new Error(data.error || '推薦服務發生錯誤');
@@ -290,7 +314,14 @@
     // ---- Query step ----
 
     function updateQuerySubmitEnabled() {
-        el('live-query-submit').disabled = !(queryDraft.mood && queryDraft.motivation);
+        var submit = el('live-query-submit');
+        var ready = Boolean(queryDraft.mood && queryDraft.motivation);
+        if (ready) {
+            submit.removeAttribute('aria-describedby');
+        } else {
+            submit.setAttribute('aria-describedby', 'live-error');
+        }
+        submit.classList.toggle('is-incomplete', !ready);
     }
     setupSingleSelect('live-mood-group', function (value) {
         queryDraft.mood = value;
@@ -331,6 +362,18 @@
     el('live-query-submit').addEventListener('click', async function () {
         var btn = this;
         showError(null);
+        if (!queryDraft.mood || !queryDraft.motivation) {
+            var missingGroup = !queryDraft.mood ? el('live-mood-group') : el('live-motivation-group');
+            await showSweetAlert({
+                icon: 'warning',
+                title: '還差一點就能開始推薦',
+                text: '請先選擇現在的心情與用餐動機，再讓 AI 幫你推薦。',
+                confirmButtonText: '去選擇',
+            });
+            missingGroup.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            missingGroup.querySelector('button').focus();
+            return;
+        }
         btn.disabled = true;
         el('live-loading-results').hidden = false;
 
@@ -352,7 +395,7 @@
             showStep('results');
             renderResults();
         } catch (error) {
-            showError(error.message || '發生未知錯誤');
+            showRecommendError(error);
         } finally {
             btn.disabled = false;
             el('live-loading-results').hidden = true;
@@ -426,7 +469,7 @@
             var photoHtml = r.photoUrl
                 ? '<img src="' + escapeHtml(r.photoUrl) + '" alt="" class="live-card-photo" loading="lazy">'
                 : '<div class="live-card-photo live-card-photo-empty">沒有商家照片</div>';
-            var priceText = (r.priceLevel === null || r.priceLevel === 0) ? '價位未提供' : '＄'.repeat(r.priceLevel);
+            var priceDisplay = priceText(r.priceLevel);
             var categoryHtml = r.category ? '<span class="live-pill">' + escapeHtml(r.category) + '</span>' : '';
             var openNowHtml = '<span class="live-pill live-pill-open">營業中</span>';
             var reasonHtml = r.reason
@@ -435,11 +478,11 @@
             var isSelected = state.selectedPlaceId === r.placeId;
             var externalLinksHtml = isSelected ? renderExternalLinks(r.externalLinks) : '';
             var mealRecordLinkHtml = MEAL_RECORDS_URL
-                ? '<a href="' + escapeHtml(MEAL_RECORDS_URL + '?restaurant=' + encodeURIComponent(r.name || '')) + '" class="live-btn live-meal-photo-btn">🍽 飲食紀錄</a>'
+                ? '<a href="' + escapeHtml(MEAL_RECORDS_URL + '?restaurant=' + encodeURIComponent(r.name || '')) + '" class="live-external-link">🍽 飲食紀錄</a>'
                 : '';
             var actionHtml = isSelected
                 ? '<div class="live-selected-actions">' +
-                      '<a href="' + escapeHtml(r.navigationUrl) + '" target="_blank" rel="noopener noreferrer" class="live-btn live-btn-nav">開始導航</a>' +
+                      '<a href="' + escapeHtml(r.navigationUrl) + '" target="_blank" rel="noopener noreferrer" class="live-external-link">開始導航</a>' +
                       mealRecordLinkHtml +
                   '</div>'
                 : '<button type="button" class="live-btn live-btn-select" data-place-id="' + escapeHtml(r.placeId) + '">就選這家</button>';
@@ -453,7 +496,7 @@
                 '<div class="live-card-title-row"><span class="live-card-name">' + escapeHtml(r.name) + '</span>' +
                 '<button type="button" class="live-favorite-btn' + (r.isFavorite ? ' live-favorite-btn-active' : '') + '" data-place-id="' + escapeHtml(r.placeId) + '" aria-label="' + favoriteLabel + '" title="' + favoriteLabel + '">' + favoriteText + '</button></div>' +
                 '<span class="live-card-distance">' + r.distanceKm.toFixed(1) + ' 公里</span></div>' +
-                '<div class="live-card-meta">' + openNowHtml + categoryHtml + '<span class="live-pill">' + priceText + '</span></div>' +
+                '<div class="live-card-meta">' + openNowHtml + categoryHtml + '<span class="live-pill">' + priceDisplay + '</span></div>' +
                 '<span class="live-card-address">' + escapeHtml(r.address) + '</span>' +
                 reasonHtml +
                 actionHtml +
@@ -532,7 +575,13 @@
                 mood: state.queryInput ? state.queryInput.mood : null,
                 motivation: state.queryInput ? state.queryInput.motivation : null,
             }),
-        }).catch(function () {});
+        })
+        .then(function (res) {
+            if (res.ok) {
+                loadPendingRatings(true);
+            }
+        })
+        .catch(function () {});
     }
 
     function onSelectRestaurant(placeId) {
@@ -544,7 +593,7 @@
     function renderResults() {
         renderResultSection(el('live-round1'), state.round1, null, true);
 
-        var showRescue = state.round1.rescued && !state.selectedPlaceId;
+        var showRescue = state.round1.restaurants.length < 3 && !state.selectedPlaceId;
         var foundNothing = state.round1.restaurants.length === 0;
 
         el('live-rescue-prompt').hidden = !showRescue;
@@ -590,7 +639,7 @@
             state.round1.restaurants = state.round1.restaurants.concat(data.restaurants);
             renderResults();
         } catch (error) {
-            showError(error.message || '發生未知錯誤');
+            showRecommendError(error);
         } finally {
             btn.disabled = false;
             btn.textContent = '放寬搜尋';
@@ -608,7 +657,7 @@
             state.round2 = result;
             renderResults();
         } catch (error) {
-            showError(error.message || '發生未知錯誤');
+            showRecommendError(error);
         } finally {
             btn.disabled = false;
             btn.textContent = '都不喜歡，幫我換一批';
@@ -628,7 +677,33 @@
 
     // ---- Pending ratings (feedback loop) ----
 
-    function ratePending(placeId, rating, cardEl, errorEl) {
+    var pendingItems = [];
+    var pendingIndex = 0;
+
+    function setPendingExpanded(expanded) {
+        var pendingEl = el('live-pending');
+        var toggleEl = el('live-pending-toggle');
+        var panelEl = el('live-pending-panel');
+        pendingEl.classList.toggle('is-open', expanded);
+        toggleEl.setAttribute('aria-expanded', String(expanded));
+        panelEl.hidden = !expanded;
+    }
+
+    function updatePendingCount() {
+        var remaining = Math.max(pendingItems.length - pendingIndex, 0);
+        el('live-pending-count').textContent = remaining;
+        if (remaining === 0) {
+            el('live-pending').hidden = true;
+        }
+    }
+
+    function ratePending(placeId, rating, starsEl, errorEl) {
+        starsEl.setAttribute('aria-disabled', 'true');
+        starsEl.querySelectorAll('.live-star').forEach(function (star) {
+            star.disabled = true;
+        });
+        errorEl.hidden = true;
+
         fetch(RATE_MEAL_URL, {
             method: 'POST',
             headers: jsonHeaders(),
@@ -636,39 +711,60 @@
         })
             .then(parseJsonResponse)
             .then(function () {
-                cardEl.classList.add('live-pending-card-done');
-                cardEl.querySelector('.live-pending-stars').setAttribute('aria-disabled', 'true');
-                var thanks = document.createElement('p');
-                thanks.className = 'live-pending-thanks';
-                thanks.textContent = '已記錄你的 ' + rating + ' 星評分，謝謝！';
-                cardEl.appendChild(thanks);
+                var listEl = el('live-pending-list');
+                listEl.innerHTML = '<div class="live-pending-success" role="status">' +
+                    '<span aria-hidden="true">✓</span>' +
+                    '<strong>已記錄 ' + rating + ' 星，謝謝！</strong>' +
+                    '</div>';
+                window.setTimeout(function () {
+                    pendingIndex += 1;
+                    updatePendingCount();
+                    if (pendingIndex < pendingItems.length) {
+                        renderCurrentPending();
+                    }
+                }, 900);
             })
             .catch(function (error) {
+                starsEl.setAttribute('aria-disabled', 'false');
+                starsEl.querySelectorAll('.live-star').forEach(function (star) {
+                    star.disabled = false;
+                });
                 errorEl.hidden = false;
                 errorEl.textContent = error.message || '評分送出失敗，請稍後再試';
             });
     }
 
-    function renderPendingCard(item) {
+    function renderPendingCard(item, position, total) {
         var card = document.createElement('div');
         card.className = 'live-pending-card';
 
-        var photoHtml = item.photoUrl
-            ? '<img src="' + escapeHtml(item.photoUrl) + '" alt="" class="live-pending-photo" loading="lazy">'
-            : '<div class="live-pending-photo live-pending-photo-empty">沒有商家照片</div>';
         var categoryHtml = item.category ? '<span class="live-pill">' + escapeHtml(item.category) + '</span>' : '';
 
         card.innerHTML =
-            photoHtml +
-            '<div class="live-pending-body">' +
-            '<span class="live-pending-name">' + escapeHtml(item.name) + '</span>' +
-            '<div class="live-pending-meta">' + categoryHtml + '</div>' +
-            '<div class="live-pending-stars" role="group" aria-label="評分"></div>' +
-            '<p class="live-pending-error" hidden></p>' +
+            '<div class="live-pending-card-head">' +
+                '<div class="live-pending-identity">' +
+                    '<strong class="live-pending-name">' + escapeHtml(item.name) + '</strong>' +
+                    categoryHtml +
+                '</div>' +
+                '<button type="button" class="live-pending-collapse" aria-label="收合待評分區塊"><span aria-hidden="true"></span></button>' +
+            '</div>' +
+            '<div class="live-pending-stars" role="group" aria-label="評分 ' + escapeHtml(item.name) + '"></div>' +
+            '<p class="live-pending-error" role="alert" hidden></p>' +
+            '<div class="live-pending-footer">' +
+                '<button type="button" class="live-pending-later">稍後再說</button>' +
+                '<span aria-label="待評分進度">' + position + ' / ' + total + '</span>' +
             '</div>';
 
         var starsEl = card.querySelector('.live-pending-stars');
         var errorEl = card.querySelector('.live-pending-error');
+        card.querySelector('.live-pending-collapse').addEventListener('click', function () {
+            setPendingExpanded(false);
+            el('live-pending-toggle').focus();
+        });
+        card.querySelector('.live-pending-later').addEventListener('click', function () {
+            setPendingExpanded(false);
+            el('live-pending-toggle').focus();
+        });
         for (var i = 1; i <= 5; i++) {
             (function (value) {
                 var star = document.createElement('button');
@@ -686,12 +782,23 @@
                     if (starsEl.getAttribute('aria-disabled') === 'true') return;
                     starsEl.setAttribute('data-rated', value);
                     paintStars(starsEl, value);
-                    ratePending(item.placeId, value, card, errorEl);
+                    ratePending(item.placeId, value, starsEl, errorEl);
                 });
                 starsEl.appendChild(star);
             })(i);
         }
         return card;
+    }
+
+    function renderCurrentPending() {
+        var listEl = el('live-pending-list');
+        listEl.innerHTML = '';
+        if (pendingIndex >= pendingItems.length) return;
+        listEl.appendChild(renderPendingCard(
+            pendingItems[pendingIndex],
+            pendingIndex + 1,
+            pendingItems.length
+        ));
     }
 
     function paintStars(starsEl, count) {
@@ -703,22 +810,31 @@
         });
     }
 
-    function loadPendingRatings() {
+    function loadPendingRatings(expand) {
         if (!PENDING_RATINGS_URL) return;
         fetch(PENDING_RATINGS_URL, { headers: { 'X-CSRFToken': CSRF_TOKEN } })
             .then(parseJsonResponse)
             .then(function (data) {
                 var items = (data && data.pending) || [];
-                if (items.length === 0) return;
-                var listEl = el('live-pending-list');
-                listEl.innerHTML = '';
-                items.forEach(function (item) {
-                    listEl.appendChild(renderPendingCard(item));
-                });
+                if (items.length === 0) {
+                    el('live-pending').hidden = true;
+                    return;
+                }
+                pendingItems = items;
+                pendingIndex = 0;
+                updatePendingCount();
+                renderCurrentPending();
+                setPendingExpanded(expand === true);
                 el('live-pending').hidden = false;
             })
             .catch(function () {});
     }
 
-    loadPendingRatings();
+    el('live-pending-toggle').addEventListener('click', function () {
+        setPendingExpanded(true);
+        var firstStar = el('live-pending-list').querySelector('.live-star');
+        if (firstStar) firstStar.focus();
+    });
+
+    loadPendingRatings(false);
 })();
