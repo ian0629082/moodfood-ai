@@ -333,6 +333,7 @@ body.gacha-lock {
     display: grid;
     gap: 8px;
     justify-items: center;
+    width: 100%;
 }
 
 .gacha-filters-title {
@@ -348,10 +349,10 @@ body.gacha-lock {
 }
 
 .gacha-chips {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     gap: 8px;
-    justify-content: center;
+    width: 100%;
 }
 
 .gacha-chip {
@@ -363,6 +364,8 @@ body.gacha-lock {
     cursor: pointer;
     font-size: 0.85rem;
     transition: all 0.15s ease;
+    text-align: center;
+    min-width: 0;
 }
 
 .gacha-chip.is-selected {

@@ -4645,7 +4645,6 @@ body.moodfood-site {
     display: grid;
     gap: 8px;
     justify-items: center;
-    width: 100%;
 }
 
 .gacha-filters-title {
@@ -4661,10 +4660,10 @@ body.moodfood-site {
 }
 
 .gacha-chips {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
-    width: 100%;
+    justify-content: center;
 }
 
 .gacha-chip {
@@ -4676,7 +4675,6 @@ body.moodfood-site {
     cursor: pointer;
     font-size: 0.85rem;
     transition: all 0.15s ease;
-    text-align: center;
 }
 
 .gacha-chip.is-selected {
