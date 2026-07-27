@@ -1,7 +1,7 @@
 server {
     listen 80;
     listen [::]:80;
-    server_name 107-167-177-35.sslip.io;
+    server_name moodfood.ai-future2026.com;
 
     client_max_body_size 35M;
 
