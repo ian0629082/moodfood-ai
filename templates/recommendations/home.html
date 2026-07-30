@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{% versioned_static 'recommendations/sweetalert2-theme.css' %}">
     <link rel="stylesheet" href="{% versioned_static 'recommendations/gacha.css' %}">
     <link rel="stylesheet" href="{% versioned_static 'recommendations/pending_feedback.css' %}">
+    <link rel="stylesheet" href="{% versioned_static 'recommendations/onboarding.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -64,6 +65,18 @@
                     <span class="moodfood-kicker" id="moodfood-time-label">GOOD MORNING</span>
                     <h1 id="moodfood-greeting">Good Morning<br>{{ request.user.username }} <i>☀</i></h1>
                     <p id="moodfood-subtitle">今天想吃什麼呢？</p>
+                </div>
+
+                <div class="moodfood-help-row">
+                    <button type="button" id="onboarding-open-btn" class="moodfood-help-pill"
+                            aria-haspopup="dialog" aria-controls="onboarding-overlay">
+                        <svg class="moodfood-help-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7"></path>
+                            <path d="M12 16.5h.01"></path>
+                        </svg>
+                        <span>操作說明</span>
+                    </button>
                 </div>
 
                 <div class="moodfood-location-card">
@@ -388,6 +401,16 @@
         </div>
     </div>
 
+    <div id="onboarding-overlay" class="onboarding-overlay" hidden>
+        <div class="onboarding-dialog" role="dialog" aria-modal="true" aria-label="MoodFood 操作說明">
+            <button type="button" id="onboarding-close-btn" class="onboarding-close" aria-label="關閉操作說明">✕</button>
+            <div class="onboarding-scroll">
+                <img id="onboarding-image" class="onboarding-image" alt="MoodFood 操作流程說明"
+                     data-src="{% versioned_static 'recommendations/img/MoodFood操作流程_長圖.png' %}">
+            </div>
+        </div>
+    </div>
+
     {% include "recommendations/partials/moodfood_bottom_nav.html" with active_page="home" %}
 
     <footer class="moodfood-footer container-xl">
@@ -410,4 +433,5 @@
             data-meal-records-url="{% url 'recommendations:meal_records' %}"></script>
     <script src="{% versioned_static 'recommendations/moodfood_ui.js' %}"></script>
     <script src="{% versioned_static 'recommendations/gacha.js' %}"></script>
+    <script src="{% versioned_static 'recommendations/onboarding.js' %}"></script>
 {% endblock %}

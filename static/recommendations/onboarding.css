@@ -1,0 +1,140 @@
+/* ==========================================================================
+   操作說明（onboarding）
+   1) hero 中間帶狀處的「操作說明」膠囊：靠右、跟時段主題變色
+   2) 一頁式長圖 overlay：圖可上下捲動，右上角 X 固定不隨圖捲動
+   本檔在 home.html 於 moodfood.css 之後載入，樣式獨立、方便維護。
+   ========================================================================== */
+
+/* --- 入口膠囊（副標與「取得位置」卡之間，靠右一列） --------------------- */
+.moodfood-help-row {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    justify-content: flex-end;
+    /* hero 內容區有固定 gap:24px；用負邊距吃掉多餘間距，讓膠囊上下只留 ~10px */
+    margin: -14px 0 -12px;
+}
+
+/* 選擇器加上 .moodfood-help-row 提高優先級，蓋過全域 .moodfood-page button { font: inherit } */
+.moodfood-help-row .moodfood-help-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    /* 蓋掉 styles.css 全域的 input/select/button { width:100% }，讓膠囊縮成內容寬度 */
+    width: auto;
+    flex: 0 0 auto;
+    min-height: unset;
+    padding: 5px 11px;
+    border: 1px solid rgb(255 255 255 / 42%);
+    border-radius: 999px;
+    background: var(--mf-theme-strong);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgb(0 0 0 / 18%);
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.moodfood-help-row .moodfood-help-pill:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.moodfood-help-row .moodfood-help-pill:active {
+    transform: translateY(0);
+}
+
+.moodfood-help-icon {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* 夜晚底色較深，膠囊提亮一階更清楚 */
+.moodfood-page[data-theme="night"] .moodfood-help-row .moodfood-help-pill {
+    background: #31506a;
+}
+
+/* 「取得位置」卡略縮：用相同 ID 特異性、且本檔載入在 gacha.css 之後 → 蓋過 gacha.css 的 24px */
+#live-step-home .moodfood-location-card {
+    padding: 13px 16px;
+}
+
+/* --- 一頁式長圖 overlay ------------------------------------------------- */
+.onboarding-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 320;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 12px;
+    background: rgb(46 40 32 / 62%);
+    backdrop-filter: blur(4px);
+}
+
+.onboarding-overlay[hidden] {
+    display: none;
+}
+
+body.onboarding-lock {
+    overflow: hidden;
+}
+
+.onboarding-dialog {
+    position: relative;
+    width: min(440px, 100%);
+    height: min(88vh, 960px);
+    overflow: hidden;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 34%);
+}
+
+/* 只有這層會捲動，圖放在裡面 */
+.onboarding-scroll {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+.onboarding-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* X 是 dialog 的直接子元素、位在捲動層之外，所以固定不動 */
+.onboarding-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    min-height: unset;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 55%);
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+}
+
+.onboarding-close:hover {
+    background: rgb(0 0 0 / 72%);
+}

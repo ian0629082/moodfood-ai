@@ -12,6 +12,7 @@ from django.core.mail import send_mail
 from django.db import IntegrityError
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -249,7 +250,8 @@ def register(request):
             else:
                 login(request, user)
                 messages.success(request, '註冊完成，可以開始使用心情選餐廳。')
-                return redirect('recommendations:home')
+                # 帶 welcome=1：首頁會自動彈出一次操作說明長圖（前端 localStorage 保險避免重複）
+                return redirect(f"{reverse('recommendations:home')}?welcome=1")
     else:
         form = PreferenceRegistrationForm()
 
