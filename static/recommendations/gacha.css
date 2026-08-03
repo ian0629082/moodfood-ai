@@ -147,7 +147,7 @@ body.gacha-lock {
     background: #f9f4ea;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
     display: grid;
-    gap: 16px;
+    gap: 8px;
     justify-items: center;
     text-align: center;
 }
