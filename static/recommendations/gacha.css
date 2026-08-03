@@ -192,13 +192,12 @@ body.gacha-lock {
 .gacha-stage {
     position: relative;
     width: 170px;
-    min-height: 200px;
 }
 
 .gacha-machine {
     display: block;
     width: 100%;
-    height: auto;
+    height: 150px;
     transform-origin: 50% 95%;
 }
 

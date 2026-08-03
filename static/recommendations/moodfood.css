@@ -4820,7 +4820,10 @@ body.moodfood-site {
 }
 
 .moodfood-bottom-nav {
-    position: sticky;
+    width: 100%;
+    max-width: 390px;
+    position: fixed;
+    /* position: sticky; */
     z-index: 30;
     bottom: 0;
     min-height: calc(80px + env(safe-area-inset-bottom));

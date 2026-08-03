@@ -712,6 +712,9 @@ button:hover {
    Live recommend (Places API + LLM) — 移植自 restaurent Decision Paralysis
    ========================================================================== */
 
+#live-app{
+    height: 100vh;
+}
 .live-app {
     position: relative;
     max-width: 32rem;
