@@ -2,6 +2,10 @@
 
 以「心情」為核心的餐廳推薦與飲食紀錄 Web App。Django + Supabase PostgreSQL，單頁工作台風格 UI，結合 Google Places 即時餐廳資料與 OpenAI 文案／影像辨識。
 
+🚀 **Live Demo**：<https://moodfood-ai.onrender.com/>
+
+> 部署於 Render 免費方案，閒置一段時間後首次開啟需等待約 30～60 秒喚醒。
+
 ## 專案範圍
 
 已開放開發（皆需登入）：
