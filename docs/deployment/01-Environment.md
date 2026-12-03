@@ -7,7 +7,8 @@
 | `ALLOWED_HOSTS` | 必填 | 逗號分隔正式 host，不包含 scheme |
 | `CSRF_TRUSTED_ORIGINS` | 必填 | 完整 HTTPS origin，例如 `https://example.com` |
 | `GOOGLE_PLACES_API_KEY` | 必填 | 只供後端 Text Search 與照片代理使用 |
-| `OPENAI_API_KEY` | 必填 | 只供後端推薦文案使用 |
+| `OPENAI_API_KEY` | 必填 | 只供後端推薦文案與餐點照片卡路里估算使用 |
+| `GOOGLE_PLACES_PHOTOS_ENABLED` | 預設 True | Google Cloud 專案未綁定帳單時 Places 不回傳照片；設 False 會在「沒有商家照片」處註明原因 |
 | `DB_NAME`、`DB_USER`、`DB_HOST`、`DB_PORT` | 必填 | Supabase Session pooler 非敏感連線參數 |
 | `DB_PASSWORD` | 必填 secret | Supabase database password，不可提交 Git |
 | `DB_SSLMODE` | `require` | 強制資料庫連線使用 TLS |

@@ -55,6 +55,11 @@ DEBUG = False if IS_PRODUCTION else env_bool('DEBUG', True)
 
 ALLOWED_HOSTS = [host.strip() for host in os.getenv('ALLOWED_HOSTS', '').split(',') if host.strip()]
 
+# Render 會自動注入服務網址（例如 moodfood-ai.onrender.com），自動加入允許的 host。
+RENDER_EXTERNAL_HOSTNAME = os.getenv('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
 # 心情選餐廳即時推薦功能（Google Places API + OpenAI）用的金鑰
 GOOGLE_PLACES_API_KEY = os.getenv('GOOGLE_PLACES_API_KEY', '')
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
@@ -78,6 +83,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # 由 Django 直接提供 collectstatic 後的靜態檔（Render 等平台沒有 Nginx）
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -163,6 +170,12 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    # 只做 gzip/brotli 壓縮，不改檔名（模板的 versioned_static 已用 ?v=mtime 處理快取）
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
+
 
 # Production security. These defaults activate only when DJANGO_ENV=production.
 # HSTS remains opt-in because enabling it before HTTPS is ready can lock clients
@@ -179,6 +192,8 @@ CSRF_TRUSTED_ORIGINS = [
     for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')
     if origin.strip()
 ]
+if RENDER_EXTERNAL_HOSTNAME and f'https://{RENDER_EXTERNAL_HOSTNAME}' not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
 
 if env_bool('USE_X_FORWARDED_PROTO', False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -189,6 +204,9 @@ if env_bool('USE_X_FORWARDED_PROTO', False):
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+# 沒有 Nginx 的示範部署（例如 Render）由 Django 直接提供上傳照片；
+# 平台重啟或重新部署後檔案會消失，僅適合示範用途。
+SERVE_MEDIA = env_bool('SERVE_MEDIA', False)
 
 
 # Local development prints email to the console; production can override with SMTP env vars.

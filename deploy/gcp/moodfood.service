@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=notify
 NotifyAccess=main
-User=s10014422
+User=REPLACE_WITH_LINUX_USER
 Group=www-data
 WorkingDirectory=/var/www/moodfood
 EnvironmentFile=/etc/moodfood/moodfood.env

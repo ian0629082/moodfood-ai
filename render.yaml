@@ -1,0 +1,51 @@
+# Render Blueprint：免費方案示範部署（步驟見 docs/deployment/04-Render.md）
+# sync: false 的變數不會寫進 repo，第一次建立時 Render 會要求在後台輸入。
+services:
+  - type: web
+    name: moodfood-ai
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: >-
+      pip install -r requirements-production.txt &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate --noinput
+    startCommand: >-
+      gunicorn config.wsgi:application
+      --bind 0.0.0.0:$PORT
+      --workers 2
+      --timeout 120
+    healthCheckPath: /login/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DJANGO_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      # Render 在 proxy 終止 HTTPS，需信任 X-Forwarded-Proto 才不會無限轉址
+      - key: USE_X_FORWARDED_PROTO
+        value: "True"
+      # 沒有 Nginx，由 Django 提供上傳照片；免費方案重啟後照片會消失（僅示範用）
+      - key: SERVE_MEDIA
+        value: "True"
+      # Google Cloud 專案未綁定帳單時設 False，畫面會註明沒有商家照片的原因
+      - key: GOOGLE_PLACES_PHOTOS_ENABLED
+        value: "False"
+      - key: DB_NAME
+        value: postgres
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_SSLMODE
+        value: require
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: GOOGLE_PLACES_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false

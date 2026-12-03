@@ -4,6 +4,27 @@
     var MAX_PHOTOS = Number(script.getAttribute('data-max-photos') || 3);
     var CSRF_TOKEN = document.querySelector('#mr-csrf-form [name=csrfmiddlewaretoken]').value;
 
+    // 示範部署（Render 免費方案）不保存上傳照片：平台重啟後檔案會消失，改顯示說明而非破圖。
+    function replaceMissingPhoto(img) {
+        if (!img || img.dataset.missingHandled) return;
+        img.dataset.missingHandled = '1';
+        var placeholder = document.createElement('div');
+        placeholder.className = 'mr-photo mr-photo-missing';
+        placeholder.textContent = '示範環境不保存照片，伺服器重啟後已清除';
+        img.replaceWith(placeholder);
+    }
+    document.addEventListener('error', function (event) {
+        var target = event.target;
+        if (target && target.tagName === 'IMG' && target.classList.contains('mr-photo')) {
+            replaceMissingPhoto(target);
+        }
+    }, true);
+    document.querySelectorAll('img.mr-photo').forEach(function (img) {
+        if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) {
+            replaceMissingPhoto(img);
+        }
+    });
+
     function showSweetAlert(options) {
         return window.Swal.fire(Object.assign({
             buttonsStyling: false,
@@ -284,7 +305,16 @@
                     .then(parseJsonResponse)
                     .then(function (data) {
                         retakeBtn.disabled = false;
-                        item.querySelector('.mr-photo').src = data.imageUrl + '?t=' + Date.now();
+                        var photoEl = item.querySelector('.mr-photo');
+                        if (photoEl.tagName !== 'IMG') {
+                            // 原本是「照片已清除」的替代區塊，換回 <img> 顯示新照片
+                            var newImg = document.createElement('img');
+                            newImg.className = 'mr-photo';
+                            newImg.alt = '';
+                            photoEl.replaceWith(newImg);
+                            photoEl = newImg;
+                        }
+                        photoEl.src = data.imageUrl + '?t=' + Date.now();
                         var caption = item.querySelector('.mr-photo-caption');
                         if (data.status === 'done' && data.calories) {
                             caption.textContent = (data.dish ? data.dish + '・' : '') + '約 ' + data.calories + ' kcal';

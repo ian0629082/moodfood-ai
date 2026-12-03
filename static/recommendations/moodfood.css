@@ -5074,3 +5074,14 @@ body.moodfood-site {
         padding-bottom: calc(24px + 80px + env(safe-area-inset-bottom));
     }
 }
+
+/* 飲食紀錄照片檔已不存在時的替代區塊（示範部署不保存上傳照片） */
+.moodfood-content-page .mr-photo-missing {
+    display: grid;
+    place-items: center;
+    padding: 56px 16px 16px;
+    color: var(--mf-neutral-600);
+    background: var(--mf-primary-50);
+    font-size: 13px;
+    text-align: center;
+}

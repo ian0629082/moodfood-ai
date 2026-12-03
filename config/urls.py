@@ -17,7 +17,8 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
 
 urlpatterns = [
     path('', include('recommendations.urls')),
@@ -27,3 +28,8 @@ urlpatterns = [
 # 開發環境下由 Django 直接提供使用者上傳的媒體檔案；正式環境應改由網頁伺服器/物件儲存服務處理。
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+elif settings.SERVE_MEDIA:
+    # 示範部署（Render 等無 Nginx 平台）用：SERVE_MEDIA=True 時由 Django 提供 media 檔案。
+    urlpatterns += [
+        re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+    ]

@@ -7,3 +7,4 @@ openai==2.44.0
 requests==2.34.2
 Pillow==11.3.0
 psycopg[binary]==3.3.4
+whitenoise==6.12.0

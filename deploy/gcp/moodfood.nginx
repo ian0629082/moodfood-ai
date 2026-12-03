@@ -1,7 +1,7 @@
 server {
     listen 80;
     listen [::]:80;
-    server_name moodfood.ai-future2026.com;
+    server_name your-domain.example.com;
 
     client_max_body_size 35M;
 

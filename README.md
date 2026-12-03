@@ -90,13 +90,13 @@ cp .env.example .env
 
 可依據需求在 `.env` 中修改 `SECRET_KEY`、`DEBUG` 與 `ALLOWED_HOSTS` 等設定。
 
-資料庫使用 Supabase 的 Session pooler（port `5432`）。`.env.example` 已提供非敏感連線參數；`DB_PASSWORD` 請透過私密管道向專案管理者取得，不能提交到 Git：
+資料庫使用 Supabase 的 Session pooler（port `5432`）。請自行建立 Supabase 專案，在 **Connect → Direct → Session pooler** 取得連線字串並拆到下列欄位；`DB_PASSWORD` 不能提交到 Git：
 
 ```text
 DB_NAME=postgres
-DB_USER=postgres.umcxxodwmhbrvdefetfn
+DB_USER=postgres.your-project-ref
 DB_PASSWORD=your-supabase-database-password-here
-DB_HOST=aws-0-ap-northeast-1.pooler.supabase.com
+DB_HOST=aws-1-ap-northeast-1.pooler.supabase.com
 DB_PORT=5432
 DB_SSLMODE=require
 ```

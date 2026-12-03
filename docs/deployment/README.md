@@ -18,6 +18,7 @@
 - [環境變數矩陣](01-Environment.md)
 - [部署 Runbook](02-Runbook.md)
 - [回滾與維運](03-Rollback-Operations.md)
+- [Render 免費方案部署（面試示範用）](04-Render.md)
 
 ## 目前狀態
 
@@ -26,4 +27,5 @@
 - production process environment 會優先於 `.env`，避免部署平台注入的 secrets 被舊檔案覆蓋。
 - HSTS 秒數、subdomains 與 preload 仍需部署者明確設定。
 - 資料庫使用 Supabase PostgreSQL Session pooler；連線密碼僅放在部署環境的 secret／environment file。
-- GCP VM 的範例設定位於 `deploy/gcp/`，MoodFood 使用 `127.0.0.1:8001`，不影響既有的 8000 服務。
+- 示範部署使用 Render 免費方案，設定檔為根目錄的 `render.yaml`，靜態檔由 WhiteNoise 提供。
+- GCP VM 的範例設定（參考用）位於 `deploy/gcp/`，MoodFood 使用 `127.0.0.1:8001`，不影響既有的 8000 服務。
