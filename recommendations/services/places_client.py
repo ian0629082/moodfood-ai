@@ -1,3 +1,4 @@
+import logging
 import math
 from urllib.parse import quote, urlencode
 
@@ -5,6 +6,16 @@ import requests
 from django.conf import settings
 
 from .types import PlaceCandidate
+
+logger = logging.getLogger(__name__)
+
+
+def _key_fingerprint(api_key: str) -> str:
+    """只記錄長度與頭尾字元，方便比對部署環境讀到的金鑰，不洩漏完整金鑰。"""
+    if not api_key:
+        return 'empty'
+    return f'len={len(api_key)} head={api_key[:6]} tail={api_key[-4:]}'
+
 
 PRICE_LEVEL_MAP = {
     'PRICE_LEVEL_FREE': 0,
@@ -60,6 +71,10 @@ def search_places_text(query: str, lat: float, lng: float, radius_meters: float)
     )
 
     if not response.ok:
+        logger.warning(
+            'Places searchText failed status=%s key=%s body=%s',
+            response.status_code, _key_fingerprint(api_key), response.text[:500],
+        )
         raise RuntimeError(f'Places API 錯誤 ({response.status_code}): {response.text}')
 
     places = response.json().get('places') or []

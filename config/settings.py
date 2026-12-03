@@ -61,8 +61,9 @@ if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 # 心情選餐廳即時推薦功能（Google Places API + OpenAI）用的金鑰
-GOOGLE_PLACES_API_KEY = os.getenv('GOOGLE_PLACES_API_KEY', '')
-OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
+# strip()：避免從平台後台貼上金鑰時夾帶空白、換行或引號
+GOOGLE_PLACES_API_KEY = os.getenv('GOOGLE_PLACES_API_KEY', '').strip().strip('"\'')
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '').strip().strip('"\'')
 # Google Cloud 專案未綁定帳單時，Places API 仍會回傳餐廳但會省略照片欄位；
 # 設為 False 會在「沒有商家照片」處加註原因，讓操作者知道不是程式錯誤。
 GOOGLE_PLACES_PHOTOS_ENABLED = env_bool('GOOGLE_PLACES_PHOTOS_ENABLED', True)
