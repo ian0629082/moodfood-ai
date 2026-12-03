@@ -58,6 +58,9 @@ ALLOWED_HOSTS = [host.strip() for host in os.getenv('ALLOWED_HOSTS', '').split('
 # 心情選餐廳即時推薦功能（Google Places API + OpenAI）用的金鑰
 GOOGLE_PLACES_API_KEY = os.getenv('GOOGLE_PLACES_API_KEY', '')
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
+# Google Cloud 專案未綁定帳單時，Places API 仍會回傳餐廳但會省略照片欄位；
+# 設為 False 會在「沒有商家照片」處加註原因，讓操作者知道不是程式錯誤。
+GOOGLE_PLACES_PHOTOS_ENABLED = env_bool('GOOGLE_PLACES_PHOTOS_ENABLED', True)
 
 
 
@@ -95,6 +98,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'recommendations.context_processors.places_photo_note',
             ],
         },
     },

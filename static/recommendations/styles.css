@@ -715,6 +715,13 @@ button:hover {
 #live-app{
     height: 100vh;
 }
+/* 底部導覽列為 position: fixed，不佔版面；在內容最後補一段留白，
+   避免「幫我推薦餐廳」等最底部按鈕被導覽列蓋住。 */
+#live-app::after{
+    content: '';
+    display: block;
+    height: calc(96px + env(safe-area-inset-bottom));
+}
 .live-app {
     position: relative;
     max-width: 32rem;
@@ -1826,4 +1833,25 @@ button:hover {
     .mood-timeline { gap: 0.25rem; }
     .mood-timeline li { padding: 0.6rem 0.1rem; border-radius: 10px; }
     .mood-day-label { display: none; }
+}
+
+/* 「沒有商家照片」下方的原因備註（GOOGLE_PLACES_PHOTOS_ENABLED=False 時顯示） */
+.photo-empty-note {
+    display: block;
+    margin-top: 4px;
+    padding: 0 12px;
+    font-size: 11px;
+    line-height: 1.4;
+    opacity: 0.75;
+    text-align: center;
+}
+
+/* 有備註時，把標題與備註集中在照片區正中央 */
+.moodfood-page .live-card-photo-empty:has(.photo-empty-note),
+.moodfood-content-page .favorite-photo-empty:has(.photo-empty-note),
+.gacha-result-photo-empty:has(.photo-empty-note) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }

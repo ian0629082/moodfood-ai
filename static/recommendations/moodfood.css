@@ -5065,3 +5065,12 @@ body.moodfood-site {
     min-width: 0;
     max-width: 100%;
 }
+
+/* 寬度 768px 以上時底部導覽列為 position: fixed（不佔版面），
+   心情／收藏／紀錄等支援頁需在內容底部預留導覽列高度，避免最後的卡片被蓋住。
+   767px 以下導覽列為 sticky，本身就佔版面，不需要額外留白。 */
+@media (min-width: 768px) {
+    .moodfood-support-page .moodfood-support-main {
+        padding-bottom: calc(24px + 80px + env(safe-area-inset-bottom));
+    }
+}

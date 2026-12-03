@@ -246,10 +246,15 @@
         }[level] || '';
     }
 
+    function photoNoteHtml() {
+        var note = document.body.getAttribute('data-photo-note');
+        return note ? '<small class="photo-empty-note">' + escapeHtml(note) + '</small>' : '';
+    }
+
     function renderResult(r) {
         var photoHtml = r.photoUrl
             ? '<img src="' + escapeHtml(r.photoUrl) + '" alt="" class="gacha-result-photo" loading="lazy">'
-            : '<div class="gacha-result-photo gacha-result-photo-empty">沒有商家照片</div>';
+            : '<div class="gacha-result-photo gacha-result-photo-empty">沒有商家照片' + photoNoteHtml() + '</div>';
         var pills = [];
         if (r.category) pills.push('<span class="live-pill">' + escapeHtml(r.category) + '</span>');
         if (r.rating) pills.push('<span class="live-pill">★ ' + escapeHtml(r.rating) + '</span>');

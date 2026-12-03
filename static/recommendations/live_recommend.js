@@ -11,6 +11,8 @@
     var MEAL_RECORDS_URL = scriptEl.getAttribute('data-meal-records-url');
     var SORRY_IMG_URL = document.getElementById('live-app').getAttribute('data-sorry-img');
     var USERNAME = document.getElementById('live-app').getAttribute('data-username');
+    var PHOTO_NOTE = document.body.getAttribute('data-photo-note');
+    var PHOTO_NOTE_HTML = PHOTO_NOTE ? '<small class="photo-empty-note">' + escapeHtml(PHOTO_NOTE) + '</small>' : '';
     var PROFILE_STORAGE_KEY = 'dining-helper.profile.' + USERNAME;
     var CSRF_TOKEN = document.querySelector('#live-csrf-form [name=csrfmiddlewaretoken]').value;
 
@@ -469,7 +471,7 @@
 
             var photoHtml = r.photoUrl
                 ? '<img src="' + escapeHtml(r.photoUrl) + '" alt="" class="live-card-photo" loading="lazy">'
-                : '<div class="live-card-photo live-card-photo-empty">沒有商家照片</div>';
+                : '<div class="live-card-photo live-card-photo-empty">沒有商家照片' + PHOTO_NOTE_HTML + '</div>';
             var priceDisplay = priceText(r.priceLevel);
             var categoryHtml = r.category ? '<span class="live-pill">' + escapeHtml(r.category) + '</span>' : '';
             var openNowHtml = '<span class="live-pill live-pill-open">營業中</span>';

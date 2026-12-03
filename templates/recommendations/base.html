@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="{% versioned_static 'recommendations/moodfood.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="moodfood-site">
+<body class="moodfood-site"{% if places_photo_note %} data-photo-note="{{ places_photo_note }}"{% endif %}>
     <main class="page-shell{% block shell_class %}{% endblock %}">
         {% block content %}{% endblock %}
     </main>
